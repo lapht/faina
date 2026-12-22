@@ -45,6 +45,9 @@ another host.
 - App (borealis): builds for Switch and for PC in CI; on PC every screen is opened in
   English and Italian against loopback test servers (job "App (PC)"). Nothing has been
   verified on a console: `docs/CONSOLE_TEST.md` is the plan for the first hardware test.
+- Website: `site/` (Astro + Starlight), published from `main` to
+  https://lapht.github.io/faina/; lessons come from `content/lessons/` like in the app.
+  Console versions on the installation page: `site/src/data/console-tests.json`.
 - Visual identity: approved and in `brand/` (CC BY-SA 4.0; fonts under the OFL).
   The screens in `brand/screens/` are mock-ups, not the app.
 - See `docs/decisions/` for the reasoning behind the main choices.
@@ -54,7 +57,8 @@ another host.
 - Small, focused PRs. Conventional commit messages in English
   (`feat(core): ...`, `fix(cli): ...`, `docs: ...`).
 - CI must be green: build and tests on Linux, ASan/UBSan, the app on PC, translation
-  and signature checks, fuzz smoke run, `.nro` build. macOS is not part of this CI: its hosted
+  and signature checks, fuzz smoke run, `.nro` build, the website (build, internal
+  links, HTML, accessibility). macOS is not part of this CI: its hosted
   runners can stay queued until GitHub cancels the job. The maintainer starts
   `.github/workflows/macos.yml` by hand before each release
   (`docs/decisions/0020-macos-manual.md`).
