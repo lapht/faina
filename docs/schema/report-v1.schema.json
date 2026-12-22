@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/lapht/faina/blob/main/docs/schema/report-v1.schema.json",
+  "title": "Faina report, schema version 1",
+  "description": "Written by faina-cli --json and, later, by the Switch app. Only stable identifiers: text is translated at display time. New optional fields may be added without changing schema_version; removals or meaning changes bump it.",
+  "type": "object",
+  "required": ["schema", "schema_version", "tool", "command", "target", "started_at", "clock_plausible", "cancelled", "findings", "notes"],
+  "properties": {
+    "schema": {"const": "faina.report"},
+    "schema_version": {"const": 1},
+    "tool": {
+      "type": "object",
+      "required": ["name", "version", "platform"],
+      "properties": {
+        "name": {"const": "faina"},
+        "version": {"type": "string"},
+        "platform": {"enum": ["linux", "macos", "switch"]}
+      }
+    },
+    "command": {"enum": ["discover", "scan", "http", "tls"]},
+    "target": {"type": "string"},
+    "started_at": {"type": ["string", "null"], "description": "UTC ISO 8601; null when the device clock is not plausible"},
+    "clock_plausible": {"type": "boolean"},
+    "cancelled": {"type": "boolean"},
+    "discovery": {
+      "type": "object",
+      "properties": {
+        "network": {"type": "string"},
+        "hosts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["address", "methods"],
+            "properties": {
+              "address": {"type": "string"},
+              "methods": {"type": "array", "items": {"enum": ["icmp", "tcp", "mdns", "ssdp"]}},
+              "names": {"type": "array", "items": {"type": "string"}},
+              "services": {"type": "array", "items": {"type": "string"}},
+              "ssdp": {"type": "object", "properties": {"server": {"type": "string"}, "type": {"type": "string"}}},
+              "rtt_ms": {"type": "integer"}
+            }
+          }
+        },
+        "notes": {"type": "array", "items": {"$ref": "#/$defs/message"}}
+      }
+    },
+    "ports": {
+      "type": "object",
+      "properties": {
+        "probed": {"type": "integer"},
+        "open": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "address": {"type": "string"},
+              "port": {"type": "integer"},
+              "state": {"const": "open"},
+              "connect_ms": {"type": "integer"}
+            }
+          }
+        }
+      }
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["address", "port", "service", "confidence", "evidence"],
+        "properties": {
+          "address": {"type": "string"},
+          "port": {"type": "integer"},
+          "service": {"type": "string"},
+          "product": {"type": "string"},
+          "version": {"type": "string"},
+          "tls": {"type": "boolean"},
+          "confidence": {"enum": ["low", "medium", "high"]},
+          "signature": {"type": "string"},
+          "evidence": {
+            "type": "array",
+            "items": {"type": "object", "properties": {"probe": {"enum": ["banner", "http", "tls", "port"]}, "excerpt": {"type": "string"}}}
+          }
+        }
+      }
+    },
+    "http": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "target": {"type": "string"},
+          "ok": {"type": "boolean"},
+          "error": {"type": "string"},
+          "status": {"type": "integer"},
+          "location": {"type": "string"},
+          "redirects_to_https": {"type": "boolean"},
+          "headers": {"type": "array", "items": {"type": "object", "properties": {"name": {"type": "string"}, "value": {"type": "string"}}}}
+        }
+      }
+    },
+    "tls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "target": {"type": "string"},
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "version": {"enum": ["ssl3.0", "tls1.0", "tls1.1", "tls1.2", "tls1.3"]},
+                "support": {"enum": ["accepted", "rejected", "no_response"]},
+                "cipher_suite": {"type": "integer"},
+                "alert": {"type": "integer"}
+              }
+            }
+          },
+          "certificate": {
+            "type": "object",
+            "properties": {
+              "handshake_ok": {"type": "boolean"},
+              "error": {"type": "string"},
+              "negotiated_version": {"type": "string"},
+              "cipher_suite": {"type": "string"},
+              "chain": {"type": "array", "items": {"$ref": "#/$defs/certificate"}},
+              "trust": {"enum": ["trusted", "untrusted", "unchecked"]},
+              "verify_issues": {"type": "array", "items": {"type": "string"}},
+              "name_matches": {"type": "boolean"},
+              "clock_plausible": {"type": "boolean"},
+              "days_left": {"type": ["integer", "null"]}
+            }
+          }
+        }
+      }
+    },
+    "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "notes": {"type": "array", "items": {"$ref": "#/$defs/message"}}
+  },
+  "$defs": {
+    "message": {
+      "type": "object",
+      "required": ["id", "params"],
+      "properties": {"id": {"type": "string"}, "params": {"type": "object", "additionalProperties": {"type": "string"}}}
+    },
+    "finding": {
+      "type": "object",
+      "required": ["id", "severity", "target", "params", "lesson", "evidence"],
+      "properties": {
+        "id": {"type": "string", "description": "translated as finding.<id>.title/explain/fix/quip"},
+        "severity": {"enum": ["info", "low", "medium", "high"]},
+        "target": {"type": "string"},
+        "params": {"type": "object", "additionalProperties": {"type": "string"}},
+        "lesson": {"type": "string"},
+        "evidence": {"type": "string"}
+      }
+    },
+    "certificate": {
+      "type": "object",
+      "properties": {
+        "subject": {"type": "string"},
+        "issuer": {"type": "string"},
+        "common_name": {"type": "string"},
+        "serial": {"type": "string"},
+        "not_before": {"type": "string"},
+        "not_after": {"type": "string"},
+        "dns_names": {"type": "array", "items": {"type": "string"}},
+        "ip_addresses": {"type": "array", "items": {"type": "string"}},
+        "signature_algorithm": {"type": "string"},
+        "key_type": {"type": "string"},
+        "key_bits": {"type": "integer"},
+        "is_ca": {"type": "boolean"},
+        "self_issued": {"type": "boolean"}
+      }
+    }
+  }
+}
