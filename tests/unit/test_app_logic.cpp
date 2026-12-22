@@ -4,6 +4,11 @@
 // diagnostics and challenges. Network tests only use loopback fakes.
 #include <gtest/gtest.h>
 
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <unistd.h>
+
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
@@ -388,10 +393,13 @@ TEST(AppDiagnostics, TcpTellsOpenClosedApart) {
   plan.timeoutMs = 500;
   DiagResult r = diagTcp(P(), plan, log, nullptr);
   EXPECT_EQ(r.status, DiagStatus::Passed);
-  ASSERT_EQ(r.lines.size(), 3u);
+  ASSERT_EQ(r.lines.size(), 4u);  // three probes + one getpeername check for the open port
   EXPECT_EQ(paramValue(r.lines[0].params, "state"), "open");
   EXPECT_EQ(paramValue(r.lines[1].params, "state"), "closed");
   EXPECT_EQ(paramValue(r.lines[1].params, "so_error"), std::to_string(ECONNREFUSED));
+  EXPECT_EQ(r.lines[3].id, "diag.line.tcp_peer");
+  EXPECT_EQ(paramValue(r.lines[3].params, "kind"), "open");
+  EXPECT_EQ(paramValue(r.lines[3].params, "peer"), "ok");
   // The log has every step, flushed, and no address.
   auto text = readFile(log.path());
   ASSERT_TRUE(text);
@@ -410,6 +418,98 @@ TEST(AppDiagnostics, ClosedPortsThatLookOpenFail) {
   plan.silentAddress.reset();
   EXPECT_EQ(diagTcp(P(), plan, log, nullptr).status, DiagStatus::Failed);
 }
+
+namespace {
+TcpOutcome outcome(TcpState s, int e = 0) {
+  TcpOutcome o;
+  o.state = s;
+  o.sysError = e;
+  return o;
+}
+bool hasLine(const DiagResult& r, const std::string& id) {
+  for (const auto& l : r.lines)
+    if (l.id == id) return true;
+  return false;
+}
+}  // namespace
+
+// The case #12 is about: SO_ERROR is 0 after a refusal, so ports 1 and 9 "connect",
+// while the silent address times out as it should. Must be "failed", not "inconclusive".
+TEST(AppDiagnostics, ClosedLookOpenWhileSilentTimesOutFails) {
+  TcpProbePlan plan;  // defaults: 8 open candidates, ports 1 and 9, 192.0.2.1:80
+  std::vector<TcpOutcome> out(plan.openCandidates.size(), outcome(TcpState::Timeout));
+  out[0] = outcome(TcpState::Open);
+  out.push_back(outcome(TcpState::Open));                   // port 1
+  out.push_back(outcome(TcpState::Open));                   // port 9
+  out.push_back(outcome(TcpState::Timeout, ETIMEDOUT));     // 192.0.2.1
+  DiagResult r;
+  decideTcp(plan, out, r);
+  EXPECT_EQ(r.status, DiagStatus::Failed);
+  EXPECT_TRUE(hasLine(r, "diag.line.tcp_all_open"));
+}
+
+TEST(AppDiagnostics, OneClosedLooksOpenIsInconclusive) {
+  TcpProbePlan plan;
+  std::vector<TcpOutcome> out(plan.openCandidates.size(), outcome(TcpState::Timeout));
+  out[0] = outcome(TcpState::Open);
+  out.push_back(outcome(TcpState::Open));
+  out.push_back(outcome(TcpState::Refused, ECONNREFUSED));
+  out.push_back(outcome(TcpState::Timeout, ETIMEDOUT));
+  DiagResult r;
+  decideTcp(plan, out, r);
+  EXPECT_EQ(r.status, DiagStatus::Inconclusive);
+  EXPECT_TRUE(hasLine(r, "diag.line.tcp_some_closed_open"));
+}
+
+TEST(AppDiagnostics, PassNeedsARefusal) {
+  TcpProbePlan plan;
+  std::vector<TcpOutcome> out(plan.openCandidates.size(), outcome(TcpState::Timeout));
+  out[0] = outcome(TcpState::Open);
+  out.push_back(outcome(TcpState::Timeout, ETIMEDOUT));  // router drops instead of refusing
+  out.push_back(outcome(TcpState::Timeout, ETIMEDOUT));
+  out.push_back(outcome(TcpState::Timeout, ETIMEDOUT));
+  DiagResult r;
+  decideTcp(plan, out, r);
+  EXPECT_EQ(r.status, DiagStatus::Inconclusive);
+  EXPECT_TRUE(hasLine(r, "diag.line.tcp_no_refused"));
+}
+
+#ifdef __linux__
+// The same case end to end, with real sockets. The "silent" endpoint is a listener
+// whose accept queue is full: Linux drops further SYNs, so connecting times out.
+TEST(AppDiagnostics, ClosedLookOpenWhileSilentTimesOutFailsEndToEnd) {
+  TempDir d;
+  DiagLog log(d.file("log.txt"));
+  FakeTcpServer a([](int) {}), b([](int) {});
+  int silent = ::socket(AF_INET, SOCK_STREAM, 0);
+  ASSERT_GE(silent, 0);
+  sockaddr_in sa{};
+  sa.sin_family = AF_INET;
+  sa.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+  ASSERT_EQ(::bind(silent, reinterpret_cast<sockaddr*>(&sa), sizeof sa), 0);
+  ASSERT_EQ(::listen(silent, 0), 0);
+  socklen_t len = sizeof sa;
+  ASSERT_EQ(::getsockname(silent, reinterpret_cast<sockaddr*>(&sa), &len), 0);
+  int filler = ::socket(AF_INET, SOCK_STREAM, 0);
+  ASSERT_EQ(::connect(filler, reinterpret_cast<sockaddr*>(&sa), sizeof sa), 0);  // fills the queue
+
+  TcpProbePlan plan;
+  plan.target = kLoop;
+  plan.openCandidates = {a.port()};
+  plan.closedCandidates = {a.port(), b.port()};  // "closed" ports that connect
+  plan.silentAddress = kLoop;
+  plan.silentPort = ntohs(sa.sin_port);
+  plan.timeoutMs = 500;
+  DiagResult r = diagTcp(P(), plan, log, nullptr);
+  ::close(filler);
+  ::close(silent);
+  EXPECT_EQ(r.status, DiagStatus::Failed);
+  EXPECT_TRUE(hasLine(r, "diag.line.tcp_all_open"));
+  ASSERT_EQ(r.lines.size(), 4u + 3u + 1u);  // 4 probes, 3 getpeername checks, the verdict
+  EXPECT_EQ(paramValue(r.lines[3].params, "state"), "filtered");
+  EXPECT_EQ(r.lines[4].id, "diag.line.tcp_peer");
+}
+#endif
 
 TEST(AppDiagnostics, MulticastWithoutAnswersIsNotAnError) {
   TempDir d;

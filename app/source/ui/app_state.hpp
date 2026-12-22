@@ -2,10 +2,12 @@
 #pragma once
 // State shared by the screens: services, translations, settings, progress, the scan.
 
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
 
+#include "faina/app/diagnostics.hpp"
 #include "faina/app/progress.hpp"
 #include "faina/app/scan_session.hpp"
 #include "faina/app/settings.hpp"
@@ -26,6 +28,7 @@ struct AppContext {
   std::unique_ptr<app::ScanSession> scan;
   app::ScanConfig scanConfig;
   bool diagnosticRunning = false;
+  std::map<std::string, app::DiagResult> diagResults;  // last result of each test, until the app closes
   std::vector<std::string> startupNotes;  // translated messages to show once (recovered files)
 };
 

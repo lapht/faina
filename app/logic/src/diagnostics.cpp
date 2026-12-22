@@ -1,8 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "faina/app/diagnostics.hpp"
 
+#include <arpa/inet.h>
+#include <fcntl.h>
+#include <netinet/in.h>
+#include <poll.h>
+#include <sys/socket.h>
+#include <unistd.h>
+
 #include <cerrno>
 #include <cstdio>
+#include <cstring>
 #include <ctime>
 #include <nlohmann/json.hpp>
 
@@ -106,40 +114,57 @@ void DiagLog::step(const std::string& test, const std::string& text) {
   appendLineSynced(path_, std::to_string(ms) + " " + test + ": " + redact(text));
 }
 
-DiagResult diagTcp(Platform& platform, const TcpProbePlan& plan, DiagLog& log, const CancelToken* cancel) {
-  DiagResult r;
-  std::vector<TcpTask> tasks;
-  auto add = [&](Ipv4 a, std::uint16_t p) {
-    TcpTask t;
-    t.address = a;
-    t.port = p;
-    t.connectTimeoutMs = plan.timeoutMs;
-    tasks.push_back(t);
-  };
-  for (auto p : plan.openCandidates) add(plan.target, p);
-  for (auto p : plan.closedCandidates) add(plan.target, p);
-  if (plan.silentAddress) add(*plan.silentAddress, plan.silentPort);
-  log.step("tcp", "connect to " + std::to_string(tasks.size()) + " endpoints on target " + plan.target.str());
-  EngineOptions eo{4, 20};
-  auto out = runTcpTasks(platform, tasks, eo, cancel);
-  log.step("tcp", "engine returned");
-  if (isCancelled(cancel)) {
-    r.status = DiagStatus::Cancelled;
-    return r;
+namespace {
+
+// Independent hint for #12: a second, separate connection to a port the engine saw as
+// open, checked with getpeername() instead of SO_ERROR. A socket that is really
+// connected has a peer; one whose connection was refused does not (ENOTCONN).
+// Deliberately not part of the engine: the verdict still comes from the engine alone.
+std::string peerHint(Ipv4 address, std::uint16_t port, int timeoutMs) {
+  int fd = ::socket(AF_INET, SOCK_STREAM, 0);
+  if (fd < 0) return resultCode(errno);
+  std::string out;
+  if (::fcntl(fd, F_SETFL, O_NONBLOCK) != 0) {
+    out = resultCode(errno);
+    ::close(fd);
+    return out;
   }
+  sockaddr_in sa;
+  std::memset(&sa, 0, sizeof sa);
+  sa.sin_family = AF_INET;
+  sa.sin_port = htons(port);
+  sa.sin_addr.s_addr = htonl(address.value);
+  int rc = ::connect(fd, reinterpret_cast<const sockaddr*>(&sa), sizeof sa);
+  if (rc != 0 && errno != EINPROGRESS && errno != EWOULDBLOCK && errno != EAGAIN) {
+    out = "connect " + resultCode(errno);
+  } else {
+    if (rc != 0) {
+      pollfd p{fd, POLLOUT, 0};
+      int n = ::poll(&p, 1, timeoutMs);
+      if (n == 0) out = "timeout";
+      else if (n < 0) out = "poll " + resultCode(errno);
+    }
+    if (out.empty()) {
+      sockaddr_in peer;
+      socklen_t len = sizeof peer;
+      out = ::getpeername(fd, reinterpret_cast<sockaddr*>(&peer), &len) == 0 ? "ok" : resultCode(errno);
+    }
+  }
+  ::close(fd);
+  return out;
+}
+
+}  // namespace
+
+void decideTcp(const TcpProbePlan& plan, const std::vector<TcpOutcome>& out, DiagResult& r) {
   std::size_t openSeen = 0, closedRefused = 0, closedOpen = 0;
   bool silentOk = !plan.silentAddress, silentOpen = false;
   int firstBadError = 0;
+  const std::size_t nOpen = plan.openCandidates.size(), nClosed = plan.closedCandidates.size();
   for (std::size_t i = 0; i < out.size(); ++i) {
-    const TcpTask& t = tasks[i];
     const TcpOutcome& o = out[i];
-    bool isClosedProbe = i >= plan.openCandidates.size() && i < plan.openCandidates.size() + plan.closedCandidates.size();
-    bool isSilent = i == tasks.size() - 1 && plan.silentAddress;
-    std::string kind = isSilent ? "silent" : (isClosedProbe ? "closed" : "open");
-    r.lines.push_back(line("tcp_probe", {{"kind", kind},
-                                         {"port", std::to_string(t.port)},
-                                         {"state", tcpStateId(o.state)},
-                                         {"so_error", std::to_string(o.sysError)}}));
+    bool isClosedProbe = i >= nOpen && i < nOpen + nClosed;
+    bool isSilent = plan.silentAddress && i == nOpen + nClosed;
     if (isSilent) {
       silentOk = o.state == TcpState::Timeout || o.state == TcpState::Unreachable;
       silentOpen = o.state == TcpState::Open;
@@ -151,20 +176,67 @@ DiagResult diagTcp(Platform& platform, const TcpProbePlan& plan, DiagLog& log, c
     }
     if (o.state == TcpState::Error && !firstBadError) firstBadError = o.sysError;
   }
-  if (closedOpen == plan.closedCandidates.size() && (silentOpen || !plan.silentAddress)) {
-    r.status = DiagStatus::Failed;  // everything "connects": SO_ERROR cannot be trusted
+  if (nClosed > 0 && closedOpen == nClosed) {
+    // Every control port "connects": SO_ERROR cannot be trusted, whatever the silent
+    // address did (it may time out because nothing answers at all).
+    r.status = DiagStatus::Failed;
     r.lines.push_back(line("tcp_all_open"));
   } else if (firstBadError) {
     r.status = DiagStatus::Failed;
     r.code = resultCode(firstBadError);
-  } else if (openSeen > 0 && closedRefused > 0 && silentOk) {
+  } else if (openSeen > 0 && closedRefused > 0 && closedOpen == 0 && silentOk) {
     r.status = DiagStatus::Passed;
   } else {
     r.status = DiagStatus::Inconclusive;
+    if (closedOpen > 0) r.lines.push_back(line("tcp_some_closed_open"));
     if (openSeen == 0) r.lines.push_back(line("tcp_no_open"));
     if (closedRefused == 0) r.lines.push_back(line("tcp_no_refused"));
-    if (!silentOk) r.lines.push_back(line("tcp_silent_answered"));
+    if (!silentOk) r.lines.push_back(line(silentOpen ? "tcp_silent_answered" : "tcp_silent_refused"));
   }
+}
+
+DiagResult diagTcp(Platform& platform, const TcpProbePlan& plan, DiagLog& log, const CancelToken* cancel) {
+  DiagResult r;
+  std::vector<TcpTask> tasks;
+  std::vector<std::string> kinds;
+  auto add = [&](Ipv4 a, std::uint16_t p, const char* kind) {
+    TcpTask t;
+    t.address = a;
+    t.port = p;
+    t.connectTimeoutMs = plan.timeoutMs;
+    tasks.push_back(t);
+    kinds.emplace_back(kind);
+  };
+  for (auto p : plan.openCandidates) add(plan.target, p, "open");
+  for (auto p : plan.closedCandidates) add(plan.target, p, "closed");
+  if (plan.silentAddress) add(*plan.silentAddress, plan.silentPort, "silent");
+  log.step("tcp", "connect to " + std::to_string(tasks.size()) + " endpoints on target " + plan.target.str());
+  EngineOptions eo{4, 20};
+  auto out = runTcpTasks(platform, tasks, eo, cancel);
+  log.step("tcp", "engine returned");
+  if (isCancelled(cancel)) {
+    r.status = DiagStatus::Cancelled;
+    return r;
+  }
+  for (std::size_t i = 0; i < out.size(); ++i) {
+    r.lines.push_back(line("tcp_probe", {{"kind", kinds[i]},
+                                         {"port", std::to_string(tasks[i].port)},
+                                         {"state", tcpStateId(out[i].state)},
+                                         {"so_error", std::to_string(out[i].sysError)}}));
+  }
+  // getpeername() on every endpoint the engine saw as open, one at a time.
+  for (std::size_t i = 0; i < out.size(); ++i) {
+    if (out[i].state != TcpState::Open) continue;
+    if (isCancelled(cancel)) {
+      r.status = DiagStatus::Cancelled;
+      return r;
+    }
+    log.step("tcp", "getpeername check on a " + kinds[i] + " probe, port " + std::to_string(tasks[i].port));
+    std::string peer = peerHint(tasks[i].address, tasks[i].port, plan.timeoutMs);
+    log.step("tcp", "getpeername: " + peer);
+    r.lines.push_back(line("tcp_peer", {{"kind", kinds[i]}, {"port", std::to_string(tasks[i].port)}, {"peer", peer}}));
+  }
+  decideTcp(plan, out, r);
   log.step("tcp", std::string("status ") + diagStatusId(r.status));
   return r;
 }

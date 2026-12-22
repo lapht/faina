@@ -6,6 +6,23 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- TCP diagnostics: if every control port (1 and 9) looks open, the result is "failed"
+  even when the silent address times out; before, it was "inconclusive" and could hide
+  the fault it looks for. If only some look open, it stays "inconclusive" with an
+  explanation. Each port that looks open is also checked with `getpeername()` on a
+  separate connection, recorded as a hint (the verdict does not change).
+- Scan screen: "X Stop" disappears when the scan ends, stops or fails; "Y Save report"
+  appears only when there is a report to save.
+- Diagnostics results stay until Faina closes instead of being lost when leaving the
+  screen.
+
+### Changed
+- `docs/CONSOLE_TEST.md`: version to test at the top, duration from the sum of the
+  steps, copy the files before deleting data, TCP and TLS steps matched to the code,
+  checksum commands for Linux and macOS, copying through hekate's USB mode, a table for
+  the home network scan (#13).
+
 ## [0.1.0-alpha.1] - 2026-12-22
 
 First alpha, for testing on a console (`docs/CONSOLE_TEST.md`). Builds for Switch and
@@ -21,8 +38,6 @@ tested on PC; not yet verified on hardware.
   URL encoding, JWT decoding, subnet calculator); versioned JSON report.
 - `faina-cli` for PC, in English and Italian.
 - Translations in the borealis layout with a checker for CI; 13 lessons in English and Italian.
-- Minimal Switch `.nro` that links the engine and shows its version (builds in CI;
-  not yet tested on a console).
 - Visual identity in `brand/`: logo, mascot sprites and atlas, icons, scenes, fonts
   (Sofia Sans, JetBrains Mono), colour tokens, social preview and screen mock-ups, with
   the scripts that rebuild them. Artwork under CC BY-SA 4.0, fonts under the OFL.

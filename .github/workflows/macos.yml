@@ -24,3 +24,12 @@ jobs:
       - run: cmake --preset dev
       - run: cmake --build --preset dev
       - run: ctest --preset dev
+      - name: Checksum command from docs/CONSOLE_TEST.md
+        # The test plan tells macOS users to run this; check the system shasum accepts it
+        # when only one of the listed files was downloaded.
+        run: |
+          d="$(mktemp -d)" && cd "$d"
+          echo faina > faina.nro
+          shasum -a 256 faina.nro > SHA256SUMS
+          echo "0000000000000000000000000000000000000000000000000000000000000000  faina-sd.zip" >> SHA256SUMS
+          /usr/bin/shasum -a 256 --ignore-missing -c SHA256SUMS
