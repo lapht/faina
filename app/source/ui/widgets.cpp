@@ -163,14 +163,14 @@ void KeyCap::draw(NVGcontext* vg, float x, float y, float w, float h, brls::Styl
   nvgText(vg, x + w / 2, y + h / 2 + 1, key_.c_str(), nullptr);
 }
 
-brls::Box* toneChip(const std::string& tone, bool onAmber) {
+brls::Box* toneChip(const std::string& tone, bool onAmber, const std::string& label) {
   auto* b = new brls::Box(brls::Axis::ROW);
   b->setAlignItems(brls::AlignItems::CENTER);
   b->setPadding(6, 12, 6, 10);
   if (onAmber) b->setBackgroundColor(col::night());
   std::string icon = tone == "warning" ? "warning" : tone;
   b->addView(new Sprite(iconAtlas(), icon, 2));
-  auto* t = new Text(tr("app.tone." + tone), size::body, col::tone(tone), Face::SemiBold);
+  auto* t = new Text(label.empty() ? tr("app.tone." + tone) : label, size::body, col::tone(tone), Face::SemiBold);
   t->setMarginLeft(10);
   b->addView(t);
   return b;

@@ -97,9 +97,13 @@ class DiagnosticsScreen : public Screen {
 
   void updateRow(const std::string& id) {
     const app::DiagResult& r = results_[id];
+    // In a night chip, so it stays readable on the amber (selected) row.
+    auto* chip = new brls::Box(brls::Axis::ROW);
+    chip->setPadding(4, 10, 4, 10);
+    chip->setBackgroundColor(col::night());
     auto* t = new Text(tr(std::string("diag.status.") + app::diagStatusId(r.status)), size::small + 2, statusColor(r.status), Face::SemiBold);
-    rows_[id]->setRight(t);
-    t->setTextColor(statusColor(r.status));
+    chip->addView(t);
+    rows_[id]->setRight(chip);
   }
 
   void showDetail() {
