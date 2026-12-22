@@ -1,0 +1,45 @@
+{
+    "package": "Faina",
+    "info": {
+        "title": "Faina",
+        "author": "Faina contributors",
+        "category": "tool",
+        "version": "0.1.0",
+        "url": "https://lapht.github.io/faina/",
+        "license": "GPLv3",
+        "description": "Pocket lab for learning network security",
+        "details": "Faina looks at your own network and explains every result: what it is, why it matters, how to fix it.\\n\\nScan your home network (TCP connect only, at a slow pace), see each device's services with the evidence and how reliable it is, read 13 short lessons with quizzes, and use offline tools and challenges. English and Italian.\\n\\nOnly for networks you own or may test. No exploits, password tests or telemetry. Not affiliated with Nintendo.\\n\\nData: sdmc:/switch/faina/. Guide: https://lapht.github.io/faina/install/"
+    },
+    "changelog": "First stable release. See https://github.com/lapht/faina/releases/tag/v0.1.0",
+    "assets": [
+        {
+            "url": "https://github.com/lapht/faina/releases/download/v0.1.0/faina.nro",
+            "dest": "/switch/faina/faina.nro",
+            "type": "update"
+        },
+        {
+            "type": "icon",
+            "url": "icon.png"
+        },
+        {
+            "type": "banner",
+            "url": "screen.png"
+        },
+        {
+            "type": "screenshot",
+            "url": "screen-0.png"
+        },
+        {
+            "type": "screenshot",
+            "url": "screen-1.png"
+        },
+        {
+            "type": "screenshot",
+            "url": "screen-2.png"
+        },
+        {
+            "type": "screenshot",
+            "url": "screen-3.png"
+        }
+    ]
+}
