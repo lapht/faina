@@ -82,6 +82,10 @@ struct CertReport {
   ChainTrust trust = ChainTrust::Unchecked;
   std::vector<std::string> verifyIssues;  // ids: "not_trusted", "bad_key", ...
   std::string host;              // name checked against the certificate
+  Ipv4 address;                  // server address
+  // The server is on the user's own network (loopback, RFC 1918, link-local). A
+  // self-signed certificate is normal there and reported as such, not as a broken chain.
+  bool localTarget = false;
   int expiringSoonDays = 30;
   bool nameMatches = false;
   bool clockPlausible = true;
@@ -106,6 +110,14 @@ std::vector<CertInfo> parseCertificateChain(const std::string& pemOrDer);
 bool isClockPlausible(std::int64_t now);
 // The linked mbedTLS, e.g. "3.6.8" (shown by the app's diagnostics).
 std::string tlsLibraryVersion();
+
+// A PEM list of CA certificates as mbedTLS reads it.
+struct CaBundleInfo {
+  bool readable = false;
+  std::size_t certificates = 0;  // parsed
+  std::size_t failed = 0;        // present but rejected by mbedTLS
+};
+CaBundleInfo inspectCaBundle(const std::string& path);
 std::int64_t buildEpoch();
 
 // RFC 6125 host name check against a certificate (SAN first; CN only when there are no DNS SANs).

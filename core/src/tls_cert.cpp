@@ -293,8 +293,20 @@ std::vector<Finding> certificateFindings(const CertReport& r, const std::string&
     if (names.empty()) names = leaf.commonName;
     out.push_back(makeFinding("tls_cert_name_mismatch", {{"host", r.host}, {"names", names}}, target));
   }
-  if (leaf.selfIssued) out.push_back(makeFinding("tls_cert_self_signed", {{"subject", leaf.subject}}, target));
-  if (r.trust == ChainTrust::Untrusted) {
+  // On a home device a self-signed certificate is expected; the untrusted chain is
+  // its direct consequence, so it is not reported again. On a public server both
+  // are reported: there a broken chain means visitors cannot verify the site.
+  const bool homeSelfSigned = leaf.selfIssued && r.localTarget;
+  bool onlyNotTrusted = !r.verifyIssues.empty();
+  for (const auto& i : r.verifyIssues) onlyNotTrusted = onlyNotTrusted && i == "not_trusted";
+  if (homeSelfSigned) {
+    out.push_back(makeFinding("tls_cert_self_signed_local", {{"subject", leaf.subject}}, target));
+  } else if (leaf.selfIssued) {
+    out.push_back(makeFinding("tls_cert_self_signed", {{"subject", leaf.subject}}, target));
+  }
+  if (r.trust == ChainTrust::Untrusted && homeSelfSigned && onlyNotTrusted) {
+    // covered by tls_cert_self_signed_local
+  } else if (r.trust == ChainTrust::Untrusted) {
     std::string reason;
     for (const auto& i : r.verifyIssues) reason += (reason.empty() ? "" : ",") + i;
     out.push_back(makeFinding("tls_chain_untrusted", {{"reason", reason}}, target));
@@ -504,6 +516,8 @@ void verifyChain(CertReport& r, const std::vector<std::string>& der, const std::
 CertReport inspectCertificate(Platform& platform, Ipv4 address, std::uint16_t port, const std::string& hostForName,
                               const std::string& sni, const TlsCertOptions& options) {
   CertReport r;
+  r.address = address;
+  r.localTarget = isLocalScope(classify(address));
   TlsClient client(platform);
   std::string err = client.connect(address, port, sni, options.connectTimeoutMs, options.handshakeTimeoutMs);
   auto der = client.peerChainDer();
@@ -526,5 +540,25 @@ CertReport inspectCertificate(Platform& platform, Ipv4 address, std::uint16_t po
 }
 
 std::string tlsLibraryVersion() { return MBEDTLS_VERSION_STRING; }
+
+CaBundleInfo inspectCaBundle(const std::string& path) {
+  CaBundleInfo info;
+  std::ifstream in(path, std::ios::binary);
+  if (!in) return info;
+  std::stringstream ss;
+  ss << in.rdbuf();
+  std::string bundle = ss.str();
+  bundle.push_back('\0');
+  mbedtls_x509_crt ca;
+  mbedtls_x509_crt_init(&ca);
+  int rc = mbedtls_x509_crt_parse(&ca, reinterpret_cast<const unsigned char*>(bundle.data()), bundle.size());
+  if (rc >= 0) {
+    info.readable = true;
+    info.failed = static_cast<std::size_t>(rc);
+    for (const mbedtls_x509_crt* c = &ca; c != nullptr && c->raw.p != nullptr; c = c->next) ++info.certificates;
+  }
+  mbedtls_x509_crt_free(&ca);
+  return info;
+}
 
 }  // namespace faina

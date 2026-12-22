@@ -17,6 +17,7 @@ import tempfile
 import threading
 import unittest
 
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 ARGS = None
 CERTS = None
 SERVERS = {}
@@ -234,9 +235,18 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(c["negotiated_version"], "TLSv1.3")
         self.assertEqual(c["trust"], "trusted")
 
+    def test_mozilla_list_does_not_trust_the_test_ca(self):
+        # The bundled Mozilla list is readable and, rightly, does not know the test CA.
+        _, rep = cli("tls", f"localhost:{port('https')}", "--ca-file", os.path.join(ROOT, "data", "ca", "cacert.pem"),
+                     "--no-versions")
+        self.assertEqual(rep["tls"][0]["certificate"]["trust"], "untrusted")
+        self.assertIn("tls_chain_untrusted", ids(rep))
+
     def test_tls_expired_self_signed(self):
+        # 127.0.0.1 is local: self-signed is expected there and the chain is not reported twice.
         out, rep = cli("tls", f"localhost:{port('expired')}", "--ca-file", os.path.join(CERTS, "ca.crt"), "--no-versions")
-        self.assertTrue({"tls_cert_expired", "tls_cert_self_signed", "tls_chain_untrusted"} <= ids(rep), ids(rep))
+        self.assertTrue({"tls_cert_expired", "tls_cert_self_signed_local"} <= ids(rep), ids(rep))
+        self.assertFalse({"tls_cert_self_signed", "tls_chain_untrusted"} & ids(rep), ids(rep))
         self.assertIn("Certificate expired on 2021-01-01", out)
         out, _ = cli("tls", f"localhost:{port('expired')}", "--no-ca", "--no-versions", lang="it")
         self.assertIn("Certificato scaduto il 2021-01-01", out)

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <gtest/gtest.h>
 
+#include <fstream>
 #include <nlohmann/json.hpp>
 
 #include "fake_server.hpp"
@@ -149,6 +150,59 @@ TEST(Certificates, ClockPlausibilityGuardsExpiry) {
   EXPECT_FALSE(has(f, "tls_cert_not_yet_valid"));
   // Absurdly far in the future is not plausible either.
   EXPECT_FALSE(isClockPlausible(buildEpoch() + 50LL * 365 * 86400));
+}
+
+TEST(Certificates, MozillaBundleParsesCompletely) {
+  // The list shipped in the .nro romfs must be fully readable by the linked mbedTLS.
+  auto meta = nlohmann::json::parse(std::ifstream(std::string(FAINA_SOURCE_DIR) + "/data/ca/cacert.json"));
+  CaBundleInfo info = inspectCaBundle(std::string(FAINA_SOURCE_DIR) + "/data/ca/cacert.pem");
+  EXPECT_TRUE(info.readable);
+  EXPECT_EQ(info.failed, 0u);
+  EXPECT_EQ(info.certificates, meta["certificates"].get<std::size_t>());
+  EXPECT_FALSE(inspectCaBundle("/nonexistent/cacert.pem").readable);
+}
+
+TEST(Certificates, SelfSignedAtHomeIsNotABrokenChain) {
+  CertReport r;
+  r.handshakeOk = true;
+  CertInfo leaf;
+  leaf.dnsNames = {"router.home.arpa"};
+  leaf.subject = "CN=router.home.arpa";
+  leaf.selfIssued = true;
+  leaf.notBeforeUnix = buildEpoch() - 86400;
+  leaf.notAfterUnix = buildEpoch() + 400LL * 86400;
+  r.chain = {leaf};
+  r.trust = ChainTrust::Untrusted;
+  r.verifyIssues = {"not_trusted"};
+  evaluateCertificate(r, "router.home.arpa", buildEpoch() + 86400, 30);
+
+  r.localTarget = true;  // 192.168.x.x, 10.x, 172.16/12, link-local, loopback
+  auto f = certificateFindings(r, "t");
+  EXPECT_TRUE(has(f, "tls_cert_self_signed_local"));
+  EXPECT_FALSE(has(f, "tls_cert_self_signed"));
+  EXPECT_FALSE(has(f, "tls_chain_untrusted"));
+
+  // Another problem in the chain is still reported.
+  r.verifyIssues = {"not_trusted", "bad_key"};
+  EXPECT_TRUE(has(certificateFindings(r, "t"), "tls_chain_untrusted"));
+
+  r.verifyIssues = {"not_trusted"};
+  r.localTarget = false;  // a public server
+  f = certificateFindings(r, "t");
+  EXPECT_TRUE(has(f, "tls_cert_self_signed"));
+  EXPECT_FALSE(has(f, "tls_cert_self_signed_local"));
+  EXPECT_TRUE(has(f, "tls_chain_untrusted"));
+}
+
+TEST(Findings, SeverityTonesFollowTheBrand) {
+  EXPECT_STREQ(severityTone(Severity::High), "risk");
+  EXPECT_STREQ(severityTone(Severity::Medium), "warning");
+  EXPECT_STREQ(severityTone(Severity::Low), "warning");
+  EXPECT_STREQ(severityTone(Severity::Info), "info");
+  // Every tone is a severity defined in brand/tokens.json.
+  auto tokens = nlohmann::json::parse(std::ifstream(std::string(FAINA_SOURCE_DIR) + "/brand/tokens.json"));
+  for (Severity s : {Severity::Info, Severity::Low, Severity::Medium, Severity::High})
+    EXPECT_TRUE(tokens["severity"].contains(severityTone(s))) << severityTone(s);
 }
 
 TEST(Report, JsonIsVersionedAndStable) {

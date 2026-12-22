@@ -13,6 +13,7 @@ cmake --preset asan && cmake --build --preset asan && ctest --preset asan # ASan
 cmake --preset fuzz && cmake --build --preset fuzz                        # clang + libFuzzer, targets in build/fuzz/tests/fuzz
 python3 tools/check_i18n.py                                               # translations
 python3 tools/check_tokens.py                                             # brand colours
+python3 tools/update_ca_bundle.py --verify                                # CA list matches its pin
 python3 tools/nro_assets.py build/switch/faina.nro --list                 # .nro icon and romfs
 python3 tools/check_link_map.py build/switch/faina.map                    # one mbedTLS (3.6) in the .nro
 build/dev/cli/faina-cli signatures check                                  # signatures

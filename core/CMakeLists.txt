@@ -1,4 +1,29 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Commit: GITHUB_SHA in CI (the devkitPro container may refuse to run git on the
+# checkout), else git, else "unknown".
+if(DEFINED ENV{GITHUB_SHA})
+  string(SUBSTRING "$ENV{GITHUB_SHA}" 0 12 FAINA_GIT_COMMIT)
+else()
+  execute_process(COMMAND git rev-parse --short=12 HEAD WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+                  OUTPUT_VARIABLE FAINA_GIT_COMMIT OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+  if(NOT FAINA_GIT_COMMIT)
+    set(FAINA_GIT_COMMIT unknown)
+  endif()
+endif()
+
+# Mozilla CA list (curl's PEM extract): pinned by date and SHA-256 in cacert.json,
+# checked here so a modified file never reaches a build (tools/update_ca_bundle.py).
+set(FAINA_CA_BUNDLE ${PROJECT_SOURCE_DIR}/data/ca/cacert.pem CACHE INTERNAL "")
+file(READ ${PROJECT_SOURCE_DIR}/data/ca/cacert.json _ca_meta)
+string(JSON FAINA_CA_BUNDLE_DATE GET "${_ca_meta}" date)
+string(JSON _ca_sha GET "${_ca_meta}" sha256)
+file(SHA256 ${FAINA_CA_BUNDLE} _ca_actual)
+if(NOT _ca_actual STREQUAL _ca_sha)
+  message(FATAL_ERROR "data/ca/cacert.pem does not match the SHA-256 in data/ca/cacert.json")
+endif()
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  ${FAINA_CA_BUNDLE} ${PROJECT_SOURCE_DIR}/data/ca/cacert.json)
+
 configure_file(src/version.cpp.in ${CMAKE_CURRENT_BINARY_DIR}/version.cpp @ONLY)
 
 # Build time, used as the lower bound of a plausible wall clock. Honors

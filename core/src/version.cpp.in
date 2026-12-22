@@ -4,4 +4,6 @@
 
 namespace faina {
 const char* version() { return "@FAINA_VERSION_STRING@"; }
+const char* commit() { return "@FAINA_GIT_COMMIT@"; }
+const char* caBundleDate() { return "@FAINA_CA_BUNDLE_DATE@"; }
 }  // namespace faina

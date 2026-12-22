@@ -19,6 +19,11 @@ struct FindingInfo {
 };
 
 const std::vector<FindingInfo>& findingCatalog();
+
+// Brand tone for a severity (brand/tokens.json "severity"): "risk", "warning" or
+// "info". "ok" is for checks that passed, never for a finding.
+// See docs/decisions/0015-severity-tones.md.
+const char* severityTone(Severity s);
 const FindingInfo* findFindingInfo(const std::string& id);
 
 // Builds a finding from the catalog (severity and lesson come from there).
