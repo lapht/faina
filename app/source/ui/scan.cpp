@@ -7,6 +7,7 @@
 #include "faina/scan.hpp"
 
 #include "faina/app/lesson.hpp"
+#include "faina/app/memory.hpp"
 #include "faina/app/storage.hpp"
 #include "faina/findings.hpp"
 #include "faina/report.hpp"
@@ -17,8 +18,6 @@
 namespace faina::ui {
 
 namespace {
-
-constexpr std::uint64_t kMinFreeMemory = 24ull << 20;
 
 std::string toneOf(const app::HostResult& h, bool finished) {
   auto w = h.worst();
@@ -348,8 +347,9 @@ void startScan() {
     return;
   }
   MemoryInfo m = c.svc->memory();
-  if (m.known && m.total > m.used && m.total - m.used < kMinFreeMemory) {
-    message(tr("app.scan.memory_low"));
+  if (app::scanMemoryVerdict(m) == app::MemoryVerdict::Low) {
+    message(tr("app.scan.memory_low", {{"free", std::to_string(m.heap.free() >> 20)},
+                                       {"need", std::to_string(app::kScanMinFreeHeap >> 20)}}));
     return;
   }
   Cidr net = Cidr::fromAddressMask(n.address, n.netmask);

@@ -304,6 +304,9 @@ DiagResult diagTls(Platform& platform, Ipv4 address, std::uint16_t port, const s
   std::time_t t = static_cast<std::time_t>(now);
   if (std::tm* tm = std::gmtime(&t)) std::strftime(date, sizeof date, "%Y-%m-%d %H:%M UTC", tm);
   r.lines.push_back(line(plausible ? "clock_ok" : "clock_bad", {{"date", date}}));
+  // A wrong console clock is the usual reason for Inconclusive here, and the user can fix
+  // it: say so whatever the handshake does (#70).
+  if (!plausible) r.lines.push_back(line("clock_fix"));
   log.step("tls", "handshake with the chosen device, port " + std::to_string(port));
   TlsCertOptions co;
   co.caBundlePath = caBundlePath;

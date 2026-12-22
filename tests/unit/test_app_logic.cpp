@@ -21,6 +21,7 @@
 #include "faina/app/challenges.hpp"
 #include "faina/app/diagnostics.hpp"
 #include "faina/app/lesson.hpp"
+#include "faina/app/memory.hpp"
 #include "faina/app/pace.hpp"
 #include "faina/app/progress.hpp"
 #include "faina/app/quiz.hpp"
@@ -521,6 +522,89 @@ TEST(AppDiagnostics, MulticastWithoutAnswersIsNotAnError) {
   DiagResult r = diagMulticast(P(), plan, log, nullptr);
   EXPECT_EQ(r.status, DiagStatus::Passed);
   EXPECT_EQ(r.lines.back().id, "diag.line.multicast_silent");
+}
+
+namespace {
+// posixPlatform() with a chosen wall clock.
+class ClockPlatform final : public Platform {
+ public:
+  explicit ClockPlatform(std::int64_t now) : now_(now) {}
+  const char* name() const override { return "test"; }
+  IcmpSocket openIcmpSocket() override { return P().openIcmpSocket(); }
+  std::vector<NetInterface> interfaces() override { return P().interfaces(); }
+  std::int64_t wallClockUnix() override { return now_; }
+  std::uint64_t monotonicMs() override { return P().monotonicMs(); }
+  bool randomBytes(std::uint8_t* out, std::size_t len) override { return P().randomBytes(out, len); }
+
+ private:
+  std::int64_t now_;
+};
+
+// A loopback port with nothing listening (connect is refused at once).
+std::uint16_t closedLoopbackPort() {
+  int fd = ::socket(AF_INET, SOCK_STREAM, 0);
+  sockaddr_in a{};
+  a.sin_family = AF_INET;
+  a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+  ::bind(fd, reinterpret_cast<sockaddr*>(&a), sizeof a);
+  socklen_t len = sizeof a;
+  ::getsockname(fd, reinterpret_cast<sockaddr*>(&a), &len);
+  ::close(fd);
+  return ntohs(a.sin_port);
+}
+}  // namespace
+
+// #70: with a wrong console clock the test says why it is inconclusive and what to do,
+// also when the handshake itself fails.
+TEST(AppDiagnostics, TlsWrongClockSaysToFixDateAndTime) {
+  TempDir d;
+  DiagLog log(d.file("log.txt"));
+  std::uint16_t port = closedLoopbackPort();
+  ClockPlatform wrong(0);  // 1970: before the build date
+  DiagResult r = diagTls(wrong, kLoop, port, "", log);
+  EXPECT_TRUE(hasLine(r, "diag.line.clock_bad"));
+  EXPECT_TRUE(hasLine(r, "diag.line.clock_fix"));
+  EXPECT_EQ(r.status, DiagStatus::Failed);  // nothing listens there
+
+  DiagResult ok = diagTls(P(), kLoop, port, "", log);
+  EXPECT_TRUE(hasLine(ok, "diag.line.clock_ok"));
+  EXPECT_FALSE(hasLine(ok, "diag.line.clock_fix"));
+}
+
+// #63: numbers from the diagnostics report of the console test (Switch Lite, started from
+// a game): the process looks full because libnx/hbloader give nearly all of it to the
+// heap at start-up. The decision must come from the heap.
+TEST(AppMemory, ConsoleNumbersFromTheReport) {
+  constexpr std::uint64_t MiB = 1ull << 20;
+  MemoryInfo m;
+  m.known = true;
+  m.total = 3189 * MiB;
+  m.used = 3185 * MiB;
+  ASSERT_LT(m.total - m.used, kScanMinFreeHeap);  // the old check refused every scan
+
+  EXPECT_EQ(scanMemoryVerdict(m), MemoryVerdict::Unknown);  // process numbers alone never refuse
+
+  m.heap.known = true;
+  m.heap.size = 3176 * MiB;  // total minus code and the 2 MiB libnx leaves aside
+  m.heap.allocated = 60 * MiB;
+  EXPECT_EQ(m.heap.free(), 3116 * MiB);
+  EXPECT_EQ(scanMemoryVerdict(m), MemoryVerdict::Enough);
+}
+
+TEST(AppMemory, HeapThreshold) {
+  constexpr std::uint64_t MiB = 1ull << 20;
+  MemoryInfo m;
+  m.heap.known = true;
+  m.heap.size = 400 * MiB;  // an applet-sized heap
+  m.heap.allocated = 400 * MiB - 24 * MiB;
+  EXPECT_EQ(scanMemoryVerdict(m), MemoryVerdict::Enough);
+  m.heap.allocated += 1;
+  EXPECT_EQ(scanMemoryVerdict(m), MemoryVerdict::Low);
+  m.heap.allocated = 500 * MiB;  // inconsistent numbers: nothing free, not a wrap-around
+  EXPECT_EQ(m.heap.free(), 0u);
+  EXPECT_EQ(scanMemoryVerdict(m), MemoryVerdict::Low);
+  m.heap.size = 0;
+  EXPECT_EQ(scanMemoryVerdict(m), MemoryVerdict::Unknown);
 }
 
 TEST(AppDiagnostics, NetworkComparison) {
