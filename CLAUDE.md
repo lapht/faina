@@ -1,0 +1,65 @@
+# Faina: notes for coding agents
+
+Faina (*Sniff. Learn. Defend.*) is a GPL-3.0-or-later homebrew app for Nintendo Switch
+(Atmosphère) that analyzes the user's own network and explains each result. This repo
+holds the engine (`core/`), a PC CLI (`cli/`), a minimal Switch `.nro` (`app/`), data,
+lessons and translations. The borealis UI and the website come later.
+
+## Commands
+
+```sh
+cmake --preset dev && cmake --build --preset dev && ctest --preset dev    # gcc/clang, Debug, -Werror
+cmake --preset asan && cmake --build --preset asan && ctest --preset asan # ASan + UBSan
+cmake --preset mbedtls2 && cmake --build --preset mbedtls2 && ctest --preset mbedtls2  # mbedTLS 2.28 like Switch
+cmake --preset fuzz && cmake --build --preset fuzz                        # clang + libFuzzer, targets in build/fuzz/tests/fuzz
+python3 tools/check_i18n.py                                               # translations
+build/dev/cli/faina-cli signatures check                                  # signatures
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" -w /src devkitpro/devkita64:20260219 \
+  sh -c 'cmake -S . -B build/switch -G Ninja -DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/Switch.cmake -DCMAKE_BUILD_TYPE=Release && cmake --build build/switch'
+```
+
+## Architecture
+
+- `core/include/faina/`: public API. `platform.hpp` is the only PC/Switch seam (ICMP
+  socket type, interfaces, clocks, randomness). PC impl: `core/src/platform_posix.cpp`;
+  Switch impl: `app/source/platform_switch.cpp`.
+- `engine.hpp`: single-threaded non-blocking TCP engine (`poll`, bounded in-flight,
+  pacing, cancel, progress). Port scan, identification, TLS probes and HTTP use it.
+- `discovery.hpp` (ICMP/mDNS/SSDP/TCP), `scan.hpp` (ports + identification),
+  `signatures.hpp` (own JSON format, linear matcher), `http.hpp`, `tls.hpp` (hand-built
+  ClientHello for version probing; mbedTLS for certificates and HTTPS), `toolbox.hpp`,
+  `report.hpp` (JSON schema v1), `i18n.hpp` (borealis-compatible catalog),
+  `findings.hpp` (catalog of every finding id, severity, lesson, params).
+- `parsers.hpp`: every parser of network data; each has a fuzz target in `tests/fuzz/`.
+
+## Rules
+
+- Code, commits (conventional), issues and technical docs in English. App, lessons and
+  site in English and Italian; `en-US` is the reference locale.
+- No user-facing text in code: return ids + named params; strings go in
+  `resources/i18n/<locale>/*.json` with `{name}` placeholders. Tests check that every id
+  used in `core/src`, `cli`, `app/source` exists in English.
+- Treat network input as hostile: size limits, timeouts, bounded parsers,
+  `sanitizeForDisplay()` before display/export. Fuzz new parsers.
+- Switch constraints: `bsd:u` allows `SOCK_RAW` only for IPv4 ICMP; libnx defaults to 3
+  BSD sessions, so never block in socket calls; `fcntl` only as `F_SETFL, O_NONBLOCK`;
+  no `socketpair`. Verify libnx APIs in its headers/sources, not from memory.
+- mbedTLS: code must build with 3.6 (PC) and 2.28 (devkitPro portlibs).
+- Never claim something "works on Switch": say it builds for Switch / is tested on PC.
+  The maintainer tests on hardware.
+- Tests only use servers on 127.0.0.1 that they start. No real network data in the repo
+  (SSIDs, MACs, public IPs, banners). No committed private keys (certs are generated).
+- Work on branches, small PRs, merge when CI is green. No force push to `main`, never
+  disable tests to make CI pass. Use the GitHub noreply email in commits.
+- Record non-obvious choices in `docs/decisions/`.
+
+## Limits of the project
+
+Only networks the user owns or may test. No exploits, brute force, credential testing,
+DoS or evasion. No piracy, keys, firmware or Nintendo material; not affiliated with
+Nintendo. No nmap data files or derivatives (NPSL). No telemetry; Internet only on user
+request. Not in 0.1: CVEs, NFC, Bluetooth, USB, UDP scan, IPv6.
+
+## State
+
+See `CONTRIBUTING.md` ("Current state") and `CHANGELOG.md`.

@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+- Network engine (`core/`): non-blocking TCP engine with pacing and cancellation;
+  host discovery (ICMP, TCP, mDNS, SSDP); TCP connect port scan with a quick profile;
+  service identification with Faina's own signatures, evidence and confidence;
+  HTTP checks (security headers, HTTPS redirect, exposed information, cookies);
+  TLS checks (versions via a hand-built ClientHello, certificate expiry, name, chain,
+  key and signature strength, clock plausibility); offline toolbox (hashes, Base64, hex,
+  URL encoding, JWT decoding, subnet calculator); versioned JSON report.
+- `faina-cli` for PC, in English and Italian.
+- Translations in the borealis layout with a checker for CI; 13 lessons in English and Italian.
+- Minimal Switch `.nro` that links the engine and shows its version (builds in CI;
+  not yet tested on a console).
+- CI on Linux and macOS, sanitizers, fuzzing, `.nro` build; release workflow for `v*` tags.

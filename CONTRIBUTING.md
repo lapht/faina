@@ -1,0 +1,66 @@
+# Contributing to Faina
+
+Thanks for helping! Faina is a learning tool, so clarity matters as much as code.
+
+## Ground rules
+
+- **Scope.** Only for networks the user owns or is allowed to test. No exploits, brute
+  forcing, credential testing, denial of service, or evasion of security controls.
+  No piracy, keys, firmware or Nintendo material. Pull requests adding any of these
+  will be closed.
+- **No nmap data.** Do not copy or adapt `nmap-service-probes`, `nmap-services`,
+  `nmap-os-db`, NSE scripts or other scanners' databases. Their licenses would extend
+  to Faina. Write signatures from RFCs, vendor documentation and your own test servers.
+- **No telemetry.** The app talks to the Internet only when the user asks.
+- **No user-facing text in code.** The core returns ids and named parameters
+  (`finding.telnet_open` with `port=23`); text lives in `resources/i18n/`.
+- **No real network data** in issues, tests or fixtures: no SSIDs, MAC addresses,
+  public IPs or banners from networks you do not own. Use `127.0.0.1`, the
+  documentation ranges (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`) or
+  generic private addresses.
+- **Console claims.** Say "builds for Switch" or "tested on PC". Only write "works on
+  Switch" after testing on real hardware, and say which firmware/Atmosphère version.
+
+## Development
+
+```sh
+cmake --preset dev && cmake --build --preset dev && ctest --preset dev
+cmake --preset asan && cmake --build --preset asan && ctest --preset asan
+python3 tools/check_i18n.py
+```
+
+The `.nro` builds with the devkitPro Docker image (see README). Fuzzers:
+`cmake --preset fuzz && cmake --build --preset fuzz`, then run e.g.
+`build/fuzz/tests/fuzz/fuzz_http -max_total_time=60 tests/fuzz/corpus/fuzz_http`.
+
+Tests talk only to servers they start on `127.0.0.1`. Never add a test that contacts
+another host.
+
+## Current state (keep this section true)
+
+- Works and is tested on PC (Linux in CI, macOS in CI): discovery, port scan, service
+  identification, HTTP and TLS checks, toolbox, JSON export, English and Italian.
+- Switch: a minimal `.nro` builds in CI. The full interface (borealis) is not written
+  yet. Nothing has been verified on a console.
+- See `docs/decisions/` for the reasoning behind the main choices.
+
+## Pull requests
+
+- Small, focused PRs. Conventional commit messages in English
+  (`feat(core): ...`, `fix(cli): ...`, `docs: ...`).
+- CI must be green: build and tests on Linux and macOS, ASan/UBSan, mbedTLS 2.28,
+  translation and signature checks, fuzz smoke run, `.nro` build.
+- Add tests for parsers and anything that reads network data. Do not disable tests.
+- New findings: add the id to `core/src/findings.cpp`, English strings
+  (`title`, `explain`, `fix`, optional `quip`) in `resources/i18n/en-US/finding.json`,
+  and a lesson if none fits. Italian is welcome in the same PR.
+
+## Translations and lessons
+
+See [docs/TRANSLATING.md](docs/TRANSLATING.md). You can do it entirely from the GitHub
+website.
+
+## Code style
+
+C++17, `.clang-format` (Google style, 120 columns). Treat all network input as hostile:
+size limits, timeouts, bounded parsers, `sanitizeForDisplay()` before showing anything.
