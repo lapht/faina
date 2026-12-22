@@ -75,7 +75,7 @@
     "confirm_body": "Faina will look for devices on {network} (addresses: {count}) and check common ports on each, with a {pace} pace. Only scan your own network or one you are allowed to test.",
     "start": "Start",
     "cancel": "Cancel",
-    "memory_low": "Not enough memory for a scan. Close other software, or start Faina from a game (hold R) instead of the album."
+    "memory_low": "Not enough memory for a scan: {free} MB free, {need} MB needed. Close other software, or start Faina from a game (hold R) instead of the album."
   },
   "kind": {
     "router": "Router",

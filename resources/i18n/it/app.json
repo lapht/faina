@@ -75,7 +75,7 @@
     "confirm_body": "Faina cercherà i dispositivi su {network} (indirizzi: {count}) e controllerà le porte comuni di ognuno, con ritmo {pace}. Scansiona solo la tua rete o una che hai il permesso di testare.",
     "start": "Avvia",
     "cancel": "Annulla",
-    "memory_low": "Memoria insufficiente per una scansione. Chiudi altri software, oppure avvia Faina da un gioco (tenendo premuto R) invece che dall'album."
+    "memory_low": "Memoria insufficiente per una scansione: {free} MB liberi, ne servono {need}. Chiudi altri software, oppure avvia Faina da un gioco (tenendo premuto R) invece che dall'album."
   },
   "kind": {
     "router": "Router",

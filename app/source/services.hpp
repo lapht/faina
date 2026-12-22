@@ -10,6 +10,7 @@
 #include <string>
 
 #include "faina/app/diagnostics.hpp"
+#include "faina/app/memory.hpp"
 #include "faina/platform.hpp"
 
 namespace faina::ui {
@@ -26,10 +27,7 @@ struct LaunchMode {
   std::string id;       // "application", "applet", "pc"
 };
 
-struct MemoryInfo {
-  bool known = false;
-  std::uint64_t total = 0, used = 0;
-};
+using app::MemoryInfo;  // faina/app/memory.hpp: process numbers and the heap
 
 class Services {
  public:

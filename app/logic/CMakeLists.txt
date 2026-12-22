@@ -5,6 +5,7 @@ add_library(faina_applogic STATIC
   src/challenges.cpp
   src/diagnostics.cpp
   src/lesson.cpp
+  src/memory.cpp
   src/pace.cpp
   src/progress.cpp
   src/quiz.cpp

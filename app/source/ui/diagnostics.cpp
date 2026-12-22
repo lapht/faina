@@ -37,6 +37,15 @@ NVGcolor statusColor(app::DiagStatus s) {
   }
 }
 
+// Lines keep stable ids as parameters (the saved report does not depend on the
+// language); the launch mode is translated only for display (#66).
+std::string lineText(Message l) {
+  for (auto& p : l.params)
+    if (p.first == "mode" && (p.second == "application" || p.second == "applet" || p.second == "pc"))
+      p.second = tr("app.mode." + p.second);
+  return tr(l);
+}
+
 bool needsConfirmation(const std::string& id) { return id == "raw" || id == "bluetooth" || id == "usb" || id == "nfc"; }
 
 class DiagnosticsScreen : public Screen {
@@ -123,7 +132,7 @@ class DiagnosticsScreen : public Screen {
       rh->setMarginTop(14);
       detail_->addView(rh);
       if (!r.code.empty()) detail_->addView(new Text(tr("app.diag.code", {{"code", r.code}}), size::body - 2, col::cream(), Face::Mono));
-      for (const auto& l : r.lines) detail_->addView(new Text(tr(l), size::small + 2, col::cream()));
+      for (const auto& l : r.lines) detail_->addView(new Text(lineText(l), size::small + 2, col::cream()));
       auto* lp = new Text(tr("app.diag.log", {{"path", logPath()}}), size::small, col::muted());
       lp->setMarginTop(8);
       detail_->addView(lp);
@@ -191,7 +200,7 @@ class DiagnosticsScreen : public Screen {
       v.gateway = n.gateway;
       std::vector<Message> notes;
       LaunchMode lm = s.launch();
-      return app::diagNetwork(v, defaultLocalNetwork(p, 1024, &notes), tr("app.mode." + lm.id), lm.bsdSessions, log);
+      return app::diagNetwork(v, defaultLocalNetwork(p, 1024, &notes), lm.id, lm.bsdSessions, log);
     }
     if (id == "tcp") {
       app::TcpProbePlan plan;

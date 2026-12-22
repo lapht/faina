@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Console side of the app. Builds for Switch; not tested on a console yet
-// (docs/CONSOLE_TEST.md). Every libnx call here was checked against the headers of
+// Console side of the app. Builds for Switch; v0.1.0-alpha.2 was tested on a Switch Lite
+// (docs/CONSOLE_TEST.md, #12). Every libnx call here was checked against the headers of
 // libnx 4.12.0 (devkitPro image 20260219); see docs/decisions/0019-diagnostics.md.
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <switch.h>
 #include <unistd.h>
+
+#include <malloc.h>
 
 #include <cerrno>
 #include <cstdio>
@@ -15,6 +17,10 @@
 #include "faina/app/diagnostics.hpp"
 #include "platform_switch.hpp"
 #include "services.hpp"
+
+// newlib (libsysbase malloc_vars.c), set by libnx at start-up.
+extern "C" char* fake_heap_start;
+extern "C" char* fake_heap_end;
 
 namespace faina::ui {
 
@@ -88,6 +94,11 @@ class SwitchServices final : public Services {
     return {applet, applet ? 2 : 12, applet ? "applet" : "application"};
   }
 
+  // Process numbers for the record; the heap for decisions (faina/app/memory.hpp, #63).
+  // libnx's __libnx_initheap sets newlib's fake_heap_start/end to the heap it got from
+  // svcSetHeapSize, or to hbloader's override (envGetHeapOverrideAddr/Size) in both
+  // application and applet mode; sbrk hands out memory between the two. mallinfo() is
+  // newlib's (malloc.h): uordblks = bytes in use.
   MemoryInfo memory() override {
     MemoryInfo m;
     u64 total = 0, used = 0;
@@ -96,6 +107,12 @@ class SwitchServices final : public Services {
       m.known = true;
       m.total = total;
       m.used = used;
+    }
+    if (fake_heap_end > fake_heap_start) {
+      struct mallinfo mi = mallinfo();
+      m.heap.known = true;
+      m.heap.size = static_cast<u64>(fake_heap_end - fake_heap_start);
+      m.heap.allocated = static_cast<u64>(mi.uordblks);
     }
     return m;
   }
@@ -261,6 +278,13 @@ class SwitchServices final : public Services {
     MemoryInfo m = memory();
     if (m.known)
       r.lines.push_back(line("memory", {{"used", std::to_string(m.used >> 20)}, {"total", std::to_string(m.total >> 20)}}));
+    if (m.heap.known)
+      r.lines.push_back(line("heap", {{"free", std::to_string(m.heap.free() >> 20)},
+                                      {"size", std::to_string(m.heap.size >> 20)},
+                                      {"allocated", std::to_string(m.heap.allocated >> 20)},
+                                      {"need", std::to_string(app::kScanMinFreeHeap >> 20)}}));
+    else
+      r.lines.push_back(line("heap_unknown"));
     r.status = DiagStatus::Passed;
     return r;
   }
