@@ -47,19 +47,27 @@ Result<std::vector<PingResult>> pingSweep(Platform& platform, const std::vector<
                                           const PingOptions& options, const CancelToken* cancel = nullptr,
                                           const ProgressFn& progress = {});
 
+// What happened on the wire during an mDNS or SSDP exchange (app diagnostics).
+struct UdpExchangeStats {
+  bool socketOk = false;
+  bool sent = false;
+  int sendError = 0;        // errno of a failed socket() or sendto()
+  std::size_t packets = 0;  // datagrams received, valid or not
+};
+
 struct MdnsOptions {
   Endpoint destination{Ipv4{0xE00000FBu}, 5353};  // 224.0.0.251:5353
   int listenMs = 2000;
 };
 std::vector<DiscoveredHost> mdnsBrowse(Platform& platform, const MdnsOptions& options,
-                                       const CancelToken* cancel = nullptr);
+                                       const CancelToken* cancel = nullptr, UdpExchangeStats* stats = nullptr);
 
 struct SsdpOptions {
   Endpoint destination{Ipv4{0xEFFFFFFAu}, 1900};  // 239.255.255.250:1900
   int listenMs = 2000;
 };
 std::vector<DiscoveredHost> ssdpSearch(Platform& platform, const SsdpOptions& options,
-                                       const CancelToken* cancel = nullptr);
+                                       const CancelToken* cancel = nullptr, UdpExchangeStats* stats = nullptr);
 
 // TCP "ping": connection attempts to a few common ports. Open or refused
 // means the host is up.
