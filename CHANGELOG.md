@@ -25,3 +25,8 @@ All notable changes are listed here. The format follows
 - CI checks that the colour files match `brand/tokens.json` and that the built `.nro`
   contains the icon and the brand assets.
 - CI on Linux and macOS, sanitizers, fuzzing, `.nro` build; release workflow for `v*` tags.
+
+### Changed
+- The Switch build uses mbedTLS 3.6.8 LTS, built from the same pinned sources as on PC
+  (entropy from libnx `randomGet()`), instead of the portlibs 2.28: TLS 1.3 servers can
+  be inspected from the console. CI checks that no other mbedTLS is linked.

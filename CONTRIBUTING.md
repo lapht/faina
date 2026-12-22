@@ -52,7 +52,7 @@ another host.
 
 - Small, focused PRs. Conventional commit messages in English
   (`feat(core): ...`, `fix(cli): ...`, `docs: ...`).
-- CI must be green: build and tests on Linux, ASan/UBSan, mbedTLS 2.28, translation
+- CI must be green: build and tests on Linux, ASan/UBSan, translation
   and signature checks, fuzz smoke run, `.nro` build. The macOS job also runs on every
   PR but is not required, because its runners can queue for a long time
   (`docs/decisions/0012-macos-ci-non-blocking.md`); check its result when it arrives.

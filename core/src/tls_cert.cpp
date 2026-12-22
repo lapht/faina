@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Certificate collection and evaluation with mbedTLS. Supports both the 2.28
-// branch (devkitPro portlibs) and 3.6 LTS (PC builds).
+// Certificate collection and evaluation with mbedTLS 3.6 LTS (PC and Switch).
 #define MBEDTLS_ALLOW_PRIVATE_ACCESS 1
 
 #include <mbedtls/ctr_drbg.h>
@@ -12,12 +11,10 @@
 #include <mbedtls/version.h>
 #include <mbedtls/x509_crt.h>
 
-#if MBEDTLS_VERSION_MAJOR >= 3
 #include <psa/crypto.h>
-#endif
-#ifndef MBEDTLS_PRIVATE
-#define MBEDTLS_PRIVATE(member) member
-#endif
+
+static_assert(MBEDTLS_VERSION_NUMBER >= 0x03060000 && MBEDTLS_VERSION_MAJOR == 3,
+              "Faina needs mbedTLS 3.6 LTS (docs/decisions/0014-mbedtls-36-on-switch.md)");
 
 #include <algorithm>
 #include <cstdio>
@@ -178,10 +175,8 @@ CertInfo describe(const mbedtls_x509_crt& c) {
 }
 
 void ensurePsa() {
-#if MBEDTLS_VERSION_MAJOR >= 3
   static bool done = false;
   if (!done) done = psa_crypto_init() == PSA_SUCCESS;
-#endif
 }
 
 int platformEntropy(void* data, unsigned char* out, size_t len, size_t* olen) {
@@ -436,11 +431,8 @@ std::string TlsClient::readUntil(const std::function<bool(const std::string&)>& 
       if (complete && complete(out)) break;
       continue;
     }
-    if (rc == MBEDTLS_ERR_SSL_WANT_READ || rc == MBEDTLS_ERR_SSL_WANT_WRITE
-#if MBEDTLS_VERSION_MAJOR >= 3
-        || rc == MBEDTLS_ERR_SSL_RECEIVED_NEW_SESSION_TICKET
-#endif
-    ) {
+    if (rc == MBEDTLS_ERR_SSL_WANT_READ || rc == MBEDTLS_ERR_SSL_WANT_WRITE ||
+        rc == MBEDTLS_ERR_SSL_RECEIVED_NEW_SESSION_TICKET) {
       if (rc != MBEDTLS_ERR_SSL_WANT_READ && rc != MBEDTLS_ERR_SSL_WANT_WRITE) continue;
       if (!s.waitFor(rc)) break;
       continue;
@@ -532,5 +524,7 @@ CertReport inspectCertificate(Platform& platform, Ipv4 address, std::uint16_t po
   evaluateCertificate(r, hostForName, platform.wallClockUnix(), options.expiringSoonDays);
   return r;
 }
+
+std::string tlsLibraryVersion() { return MBEDTLS_VERSION_STRING; }
 
 }  // namespace faina

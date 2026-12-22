@@ -17,17 +17,10 @@
     },
     {
       "name": "asan",
-      "displayName": "AddressSanitizer + UndefinedBehaviorSanitizer",
+      "displayName": "AddressSanitizer + UndefinedBehaviorSanitizer, mbedTLS with the Switch configuration",
       "inherits": "dev",
       "binaryDir": "${sourceDir}/build/asan",
-      "cacheVariables": {"FAINA_SANITIZE": "ON"}
-    },
-    {
-      "name": "mbedtls2",
-      "displayName": "Tests against mbedTLS 2.28 (the version in the devkitPro portlibs)",
-      "inherits": "dev",
-      "binaryDir": "${sourceDir}/build/mbedtls2",
-      "cacheVariables": {"FAINA_MBEDTLS_VERSION": "2.28.10"}
+      "cacheVariables": {"FAINA_SANITIZE": "ON", "FAINA_MBEDTLS_SWITCH_CONFIG": "ON"}
     },
     {
       "name": "fuzz",
@@ -41,13 +34,11 @@
     {"name": "dev", "configurePreset": "dev"},
     {"name": "release", "configurePreset": "release"},
     {"name": "asan", "configurePreset": "asan"},
-    {"name": "mbedtls2", "configurePreset": "mbedtls2"},
     {"name": "fuzz", "configurePreset": "fuzz"}
   ],
   "testPresets": [
     {"name": "dev", "configurePreset": "dev", "output": {"outputOnFailure": true}, "execution": {"jobs": 4}},
     {"name": "release", "configurePreset": "release", "output": {"outputOnFailure": true}, "execution": {"jobs": 4}},
-    {"name": "asan", "configurePreset": "asan", "output": {"outputOnFailure": true}, "execution": {"jobs": 4}},
-    {"name": "mbedtls2", "configurePreset": "mbedtls2", "output": {"outputOnFailure": true}, "execution": {"jobs": 4}}
+    {"name": "asan", "configurePreset": "asan", "output": {"outputOnFailure": true}, "execution": {"jobs": 4}}
   ]
 }
