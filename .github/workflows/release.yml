@@ -1,0 +1,73 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - run: sudo sysctl -w net.ipv4.ping_group_range="0 2147483647"
+      - run: cmake --preset release
+      - run: cmake --build --preset release
+      - run: ctest --preset release
+
+  build:
+    name: Build .nro
+    runs-on: ubuntu-24.04
+    container:
+      image: devkitpro/devkita64:20260219
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: |
+          # v1.2.3 -> no suffix; v1.2.3-alpha.1 -> "-alpha.1"
+          ver="${GITHUB_REF_NAME#v}"
+          case "$ver" in *-*) suffix="-${ver#*-}" ;; *) suffix="" ;; esac
+          cmake -S . -B build/switch -G Ninja -DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/Switch.cmake \
+            -DCMAKE_BUILD_TYPE=Release "-DFAINA_VERSION_SUFFIX=$suffix"
+          cmake --build build/switch
+      - name: Package
+        run: |
+          mkdir -p dist sd/switch/faina
+          cp build/switch/faina.nro dist/faina.nro
+          cp build/switch/faina.nro sd/switch/faina/faina.nro
+          (cd sd && zip -r ../dist/faina-sd.zip switch)
+          (cd dist && sha256sum faina.nro faina-sd.zip > SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Publish
+    needs: [test, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files
+          path: dist
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          flags=""
+          case "$TAG" in *-*) flags="--prerelease" ;; esac
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Faina $TAG" --generate-notes --verify-tag $flags \
+            dist/faina.nro dist/faina-sd.zip dist/SHA256SUMS
