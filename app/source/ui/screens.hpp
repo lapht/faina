@@ -4,6 +4,10 @@
 
 namespace faina::ui {
 
+// An empty first activity under everything else. borealis never pops the first activity
+// (Application::popActivity returns false when the stack has one), so the notice and
+// the home screen must not be it (#64).
+void pushRoot();
 void pushNotice();
 void pushHome();
 void startScan();  // asks for confirmation, then shows the scan screen

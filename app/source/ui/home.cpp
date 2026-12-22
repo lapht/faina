@@ -68,6 +68,7 @@ class HomeScreen : public Screen {
     root_->registerAction("", brls::BUTTON_B, [](brls::View*) { return true; }, true);  // home: B does nothing
     refresh();
   }
+  void resumed() override { refresh(); }  // level and XP after a quiz or a challenge
 
  private:
   void refresh() {

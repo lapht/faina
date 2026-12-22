@@ -132,9 +132,13 @@ class Screen : public brls::Activity {
   Screen(const std::string& icon, const std::string& title);
   brls::View* createContentView() override;
   void onContentAvailable() override;
+  // borealis calls onResume(), not willAppear(), on the activity below a popped one:
+  // screens that show saved state refresh in resumed() (#65).
+  void onResume() override { resumed(); }
 
  protected:
   virtual void build() = 0;  // fill body_ and hints_
+  virtual void resumed() {}  // back on top after the screen above was closed
   void setHeaderNote(const std::string& note);
   void action(brls::ControllerButton button, const std::string& key, const std::string& label, std::function<void()> fn,
               bool showHint = true);
