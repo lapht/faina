@@ -1,0 +1,53 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {"major": 3, "minor": 25, "patch": 0},
+  "configurePresets": [
+    {
+      "name": "dev",
+      "displayName": "Debug build with tests",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/dev",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug", "FAINA_WARNINGS_AS_ERRORS": "ON"}
+    },
+    {
+      "name": "release",
+      "inherits": "dev",
+      "binaryDir": "${sourceDir}/build/release",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "RelWithDebInfo"}
+    },
+    {
+      "name": "asan",
+      "displayName": "AddressSanitizer + UndefinedBehaviorSanitizer",
+      "inherits": "dev",
+      "binaryDir": "${sourceDir}/build/asan",
+      "cacheVariables": {"FAINA_SANITIZE": "ON"}
+    },
+    {
+      "name": "mbedtls2",
+      "displayName": "Tests against mbedTLS 2.28 (the version in the devkitPro portlibs)",
+      "inherits": "dev",
+      "binaryDir": "${sourceDir}/build/mbedtls2",
+      "cacheVariables": {"FAINA_MBEDTLS_VERSION": "2.28.10"}
+    },
+    {
+      "name": "fuzz",
+      "displayName": "libFuzzer targets (clang)",
+      "inherits": "dev",
+      "binaryDir": "${sourceDir}/build/fuzz",
+      "cacheVariables": {"CMAKE_C_COMPILER": "clang", "CMAKE_CXX_COMPILER": "clang++", "FAINA_BUILD_FUZZERS": "ON"}
+    }
+  ],
+  "buildPresets": [
+    {"name": "dev", "configurePreset": "dev"},
+    {"name": "release", "configurePreset": "release"},
+    {"name": "asan", "configurePreset": "asan"},
+    {"name": "mbedtls2", "configurePreset": "mbedtls2"},
+    {"name": "fuzz", "configurePreset": "fuzz"}
+  ],
+  "testPresets": [
+    {"name": "dev", "configurePreset": "dev", "output": {"outputOnFailure": true}, "execution": {"jobs": 4}},
+    {"name": "release", "configurePreset": "release", "output": {"outputOnFailure": true}, "execution": {"jobs": 4}},
+    {"name": "asan", "configurePreset": "asan", "output": {"outputOnFailure": true}, "execution": {"jobs": 4}},
+    {"name": "mbedtls2", "configurePreset": "mbedtls2", "output": {"outputOnFailure": true}, "execution": {"jobs": 4}}
+  ]
+}
