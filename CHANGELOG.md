@@ -6,6 +6,11 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-alpha.2] - 2026-12-22
+
+Second alpha, the one to test on a console (`docs/CONSOLE_TEST.md`). Builds for Switch
+and tested on PC; not yet verified on hardware.
+
 ### Fixed
 - TCP diagnostics: if every control port (1 and 9) looks open, the result is "failed"
   even when the silent address times out; before, it was "inconclusive" and could hide
