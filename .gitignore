@@ -10,6 +10,7 @@
 .env
 .env.*
 *.pem
+!data/ca/cacert.pem
 *.key
 secrets.*
 
