@@ -6,6 +6,12 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- Diagnostics: the status of the selected test was amber on amber and could not be
+  read; statuses now sit in a dark chip.
+- Quiz: answers are marked "Right" and "Wrong" instead of the severity words "OK" and
+  "At risk".
+
 ## [0.1.0-alpha.2] - 2026-12-22
 
 Second alpha, the one to test on a console (`docs/CONSOLE_TEST.md`). Builds for Switch
