@@ -10,6 +10,10 @@ All notable changes are listed here. The format follows
 - Device kind: computers that announce AirPlay are no longer shown as "TV or speaker"
   when they also share files or allow remote login, and a NAS that also serves RTSP is
   no longer shown as a camera (#76).
+- Sleep during a scan: the app now asks the system for the resume message and also
+  watches the clocks, so a scan stops as *Interrupted* ("The console went to sleep")
+  after wake-up instead of carrying on. The scan screen and the saved notes say which
+  of the two noticed it (#75, decision 0023).
 
 ## [0.1.0] - 2026-12-22
 

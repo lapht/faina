@@ -147,7 +147,7 @@ class ScanScreen : public Screen {
       default: break;
     }
     for (const auto& n : s.notes)
-      if (n.id == "note.network_narrowed") st += "\n" + tr(n);
+      if (n.id == "note.network_narrowed" || n.id == "note.sleep_resume" || n.id == "note.sleep_clock") st += "\n" + tr(n);
     status_->setText(st);
 
     if (!s.hosts.empty() && placeholder_) {

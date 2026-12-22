@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Console side of the app. Builds for Switch; v0.1.0-alpha.2 was tested on a Switch Lite
+// Console side of the app. Builds for Switch; v0.1.0 (alpha.3) was tested on a Switch Lite
 // (docs/CONSOLE_TEST.md, #12). Every libnx call here was checked against the headers of
 // libnx 4.12.0 (devkitPro image 20260219); see docs/decisions/0019-diagnostics.md.
 #include <arpa/inet.h>
@@ -56,7 +56,14 @@ void appletHookFn(AppletHookType hook, void*) {
 
 class SwitchServices final : public Services {
  public:
-  SwitchServices() { appletHook(&g_hookCookie, appletHookFn, nullptr); }
+  // AppletMessage_Resume (AppletHookType_OnResume) is only sent after
+  // appletSetRestartMessageEnabled(true) (ISelfController 14, which applications and library applets both have); neither
+  // libnx nor borealis enables it (#75). The scan also watches the clocks, so a failure
+  // here is not fatal.
+  SwitchServices() {
+    appletHook(&g_hookCookie, appletHookFn, nullptr);
+    appletSetRestartMessageEnabled(true);
+  }
   ~SwitchServices() override { appletUnhook(&g_hookCookie); }
 
   Platform& platform() override { return platform_; }
