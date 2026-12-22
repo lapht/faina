@@ -8,10 +8,17 @@
 
 <p align="center"><strong>Sniff. Learn. Defend.</strong></p>
 
-> **Status: alpha.** `v0.1.0-alpha.N` pre-releases are for testing on a console. The
-> app builds for Switch and is tested on PC (same interface); it has **not** been
-> verified on a console yet: [docs/CONSOLE_TEST.md](docs/CONSOLE_TEST.md) is the test
-> plan. The network engine and `faina-cli` work on PC.
+> **Status: alpha, not yet tested on a console.** Only pre-releases (`v0.1.0-alpha.N`)
+> exist, for testing. The app builds for Switch and is tested on PC (same interface);
+> the first test on a console follows [docs/CONSOLE_TEST.md](docs/CONSOLE_TEST.md).
+> The network engine and `faina-cli` work on PC.
+
+**Website: [lapht.github.io/faina](https://lapht.github.io/faina/)** ·
+[Download](https://lapht.github.io/faina/download/) ·
+[Installation guide](https://lapht.github.io/faina/install/) ·
+[Lessons](https://lapht.github.io/faina/lessons/) ·
+[FAQ](https://lapht.github.io/faina/faq/) ·
+[Roadmap](https://github.com/lapht/faina/issues/56)
 
 Faina is an open-source homebrew app for the Nintendo Switch (Atmosphère): a pocket
 lab for learning network security. It examines **your** network and explains every
@@ -22,16 +29,13 @@ but the jokes never replace the technical explanation.
 
 <table>
   <tr>
-    <td><img src="brand/screens/en/home.png" alt="Design mock-up of the home screen, with sample data" width="420"></td>
-    <td><img src="brand/screens/en/host.png" alt="Design mock-up of a host detail screen, with sample data" width="420"></td>
+    <td><img src="site/public/screenshots/en/05-scan-done.png" alt="Network scan finished, one device listed with its risk" width="420"></td>
+    <td><img src="site/public/screenshots/en/06-host.png" alt="Study mode for a device: findings, evidence and fix" width="420"></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><em>Design mock-up, sample data</em></td>
+    <td colspan="2" align="center"><em>PC version with test data; no console screenshots yet</em></td>
   </tr>
 </table>
-
-These are design mock-ups, not screenshots: they show sample data. Screenshots of the
-real interface on PC come from CI (job "App (PC)", artifact `app-screenshots`).
 
 Faina is not affiliated with Nintendo. It contains no Nintendo code, keys, firmware or
 assets, and it will not help with piracy.
@@ -123,6 +127,9 @@ and network sessions than starting it from the album. It writes only to
 
 ## Deploy / releases
 
+The website is built and published by `.github/workflows/site.yml` from `main`
+(`cd site && npm ci && npm run dev` to work on it locally).
+
 Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`: build, tests, then a GitHub
 release with `faina.nro`, `faina-sd.zip` (contains `switch/faina/faina.nro`) and
 `SHA256SUMS`. Tags with a suffix such as `v0.1.0-alpha.1` become pre-releases.
@@ -142,7 +149,8 @@ data/ca/         Mozilla's CA list (curl extract), pinned by date and SHA-256
 resources/i18n/  interface strings, one folder per language (borealis layout)
 brand/           visual identity: logo, mascot, icons, fonts, colours (see brand/BRAND.md)
 tests/           unit, integration (loopback only) and fuzz tests
-docs/            design notes, decisions, translation and signature guides
+docs/            design notes, decisions, translation and signature guides, publishing material
+site/            website (Astro + Starlight), published to lapht.github.io/faina
 tools/           checkers (translations, colours, fonts, CA list, link map), .nro reader, screenshots
 ```
 
