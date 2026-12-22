@@ -1,0 +1,27 @@
+{
+  "postcard": {
+    "title": "The postcard",
+    "story": "A router backup has a field called note. The vendor says it is \"protected\". It looks like this:",
+    "hint": "Letters, digits, + and / with = at the end: that smells like Base64. Decode it."
+  },
+  "layers": {
+    "title": "Layers",
+    "story": "A link in a phishing test hides its message. Someone encoded it more than once:",
+    "hint": "%25 is an encoded %. Decode, look, decode again."
+  },
+  "token": {
+    "title": "The guest token",
+    "story": "A web app gives guests this token. The flag is inside, in plain sight:",
+    "hint": "Three parts separated by dots. Open the JWT decoder and read the payload."
+  },
+  "checksum": {
+    "title": "Three downloads",
+    "story": "Three files claim to be the same firmware. The vendor publishes one SHA-256 (the last line). Hash the three names and answer with the letter of the genuine one (a, b or c):",
+    "hint": "Use SHA-256 in the hash tool on each name, then compare with the published value."
+  },
+  "broadcast": {
+    "title": "Where does it shout?",
+    "story": "Your printer has this address. What is the broadcast address of its network?",
+    "hint": "The subnet calculator shows the broadcast address of any network."
+  }
+}

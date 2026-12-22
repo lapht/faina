@@ -1,0 +1,95 @@
+{
+  "test": {
+    "network": {
+      "title": "Network",
+      "about": "Reads address, mask and gateway from the console (nifm) and compares them with the local network the scan will use. Also shows the launch mode and the number of BSD sessions."
+    },
+    "tcp": {
+      "title": "TCP connections",
+      "about": "Opens TCP connections to the target (default: your gateway) on common ports, to ports 1 and 9 (almost always closed) and to 192.0.2.1:80, a documentation address that never answers. It checks that open, closed and silent ports look different, and shows the SO_ERROR value of each. If this fails, scan results are not reliable."
+    },
+    "ping": {
+      "title": "Ping (ICMP)",
+      "about": "Opens an ICMP socket through bsd:u and sends echo requests to the gateway. Some routers do not answer ping: that is not an error."
+    },
+    "multicast": {
+      "title": "mDNS and SSDP",
+      "about": "Sends one mDNS query and one SSDP search on the local network and counts the answers. No answers can simply mean that your network filters multicast."
+    },
+    "tls": {
+      "title": "TLS and clock",
+      "about": "Shows the Mbed TLS version, checks that the console's date is plausible and makes a TLS handshake with a device you choose (default: gateway, port 443). Nothing is sent after the handshake."
+    },
+    "raw": {
+      "title": "Raw sockets (bsd:s)",
+      "about": "Closes Faina's network connection, reopens it through the system service bsd:s and tries to create raw sockets, then always returns to bsd:u. Not available while a scan runs."
+    },
+    "nfc": {
+      "title": "NFC",
+      "about": "Checks the NFC service and waits 10 seconds for a tag: shows its type and protocol. Nothing is written to the tag and its content is not saved."
+    },
+    "bluetooth": {
+      "title": "Bluetooth LE",
+      "about": "Checks whether the Bluetooth services answer. It does not scan, pair or connect."
+    },
+    "usb": {
+      "title": "USB",
+      "about": "Checks whether the USB host service is accessible and counts connected devices. No device is opened and nothing is emulated."
+    },
+    "system": {
+      "title": "System",
+      "about": "Firmware version, Atmosphère version, launch mode and free memory."
+    }
+  },
+  "status": {
+    "not_run": "Not run",
+    "running": "Testing…",
+    "passed": "Works",
+    "failed": "Failed",
+    "inconclusive": "Inconclusive",
+    "not_implemented": "Not implemented",
+    "cancelled": "Cancelled"
+  },
+  "line": {
+    "tcp_probe": "{kind} probe, port {port}: {state} (SO_ERROR {so_error})",
+    "tcp_all_open": "Closed ports look open too: the engine cannot tell ports apart on this console. Stop here and send the log.",
+    "tcp_no_open": "No open port found on the target; choose a device with a web page.",
+    "tcp_no_refused": "The closed ports did not answer with a refusal (a firewall may drop them).",
+    "tcp_silent_answered": "The documentation address answered, which is unusual.",
+    "ping_socket_failed": "Could not open the ICMP socket.",
+    "ping_no_reply": "No reply. The gateway may ignore ping.",
+    "ping_reply": "Reply in {ms} ms.",
+    "mdns": "mDNS: sent {sent}, {answers} devices answered ({packets} packets)",
+    "ssdp": "SSDP: sent {sent}, {answers} devices answered ({packets} packets)",
+    "multicast_silent": "No answers. Your network may filter multicast; this is not an error.",
+    "tls_library": "Mbed TLS {version}",
+    "clock_ok": "Clock: {date} (plausible)",
+    "clock_bad": "Clock: {date} (not plausible: certificate dates will not be judged)",
+    "tls_failed": "Handshake failed: {error}",
+    "tls_ok": "Handshake OK: {version}, {cipher}, chain {trust}",
+    "launch": "Launch: {mode}, BSD sessions: {sessions}",
+    "nifm_failed": "The console did not report an IP configuration.",
+    "nifm": "Console: {address}/{prefix}, gateway {gateway}",
+    "engine": "Engine local network: {network}",
+    "engine_no_network": "The engine found no private network to scan.",
+    "network_mismatch": "The engine's network does not contain the console's address and gateway.",
+    "pc_only": "Only available on the console.",
+    "raw_service": "bsd:s: {result}",
+    "raw_socket": "Raw socket protocol {proto}: {result}",
+    "raw_restored": "Back on bsd:u: {result}",
+    "nfc_state": "NFC service state: {state}",
+    "nfc_devices": "NFC readers: {count}",
+    "nfc_tag": "Tag found: type {type}, protocol {protocol}",
+    "nfc_no_tag": "No tag within 10 seconds.",
+    "nfc_ndef": "NDEF content is not read: libnx offers no NDEF read for the user NFC service.",
+    "bt_service": "Bluetooth user service: {result}",
+    "bt_scan": "Passive scan not implemented: libnx documents no general BLE scan filter, and a guess could disturb the controllers.",
+    "usb_service": "USB host service: {result}",
+    "usb_devices": "USB interfaces: {count}",
+    "firmware": "Firmware {version}",
+    "atmosphere": "Atmosphère {version}",
+    "memory": "Memory: {used} MB used of {total} MB",
+    "ok": "OK",
+    "fail": "failed ({code})"
+  }
+}

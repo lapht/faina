@@ -1,8 +1,240 @@
 {
   "title": "Faina {version}",
-  "status_dev": "In sviluppo: questa build mostra solo che il motore è collegato.",
-  "core_check": "Autotest del motore (SHA-256 di \"faina\"): {result}",
-  "platform": "Piattaforma: {platform}",
-  "language": "Lingua: {locale}",
-  "exit_hint": "Premi + per uscire."
+  "nav": {
+    "open": "Apri",
+    "back": "Indietro",
+    "exit": "Esci",
+    "stop": "Ferma",
+    "details": "Dettagli",
+    "save_report": "Salva report",
+    "run": "Avvia",
+    "next": "Avanti",
+    "answer": "Rispondi",
+    "lesson": "Apri lezione",
+    "quiz": "Quiz",
+    "edit": "Modifica",
+    "change": "Cambia",
+    "hold_accept": "Tieni premuto: ho capito",
+    "new_scan": "Scansiona di nuovo",
+    "use_tool": "Apri strumento",
+    "enter_answer": "Rispondi",
+    "copy_to_tool": "Usa nello strumento"
+  },
+  "notice": {
+    "title": "Solo le tue reti. O un permesso scritto.",
+    "body": "Faina serve per imparare e difendersi. Scansionare o sondare sistemi senza permesso è reato in molti paesi, e anche una scansione può metterti nei guai.",
+    "own": "Usala su reti tue, o dove hai un permesso scritto per fare test.",
+    "privacy": "Nessuna telemetria. I risultati restano sulla tua scheda SD. Faina si collega a Internet solo quando glielo chiedi.",
+    "hold_hint": "Tieni premuto A (o tocca e tieni premuto) per accettare"
+  },
+  "home": {
+    "scan": "Scansiona la rete",
+    "scan_sub": "Chi c'è, cosa espone",
+    "academy": "Accademia",
+    "academy_sub": "Lezioni brevi e quiz",
+    "challenges": "Sfide",
+    "challenges_sub": "Capture the flag, senza rete",
+    "toolbox": "Strumenti",
+    "toolbox_sub": "Hash, codifiche, JWT, sottoreti",
+    "diagnostics": "Diagnostica",
+    "diagnostics_sub": "Cosa sa fare la tua console",
+    "settings": "Impostazioni e informazioni",
+    "settings_sub": "Lingua, ritmo, dati, licenze",
+    "net_ok": "{address}/{prefix} · gateway {gateway}",
+    "net_none": "Nessuna connessione di rete",
+    "level": "Livello {level} · {xp} XP"
+  },
+  "scan": {
+    "title": "Scansione della rete",
+    "addresses": "{done} / {total}",
+    "devices": "Dispositivi trovati: {count}",
+    "step": {
+      "discovery": "Cerco i dispositivi",
+      "ports": "Controllo le porte",
+      "identify": "Riconosco i servizi",
+      "web": "Controllo web e TLS",
+      "finished": "Finito"
+    },
+    "state": {
+      "running": "Scansione in corso…",
+      "done": "Scansione completata in {seconds} s",
+      "stopped": "Scansione fermata. Vedi i risultati fin qui.",
+      "network_lost": "La rete è sparita durante la scansione. Vedi i risultati fin qui.",
+      "interrupted": "La console è andata in standby, quindi la scansione si è fermata. Riavviala quando vuoi.",
+      "failed": "Impossibile avviare la scansione: {error}"
+    },
+    "no_network": "Nessuna rete. Collegati al Wi-Fi dalle impostazioni della console, poi riprova.",
+    "too_large": "La tua rete supera {max} indirizzi, quindi Faina scansiona {used}, la parte intorno alla console.",
+    "ports": "{count} porte",
+    "port_one": "1 porta",
+    "no_devices": "Nessun dispositivo ha ancora risposto.",
+    "footer": "Solo connessioni TCP, ritmo {pace}",
+    "saved": "Report salvato: {path}",
+    "save_failed": "Impossibile salvare il report.",
+    "confirm_title": "Scansionare {network}?",
+    "confirm_body": "Faina cercherà i dispositivi su {network} (indirizzi: {count}) e controllerà le porte comuni di ognuno, con ritmo {pace}. Scansiona solo la tua rete o una che hai il permesso di testare.",
+    "start": "Avvia",
+    "cancel": "Annulla",
+    "memory_low": "Memoria insufficiente per una scansione. Chiudi altri software, oppure avvia Faina da un gioco (tenendo premuto R) invece che dall'album."
+  },
+  "kind": {
+    "router": "Router",
+    "pc": "Computer",
+    "phone": "Telefono",
+    "printer": "Stampante",
+    "tv": "TV o cassa",
+    "iot": "Dispositivo smart",
+    "camera": "Videocamera",
+    "nas": "Archivio (NAS)",
+    "unknown": "Dispositivo"
+  },
+  "tone": {
+    "risk": "A rischio",
+    "warning": "Da rivedere",
+    "info": "Info",
+    "ok": "OK"
+  },
+  "host": {
+    "no_findings": "Niente da segnalare su questo dispositivo.",
+    "port_ok": "{service} sulla porta {port}",
+    "port_ok_sub": "Nessun risultato",
+    "seen": "Cosa abbiamo visto",
+    "why": "Perché conta",
+    "fix": "Come sistemarlo",
+    "reliability": "Quanto è sicuro: {level}",
+    "evidence": "Prova: {text}",
+    "target": "Visto su {target}",
+    "lesson": "Lezione: {title}",
+    "minutes": "{minutes} min",
+    "service": "Servizio: {service}",
+    "product": "Software: {product} {version}",
+    "confidence": "Affidabilità: {level}",
+    "open": "Porta aperta, niente di preoccupante"
+  },
+  "reliability": {
+    "response": "lo ha mostrato la risposta del dispositivo",
+    "signature": "una firma ha riconosciuto la risposta del servizio",
+    "port": "dedotto solo dal numero di porta"
+  },
+  "academy": {
+    "title": "Accademia",
+    "read": "Letta",
+    "quiz_best": "Quiz {best}/{total}",
+    "quiz_none": "Quiz non fatto"
+  },
+  "lesson": {
+    "start_quiz": "Fai il quiz",
+    "steps": "{minutes} min di lettura"
+  },
+  "quiz": {
+    "title": "Quiz: {lesson}",
+    "step": "Domanda {n} di {total}",
+    "right": "Giusto!",
+    "wrong": "Non proprio. La risposta è: {answer}",
+    "source": "Fonte: {source}",
+    "score": "{correct} risposte giuste su {total}",
+    "best": "Nuovo record: +{xp} XP",
+    "done": "Quiz completato",
+    "missing": "Questa lezione non ha ancora un quiz."
+  },
+  "challenges": {
+    "title": "Sfide",
+    "solved": "Risolta",
+    "open": "Da risolvere",
+    "inputs": "Cosa hai trovato",
+    "hint": "Suggerimento",
+    "tool": "Strumento: {tool}",
+    "right": "Flag accettata. Ottimo fiuto.",
+    "wrong": "Non è questa. Guarda il suggerimento.",
+    "answer_header": "La tua risposta",
+    "progress": "{solved} su {total} risolte"
+  },
+  "toolbox": {
+    "title": "Strumenti",
+    "input": "Input",
+    "output": "Risultato",
+    "empty": "Premi A per scrivere qualcosa.",
+    "mode": "Modalità: {mode}",
+    "encode": "Codifica",
+    "decode": "Decodifica",
+    "algorithm": "Algoritmo: {name}",
+    "tool": {
+      "hash": "Hash",
+      "hash_sub": "MD5, SHA-1, SHA-256, SHA-512",
+      "base64": "Base64",
+      "base64_sub": "Codifica e decodifica",
+      "hex": "Esadecimale",
+      "hex_sub": "Byte in esadecimale",
+      "url": "Codifica URL",
+      "url_sub": "Percent-encoding (RFC 3986)",
+      "jwt": "Decodificatore JWT",
+      "jwt_sub": "Legge un token (non lo verifica)",
+      "subnet": "Calcolatore di sottoreti",
+      "subnet_sub": "Intervallo, maschera, broadcast"
+    },
+    "subnet": "Rete {network}\nMaschera {mask}\nBroadcast {broadcast}\nHost {first} – {last} ({usable} utilizzabili)\nAmbito: {scope}",
+    "jwt_result": "Algoritmo: {alg}\n\nIntestazione\n{header}\n\nPayload\n{payload}",
+    "binary": "(dati binari, mostrati in esadecimale)\n{hex}"
+  },
+  "diag": {
+    "title": "Diagnostica",
+    "privacy": "Nessun dato lascia la console",
+    "before": "Prima di avviarla",
+    "result": "Risultato",
+    "code": "Codice: {code}",
+    "confirm_title": "Avviare questa prova?",
+    "confirm": "Avvia",
+    "cancel": "Annulla",
+    "busy_scan": "Non durante una scansione.",
+    "saved": "Report salvato: {path}",
+    "save_failed": "Impossibile salvare il report.",
+    "target": "Bersaglio: {target}",
+    "set_target": "Cambia bersaglio",
+    "log": "Registro dei passi: {path}"
+  },
+  "settings": {
+    "title": "Impostazioni e informazioni",
+    "language": "Lingua",
+    "language_auto": "Come la console ({locale})",
+    "language_restart": "Riavvia Faina per cambiare la lingua di tutte le schermate.",
+    "pace": "Ritmo di scansione",
+    "pace_value": {
+      "gentle": "Delicato",
+      "normal": "Normale",
+      "fast": "Veloce"
+    },
+    "pace_sub": {
+      "gentle": "4 connessioni alla volta, partenza lenta",
+      "normal": "8 connessioni alla volta",
+      "fast": "16 connessioni alla volta; può disturbare i dispositivi più fragili"
+    },
+    "delete": "Cancella i miei dati",
+    "delete_sub": "Impostazioni, progressi, report e diagnostica sulla scheda SD",
+    "delete_confirm": "Cancellare tutto ciò che Faina ha salvato in {path}? Non si può annullare.",
+    "deleted": "Fatto. Al prossimo avvio Faina mostrerà di nuovo l'avviso iniziale.",
+    "delete_failed": "Alcuni file non sono stati cancellati.",
+    "licenses": "Licenze",
+    "licenses_sub": "GPL-3.0-or-later e componenti di terze parti",
+    "about": "Informazioni",
+    "version": "Versione {version} ({commit})",
+    "ca": "Autorità di certificazione: elenco Mozilla del {date}",
+    "tls": "Libreria TLS: Mbed TLS {version}",
+    "platform": "Piattaforma: {platform} · {mode}",
+    "data": "Cartella dati: {path}",
+    "recovered": "Un {file} danneggiato è stato sostituito dall'ultima copia buona.",
+    "reset_defaults": "{file} era illeggibile, quindi uso le impostazioni predefinite."
+  },
+  "mode": {
+    "application": "memoria completa (avviata da un gioco)",
+    "applet": "modalità applet (avviata dall'album): meno memoria e meno connessioni",
+    "pc": "PC"
+  },
+  "licenses": {
+    "title": "Licenze",
+    "body": "Faina è software libero sotto la GNU General Public License, versione 3 o successiva. Puoi condividerlo e modificarlo secondo i suoi termini; non ha alcuna garanzia.\n\nGrafica: CC BY-SA 4.0. Font: Sofia Sans e JetBrains Mono, SIL Open Font License 1.1.\nElenco dei certificati: Mozilla, MPL 2.0 (estratto di curl).\nInterfaccia: borealis (Apache 2.0). Motore: Mbed TLS (Apache 2.0), nlohmann/json (MIT). Runtime Switch: libnx (ISC).\n\nTesti completi: cartelle licenses/ e brand/ del romfs, e https://github.com/lapht/faina."
+  },
+  "error": {
+    "memory": "Faina ha poca memoria. Chiudi la schermata da cui arrivi, oppure avvia Faina da un gioco (tenendo premuto R) per avere più memoria.",
+    "save": "Impossibile scrivere sulla scheda SD."
+  }
 }

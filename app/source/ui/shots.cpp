@@ -1,0 +1,125 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// PC only: a scripted tour that opens every screen and saves a screenshot of each,
+// used to review the interface in English and Italian (tools/app_shots.py).
+// FAINA_SHOTS=<dir> enables it; images are written as <dir>/<nn>-<name>.ppm.
+#ifndef __SWITCH__
+#include <borealis/extern/glad/glad.h>
+
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <functional>
+#include <string>
+#include <vector>
+
+#include "ui/app_state.hpp"
+#include "ui/screens.hpp"
+#include "ui/widgets.hpp"
+
+namespace faina::ui {
+
+namespace {
+
+struct Step {
+  std::string name;  // empty: no screenshot
+  std::function<void()> action;
+  int waitMs;                   // minimum wait after the action
+  std::function<bool()> until;  // optional: keep waiting (up to 60 s) until true
+};
+
+std::vector<Step> g_steps;
+std::size_t g_next = 0;
+int g_shot = 0;
+brls::RepeatingTimer* g_timer = nullptr;
+long long g_due = 0;
+
+long long nowMs() { return static_cast<long long>(brls::getCPUTimeUsec() / 1000); }
+
+void capture(const std::string& name) {
+  const char* dir = std::getenv("FAINA_SHOTS");
+  int w = static_cast<int>(brls::Application::windowWidth), h = static_cast<int>(brls::Application::windowHeight);
+  std::vector<unsigned char> px(static_cast<std::size_t>(w) * h * 3);
+  glReadBuffer(GL_BACK);
+  glPixelStorei(GL_PACK_ALIGNMENT, 1);
+  glReadPixels(0, 0, w, h, GL_RGB, GL_UNSIGNED_BYTE, px.data());
+  char file[512];
+  std::snprintf(file, sizeof file, "%s/%02d-%s.ppm", dir, ++g_shot, name.c_str());
+  if (std::FILE* f = std::fopen(file, "wb")) {
+    std::fprintf(f, "P6\n%d %d\n255\n", w, h);
+    for (int y = h - 1; y >= 0; --y) std::fwrite(px.data() + static_cast<std::size_t>(y) * w * 3, 1, static_cast<std::size_t>(w) * 3, f);
+    std::fclose(f);
+  }
+  std::printf("SHOT %s\n", file);
+  std::fflush(stdout);
+}
+
+void activateFocus() {
+  if (auto* r = dynamic_cast<Row*>(brls::Application::getCurrentFocus())) r->activate();
+}
+
+void pop() { brls::Application::popActivity(brls::TransitionAnimation::NONE); }
+
+void tick() {
+  if (g_next > 0) {
+    const Step& prev = g_steps[g_next - 1];
+    if (nowMs() < g_due) return;
+    if (prev.until && !prev.until() && nowMs() < g_due + 60000) return;
+  }
+  if (g_next > 0 && !g_steps[g_next - 1].name.empty()) capture(g_steps[g_next - 1].name);
+  if (g_next >= g_steps.size()) {
+    g_timer->stop();
+    std::printf("TOUR DONE\n");
+    std::fflush(stdout);
+    brls::Application::quit();
+    return;
+  }
+  Step& s = g_steps[g_next++];
+  if (s.action) s.action();
+  g_due = nowMs() + s.waitMs;
+}
+
+bool scanFinished() { return ctx().scan && !ctx().scan->running(); }
+
+}  // namespace
+
+void startScreenshotTour() {
+  g_steps = {
+      {"notice", nullptr, 1500, nullptr},
+      {"", [] {
+         ctx().settings.acceptedNotice = app::kNoticeVersion;
+         persistSettings();
+         pop();
+         pushHome();
+       }, 800, nullptr},
+      {"home", nullptr, 600, nullptr},
+      {"scan-confirm", [] { startScan(); }, 800, nullptr},
+      {"scan-running", [] { activateFocus(); }, 1500, nullptr},
+      {"", nullptr, 800, scanFinished},
+      {"scan-done", nullptr, 1200, nullptr},
+      {"host", [] { pushHost(0); }, 1000, nullptr},
+      {"lesson", [] { pushLesson("cleartext-protocols"); }, 1000, nullptr},
+      {"quiz", [] { pushQuiz("cleartext-protocols"); }, 900, nullptr},
+      {"quiz-answered", [] { activateFocus(); }, 900, nullptr},
+      {"", [] { pop(); pop(); pop(); pop(); }, 600, nullptr},
+      {"academy", [] { pushAcademy(); }, 900, nullptr},
+      {"", [] { pop(); }, 300, nullptr},
+      {"challenges", [] { pushChallenges(); }, 900, nullptr},
+      {"challenge", [] { pushChallenge("token"); }, 900, nullptr},
+      {"tool-jwt", [] { pushTool("jwt", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJndWVzdCIsInJvbGUiOiJ2aWV3ZXIifQ.c2ln"); }, 900, nullptr},
+      {"", [] { pop(); pop(); pop(); }, 400, nullptr},
+      {"toolbox", [] { pushToolbox(); }, 900, nullptr},
+      {"tool-subnet", [] { pushTool("subnet", "192.168.10.77/26"); }, 900, nullptr},
+      {"", [] { pop(); pop(); }, 400, nullptr},
+      {"diagnostics", [] { pushDiagnostics(); }, 900, nullptr},
+      {"diagnostics-network", [] { activateFocus(); }, 1500, [] { return !ctx().diagnosticRunning; }},
+      {"", [] { pop(); }, 400, nullptr},
+      {"settings", [] { pushSettings(); }, 900, nullptr},
+      {"licenses", [] { pushLicenses(); }, 900, nullptr},
+  };
+  g_timer = new brls::RepeatingTimer();
+  g_timer->setCallback(tick);
+  g_timer->start(50);
+}
+
+}  // namespace faina::ui
+#endif

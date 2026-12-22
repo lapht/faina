@@ -1,0 +1,27 @@
+{
+  "postcard": {
+    "title": "La cartolina",
+    "story": "Il backup di un router ha un campo chiamato note. Il produttore dice che è \"protetto\". È così:",
+    "hint": "Lettere, cifre, + e / con = in fondo: odora di Base64. Decodificalo."
+  },
+  "layers": {
+    "title": "Strati",
+    "story": "Un link di un test di phishing nasconde il suo messaggio. Qualcuno l'ha codificato più di una volta:",
+    "hint": "%25 è un % codificato. Decodifica, guarda, decodifica di nuovo."
+  },
+  "token": {
+    "title": "Il token dell'ospite",
+    "story": "Un'app web dà questo token agli ospiti. La flag è dentro, sotto gli occhi di tutti:",
+    "hint": "Tre parti separate da punti. Apri il decodificatore JWT e leggi il payload."
+  },
+  "checksum": {
+    "title": "Tre download",
+    "story": "Tre file dicono di essere lo stesso firmware. Il produttore pubblica un solo SHA-256 (l'ultima riga). Calcola l'hash dei tre nomi e rispondi con la lettera di quello autentico (a, b o c):",
+    "hint": "Usa SHA-256 nello strumento hash su ogni nome, poi confronta con il valore pubblicato."
+  },
+  "broadcast": {
+    "title": "Dove grida?",
+    "story": "La tua stampante ha questo indirizzo. Qual è l'indirizzo di broadcast della sua rete?",
+    "hint": "Il calcolatore di sottoreti mostra l'indirizzo di broadcast di qualsiasi rete."
+  }
+}

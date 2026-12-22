@@ -1,0 +1,16 @@
+{
+  "ok": "OK",
+  "cancel": "Cancel",
+  "back": "Back",
+  "exit": "Exit",
+  "exit_hint": "You will exit Faina",
+  "open": "Open",
+  "on": "On",
+  "off": "Off",
+  "delete": "Delete",
+  "save": "Save",
+  "input": "Type here…",
+  "submit": "Submit",
+  "left": "Left",
+  "right": "Right"
+}
