@@ -38,7 +38,7 @@ another host.
 
 ## Current state (keep this section true)
 
-- Works and is tested on PC (Linux in CI, macOS in CI): discovery, port scan, service
+- Works and is tested on PC (Linux in CI as a required check, macOS in CI as a non-blocking check): discovery, port scan, service
   identification, HTTP and TLS checks, toolbox, JSON export, English and Italian.
 - Switch: a minimal `.nro` builds in CI. The full interface (borealis) is not written
   yet. Nothing has been verified on a console.
@@ -48,8 +48,10 @@ another host.
 
 - Small, focused PRs. Conventional commit messages in English
   (`feat(core): ...`, `fix(cli): ...`, `docs: ...`).
-- CI must be green: build and tests on Linux and macOS, ASan/UBSan, mbedTLS 2.28,
-  translation and signature checks, fuzz smoke run, `.nro` build.
+- CI must be green: build and tests on Linux, ASan/UBSan, mbedTLS 2.28, translation
+  and signature checks, fuzz smoke run, `.nro` build. The macOS job also runs on every
+  PR but is not required, because its runners can queue for a long time
+  (`docs/decisions/0012-macos-ci-non-blocking.md`); check its result when it arrives.
 - Add tests for parsers and anything that reads network data. Do not disable tests.
 - New findings: add the id to `core/src/findings.cpp`, English strings
   (`title`, `explain`, `fix`, optional `quip`) in `resources/i18n/en-US/finding.json`,

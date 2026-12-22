@@ -1,0 +1,15 @@
+# 0012 macOS CI is non-blocking
+
+**Context.** Hosted macOS runners (`macos-15`) stayed queued for more than 30 minutes
+several times and were then cancelled without starting, blocking every merge.
+
+**Decision.**
+- The macOS job still runs on every pull request and on `main`, on `macos-latest`
+  (Apple Silicon, the pool with the most capacity), with a 20-minute timeout and
+  `continue-on-error`.
+- It is **not** a required check. Required checks on `main`: Linux (gcc), ASan + UBSan,
+  mbedTLS 2.28, Fuzz (smoke), Translations and signatures, Switch .nro.
+- macOS-specific code is small (`platform_posix.cpp`: `arc4random_buf`, `SO_NOSIGPIPE`,
+  ICMP datagram sockets); a red macOS result is still investigated before a release.
+
+Supersedes the "every job required" part of 0011.
