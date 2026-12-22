@@ -1,0 +1,83 @@
+name: Site
+
+# Website in site/ (Astro + Starlight), published to https://lapht.github.io/faina/.
+# Every pull request: build, internal links (fail the build), HTML and accessibility.
+# Publishing only from main, and again whenever a release is published so the
+# download page shows it. External links are checked in site-links.yml.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # A release runs on its tag, which the github-pages environment does not deploy from:
+  # start this workflow again on main instead.
+  rebuild-on-release:
+    name: Rebuild for the release
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run site.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  build:
+    name: Site
+    if: github.event_name != 'release'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - name: Build (internal links are checked here)
+        run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FAINA_SITE_REQUIRE_RELEASE: ${{ github.event_name != 'pull_request' && '1' || '0' }}
+      - name: HTML
+        run: node scripts/check-html.mjs
+      - name: Accessibility, phone and desktop width, no third-party requests
+        run: |
+          npx playwright install --with-deps chromium
+          node scripts/check-a11y.mjs
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: site/dist
+
+  deploy:
+    name: Publish
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

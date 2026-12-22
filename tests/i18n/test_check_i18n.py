@@ -49,6 +49,20 @@ class CheckI18nTest(unittest.TestCase):
         self.assertGreaterEqual(report.warnings, 1)
         self.assertIn("% complete", out)
 
+    def test_completion_is_exported(self):
+        self.write("finding.json", {"telnet_open": {"title": "Telnet offen auf Port {port}"}})
+        os.makedirs(os.path.join(self.tmp, "content", "lessons", "de"))
+        out_path = os.path.join(self.tmp, "completion.json")
+        with contextlib.redirect_stdout(io.StringIO()):
+            check_i18n.main(["--root", self.tmp, "--json", out_path])
+        with open(out_path, encoding="utf-8") as f:
+            data = json.load(f)
+        de = data["locales"]["de"]
+        self.assertGreater(de["strings"], 0)
+        self.assertLess(de["strings"], 100)
+        self.assertEqual(de["lessons"], 0)
+        self.assertEqual(data["locales"]["it"]["lessons"], 100)
+
     def test_wrong_placeholder_fails(self):
         self.write("finding.json", {"telnet_open": {"title": "Telnet offen auf Port {porta}"}})
         report, out = self.run_check()

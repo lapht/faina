@@ -31,6 +31,8 @@ class Report:
     def __init__(self):
         self.errors = 0
         self.warnings = 0
+        # Completion per locale and part, in percent: {"it": {"strings": 100.0, ...}}.
+        self.completion = {}
         self.github = os.environ.get("GITHUB_ACTIONS") == "true"
 
     def _emit(self, kind, path, msg):
@@ -131,6 +133,7 @@ def check(root):
                 report.error(path, f"'{key}': placeholders {sorted(got)} differ from English {sorted(want)}")
         missing = [k for k in ref if k not in keys]
         done = 100.0 * (len(ref) - len(missing)) / len(ref) if ref else 100.0
+        report.completion.setdefault(loc, {})["strings"] = round(done, 1)
         if missing:
             report.warning(loc_dir, f"{len(missing)} missing keys, {done:.1f}% complete (English is used for the rest)")
             for k in missing[:20]:
@@ -154,8 +157,9 @@ def check(root):
             for extra in sorted(have - ref_lessons):
                 report.error(os.path.join(d, extra + ".md"), "lesson does not exist in en-US")
             miss = ref_lessons - have
+            pct = 100.0 * (len(ref_lessons) - len(miss)) / len(ref_lessons) if ref_lessons else 100.0
+            report.completion.setdefault(loc, {})["lessons"] = round(pct, 1)
             if miss:
-                pct = 100.0 * (len(ref_lessons) - len(miss)) / len(ref_lessons)
                 report.warning(d, f"{len(miss)} lessons missing, {pct:.1f}% complete")
     check_quizzes(root, ref_lessons, report)
     return report
@@ -225,16 +229,23 @@ def check_quizzes(root, ref_lessons, report):
             if want != got:
                 report.error(path, "questions must match en-US: same ids in the same order, number of choices, answer and source")
         miss = set(ref) - have
+        pct = 100.0 * (len(ref) - len(miss)) / len(ref) if ref else 100.0
+        report.completion.setdefault(loc, {})["quizzes"] = round(pct, 1)
         if miss:
-            pct = 100.0 * (len(ref) - len(miss)) / len(ref)
             report.warning(d, f"{len(miss)} quizzes missing, {pct:.1f}% complete")
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--root", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    p.add_argument("--json", metavar="PATH", help="also write the completion of each language to PATH (used by the website)")
     args = p.parse_args(argv)
     r = check(os.path.abspath(args.root))
+    if args.json:
+        data = {"reference": REFERENCE, "parts": ["strings", "lessons", "quizzes"], "locales": r.completion}
+        with open(args.json, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, sort_keys=True)
+            f.write("\n")
     print(f"{r.errors} errors, {r.warnings} warnings")
     return 1 if r.errors else 0
 

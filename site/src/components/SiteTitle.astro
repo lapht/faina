@@ -1,0 +1,11 @@
+---
+// The brand lockup served as is from public/brand (copied byte for byte from brand/).
+const home = Astro.currentLocale === "it" ? "/faina/it/" : "/faina/";
+---
+<a href={home} class="site-title">
+  <img src="/faina/brand/logo/lockup.svg" alt="Faina" width="128" height="40" />
+</a>
+<style>
+  .site-title { display: flex; align-items: center; }
+  .site-title img { height: 2.5rem; width: auto; }
+</style>

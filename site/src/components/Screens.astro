@@ -1,0 +1,19 @@
+---
+// Screenshots made by tools/app_shots.py from the PC build (test data, loopback).
+import { t } from "./t";
+const L = Astro.currentLocale;
+const dir = L === "it" ? "it" : "en";
+const shots = {
+  en: [["02-home", "Home"], ["05-scan-done", "Network scan"], ["06-host", "Study mode for a device"], ["07-lesson", "A lesson"], ["14-toolbox", "Toolbox"], ["16-diagnostics", "Diagnostics"]],
+  it: [["02-home", "Home"], ["05-scan-done", "Scansione della rete"], ["06-host", "Modalità studio per un dispositivo"], ["07-lesson", "Una lezione"], ["14-toolbox", "Strumenti"], ["16-diagnostics", "Diagnostica"]],
+}[dir];
+---
+<div class="shots">
+  {shots.map(([f, alt]) => (
+    <figure>
+      <img src={`/faina/screenshots/${dir}/${f}.png`} alt={alt} width="1280" height="720" loading="lazy" />
+      <figcaption>{alt}</figcaption>
+    </figure>
+  ))}
+</div>
+<p class="caption-note">{t(L, "shots.caption")}</p>

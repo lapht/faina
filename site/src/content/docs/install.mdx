@@ -1,0 +1,122 @@
+---
+title: Installation
+description: Install Faina on a Nintendo Switch that already runs Atmosphère.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+import Requirements from "../../components/Requirements.astro";
+
+This guide starts from a console that **already runs Atmosphère** and opens the
+Homebrew Menu (hbmenu). It does not explain how to modify a console: for that, read
+the official documentation of [Atmosphère](https://github.com/Atmosphere-NX/Atmosphere).
+Only Atmosphère is supported.
+
+<Aside type="danger" title="Risks">
+Running homebrew can get the console banned from Nintendo's online services. Faina
+cannot prevent that and no method is guaranteed safe. Faina is not affiliated with
+Nintendo.
+</Aside>
+
+## Requirements
+
+<Requirements />
+
+- A microSD card that already holds Atmosphère's files, and a way to copy files to it.
+- A Wi-Fi network that you own or may test.
+
+## Install by hand
+
+<Steps>
+
+1. [Download](/faina/download/) `faina-sd.zip` and `SHA256SUMS`, and check the zip as
+   described there.
+
+2. Unzip it at the root of the SD card. You get `switch/faina/faina.nro`. hbmenu finds
+   `.nro` files in `switch/` or in a subfolder named like the file
+   ([switchbrew: Homebrew Applications](https://switchbrew.org/wiki/Homebrew_Applications)).
+
+3. Put the card back in the console, start Atmosphère and open hbmenu. Faina is in the
+   list with its icon: select it and press A.
+
+</Steps>
+
+## Copying without an SD reader
+
+<Aside type="caution">
+Not yet tried with Faina on a console. The steps come from the sources linked.
+</Aside>
+
+**USB mass storage with hekate** (if you boot through hekate). The menu path and the
+messages are from hekate's own source code ([`gui.c`](https://github.com/CTCaer/hekate/blob/master/nyx/nyx_gui/frontend/gui.c),
+[`gui_tools.c`](https://github.com/CTCaer/hekate/blob/master/nyx/nyx_gui/frontend/gui_tools.c)):
+
+<Steps>
+
+1. Reboot into hekate. In its interface (Nyx) choose **Tools → USB Tools → SD Card**.
+2. Connect the console to the computer with a USB-C data cable: the SD card appears as a
+   drive. Copy the files.
+3. **Eject the drive on the computer first** (Finder: eject; Windows: Safely remove;
+   Linux: unmount). hekate itself says: "To end it, safely eject from inside the OS.
+   DO NOT remove the cable!". Unplug the cable only after ejecting.
+4. Boot Atmosphère again from hekate.
+
+</Steps>
+
+**FTP.** An FTP server homebrew such as [ftpd](https://github.com/mtheall/ftpd) shows
+an address and port on screen; connect to it from an FTP client on the computer and copy
+`faina.nro` to `/switch/faina/`. FTP sends everything in clear text: use it only on your
+own network, and close ftpd when you are done.
+
+## Album or title takeover
+
+hbmenu can start in two ways, and Faina shows which one in Settings → About:
+
+- **From the Album**: hbmenu runs as an applet. Less memory and only 2 network sessions:
+  a scan is slower and may stop with a "not enough memory" message.
+- **Title takeover**: hold **R** while starting any installed game; hbmenu opens instead
+  of the game, with the game's memory. Faina gets full memory and 12 network sessions.
+
+**For the first test, use title takeover.** The keys are Atmosphère's defaults
+(`override_key_0=!R` for the Album and `override_any_app_key=R` in
+[`override_config.ini`](https://github.com/Atmosphere-NX/Atmosphere/blob/master/config_templates/override_config.ini));
+your setup may differ if you changed them.
+
+## Update
+
+Replace `switch/faina/faina.nro` with the new one. Your data stays.
+
+## Data and uninstall
+
+Faina writes only inside `sdmc:/switch/faina/`:
+
+| Path | What |
+|---|---|
+| `settings.json` | language, pace, first-run acceptance |
+| `progress.json` | lessons, quizzes, challenges, level |
+| `reports/scan-*.json` | scan reports you saved: **they contain your devices' addresses** |
+| `diagnostics/log.txt` | step log of the diagnostics |
+| `diagnostics/report-*.json` | diagnostics reports (no SSID, MAC or IP address) |
+
+To delete the data, use Settings → Delete my data. To uninstall, delete the
+`switch/faina/` folder.
+
+## Common problems
+
+<Aside type="caution">
+These answers come from how the app is built; not yet checked on a console.
+</Aside>
+
+- **Faina is not in hbmenu.** Check the path: `switch/faina/faina.nro`, not
+  `switch/faina/switch/faina/faina.nro` and not inside the zip. Check the checksum.
+- **Error at start.** Start it with title takeover (hold R on a game). Note the error
+  code on screen.
+- **"No Wi-Fi" / no network.** Connect the console to Wi-Fi in System Settings first.
+  Faina does not change network settings. Diagnostics → Network shows what the console
+  sees.
+- **Logs.** `sdmc:/switch/faina/diagnostics/log.txt` and the reports saved with Y in
+  Diagnostics.
+- **Opening an issue.** [Open an issue](https://github.com/lapht/faina/issues/new) with
+  the Faina version, firmware and Atmosphère versions, what you did and what you saw.
+  Attach the diagnostics report and log if useful: they contain no SSID, MAC or IP.
+  **Do not attach `reports/scan-*.json`**, and remove addresses, device names, network
+  names and serial numbers from anything you paste.

@@ -1,0 +1,29 @@
+---
+// The newest release (pre-releases included), read from GitHub when the site is built
+// (scripts/prepare.mjs). The page is rebuilt whenever a release is published.
+import release from "../data/release.json";
+import { t } from "./t";
+const L = Astro.currentLocale;
+const r = release as any;
+const fmtSize = (n: number) => (n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.ceil(n / 1e3)} kB`);
+const date = r.published ? new Date(r.published).toISOString().slice(0, 10) : "";
+---
+{r.tag ? (
+  <div>
+    <p><strong>{t(L, "release.latest")}: <a href={r.url}>{r.name}</a></strong> · {t(L, "release.published")} {date}</p>
+    <p class="status-tag">{r.prerelease ? (r.hasStable ? t(L, "release.pre_with_stable") : t(L, "release.pre")) : t(L, "release.stable")}</p>
+    <div class="sums">
+      <table>
+        <thead><tr><th scope="col">{t(L, "release.file")}</th><th scope="col">{t(L, "release.size")}</th><th scope="col">{t(L, "release.sha")}</th></tr></thead>
+        <tbody>
+          {r.assets.map((a: any) => (
+            <tr><td><a href={a.url}>{a.name}</a></td><td>{fmtSize(a.size)}</td><td><code>{a.sha256 ?? "—"}</code></td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p><a href={r.url}>{t(L, "release.notes")}</a> · <a href="https://github.com/lapht/faina/releases">{t(L, "release.see_all")}</a></p>
+  </div>
+) : (
+  <p>{t(L, "release.none")} <a href="https://github.com/lapht/faina/releases">{t(L, "release.see_all")}</a></p>
+)}

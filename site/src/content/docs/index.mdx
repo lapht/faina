@@ -1,0 +1,71 @@
+---
+title: Faina
+description: A pocket lab for learning network security on a Nintendo Switch running Atmosphère. Scan your own network and learn what each result means.
+template: splash
+editUrl: false
+hero:
+  title: Faina
+  tagline: "Sniff. Learn. Defend. A pocket lab for learning network security: Faina looks at your own network and explains every result: what it is, why it matters, how to fix it."
+  image:
+    html: '<img class="pixel hero-mascot" src="/faina/brand/mascot/png/idle.png" width="256" height="256" alt="Faina, a pixel-art beech marten with a padlock on its throat">'
+  actions:
+    - text: Download
+      link: /faina/download/
+      icon: right-arrow
+    - text: Installation guide
+      link: /faina/install/
+      variant: secondary
+    - text: Lessons
+      link: /faina/lessons/
+      variant: minimal
+---
+
+import { Aside, Card, CardGrid } from "@astrojs/starlight/components";
+import Screens from "../../components/Screens.astro";
+
+<Aside type="caution" title="Alpha, not yet tested on a console">
+Faina is open source homebrew for Nintendo Switch consoles running Atmosphère. It builds
+for Switch and is tested on PC; the first test on a real console is still to come.
+Only [pre-releases](/faina/download/) exist so far. Faina is not affiliated with Nintendo.
+</Aside>
+
+## Who it is for
+
+Students and hobbyists who want to learn network security by looking at a real network,
+their own, and understanding what they see. The cycle is *try, understand, defend*.
+Faina is a toolbox first: the marten's comments add some irony, never replace the
+explanation.
+
+## What it does today
+
+<CardGrid>
+  <Card title="Scan your network" icon="magnifier">
+    Finds devices (ICMP, TCP, mDNS, SSDP), checks common TCP ports with normal
+    connections, identifies services with Faina's own signatures and checks HTTP headers
+    and TLS. Each result shows the evidence, how sure it is, why it matters and how to fix it.
+  </Card>
+  <Card title="Academy" icon="open-book">
+    13 short lessons with quizzes, in English and Italian, from subnets to JWT. The same
+    lessons are [on this site](/faina/lessons/).
+  </Card>
+  <Card title="Toolbox and challenges" icon="seti:config">
+    Offline tools (hashes, Base64, hex, URL encoding, JWT decoding, subnet calculator)
+    and 5 offline challenges that use them.
+  </Card>
+  <Card title="Diagnostics" icon="setting">
+    Ten manual tests that show what the console's network stack allows, with a report
+    that contains no SSID, MAC or IP address.
+  </Card>
+</CardGrid>
+
+## Screenshots
+
+<Screens />
+
+## Use it on networks you own
+
+Scan only your own network or one you have written permission to test. Faina does not
+run exploits, try passwords, flood devices or hide from them. It sends nothing to the
+Internet unless you ask for it, and has no telemetry.
+
+[What's planned](https://github.com/lapht/faina/issues/56) is on the roadmap, not in the app.

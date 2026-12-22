@@ -1,0 +1,18 @@
+---
+// Computed at build time by tools/check_i18n.py --json (scripts/prepare.mjs).
+import data from "../data/completion.json";
+import { t } from "./t";
+const L = Astro.currentLocale;
+const locales = Object.entries((data as any).locales ?? {}) as [string, Record<string, number>][];
+const names: Record<string, string> = { "en-US": "English", it: "Italiano" };
+const pct = (v: number | undefined) => (v === undefined ? "—" : `${v}%`);
+---
+<table>
+  <thead><tr><th scope="col">{t(L, "comp.language")}</th><th scope="col">{t(L, "comp.strings")}</th><th scope="col">{t(L, "comp.lessons")}</th><th scope="col">{t(L, "comp.quizzes")}</th></tr></thead>
+  <tbody>
+    <tr><td>English (en-US, {t(L, "comp.reference")})</td><td>100%</td><td>100%</td><td>100%</td></tr>
+    {locales.map(([code, v]) => (
+      <tr><td>{names[code] ?? code} ({code})</td><td>{pct(v.strings)}</td><td>{pct(v.lessons)}</td><td>{pct(v.quizzes)}</td></tr>
+    ))}
+  </tbody>
+</table>

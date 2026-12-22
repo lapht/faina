@@ -1,0 +1,72 @@
+---
+title: Faina
+description: Un laboratorio tascabile per studiare la sicurezza delle reti su una Nintendo Switch con Atmosphère. Analizza la tua rete e spiega ogni risultato.
+template: splash
+editUrl: false
+hero:
+  title: Faina
+  tagline: "Sniff. Learn. Defend. Un laboratorio tascabile per studiare la sicurezza delle reti: Faina guarda la tua rete e spiega ogni risultato: cos'è, perché conta, come si sistema."
+  image:
+    html: '<img class="pixel hero-mascot" src="/faina/brand/mascot/png/idle.png" width="256" height="256" alt="Faina, una faina in pixel art con un lucchetto sulla gola">'
+  actions:
+    - text: Download
+      link: /faina/it/download/
+      icon: right-arrow
+    - text: Guida di installazione
+      link: /faina/it/install/
+      variant: secondary
+    - text: Lezioni
+      link: /faina/it/lessons/
+      variant: minimal
+---
+
+import { Aside, Card, CardGrid } from "@astrojs/starlight/components";
+import Screens from "../../../components/Screens.astro";
+
+<Aside type="caution" title="Alpha, non ancora provata su console">
+Faina è un'app homebrew open source per Nintendo Switch con Atmosphère. Compila per
+Switch ed è testata su PC; la prima prova su una console vera deve ancora arrivare.
+Per ora esistono solo [pre-release](/faina/it/download/). Faina non è affiliata a Nintendo.
+</Aside>
+
+## Per chi è
+
+Studenti e appassionati che vogliono imparare la sicurezza delle reti guardando una rete
+vera, la propria, e capendo cosa vedono. Il ciclo è *provi, capisci, ti difendi*. Faina
+è prima di tutto una cassetta degli attrezzi: i commenti della faina aggiungono un po'
+di ironia, non sostituiscono mai la spiegazione.
+
+## Cosa fa oggi
+
+<CardGrid>
+  <Card title="Analizza la tua rete" icon="magnifier">
+    Trova i dispositivi (ICMP, TCP, mDNS, SSDP), controlla le porte TCP più comuni con
+    connessioni normali, riconosce i servizi con firme scritte da Faina e controlla
+    intestazioni HTTP e TLS. Ogni risultato mostra le prove, quanto è affidabile, perché
+    conta e come si sistema.
+  </Card>
+  <Card title="Accademia" icon="open-book">
+    13 lezioni brevi con quiz, in italiano e in inglese, dalle sottoreti ai JWT. Le
+    stesse lezioni sono [su questo sito](/faina/it/lessons/).
+  </Card>
+  <Card title="Strumenti e sfide" icon="seti:config">
+    Strumenti offline (hash, Base64, esadecimale, codifica URL, lettura di JWT, calcolo
+    di sottoreti) e 5 sfide offline che li usano.
+  </Card>
+  <Card title="Diagnostica" icon="setting">
+    Dieci prove manuali che mostrano cosa permette lo stack di rete della console, con un
+    report senza SSID, MAC o indirizzi IP.
+  </Card>
+</CardGrid>
+
+## Schermate
+
+<Screens />
+
+## Usala sulle tue reti
+
+Analizza solo la tua rete o una che hai il permesso scritto di provare. Faina non usa
+exploit, non prova password, non sommerge i dispositivi di traffico e non si nasconde.
+Non manda nulla su Internet se non glielo chiedi e non ha telemetria.
+
+[Cosa è previsto](https://github.com/lapht/faina/issues/56) sta nella roadmap, non nell'app.

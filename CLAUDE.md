@@ -3,7 +3,7 @@
 Faina (*Sniff. Learn. Defend.*) is a GPL-3.0-or-later homebrew app for Nintendo Switch
 (Atmosphère) that analyzes the user's own network and explains each result. This repo
 holds the engine (`core/`), a PC CLI (`cli/`), the app (`app/`, borealis UI, Switch and
-PC), data, lessons, quizzes and translations. The website comes later.
+PC), data, lessons, quizzes, translations and the website (`site/`, decision 0022).
 
 ## Commands
 
@@ -20,6 +20,7 @@ python3 tools/update_ca_bundle.py --verify                                # CA l
 python3 tools/nro_assets.py build/switch/faina.nro --list                 # .nro icon and romfs
 python3 tools/check_link_map.py build/switch/faina.map                    # one mbedTLS (3.6) in the .nro
 build/dev/cli/faina-cli signatures check                                  # signatures
+(cd site && npm ci && npm run build && npm run check)                     # website: build, links, HTML, accessibility
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" -w /src devkitpro/devkita64:20260219 \
   sh -c 'cmake -S . -B build/switch -G Ninja -DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/Switch.cmake -DCMAKE_BUILD_TYPE=Release && cmake --build build/switch'
 ```
