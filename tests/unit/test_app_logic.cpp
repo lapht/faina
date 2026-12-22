@@ -481,11 +481,11 @@ TEST(AppScan, NoClockJumpNoInterruption) {
   JumpPlatform jp;
   ScanSession s(jp, [] { return true; });
   std::vector<std::uint16_t> some;
-  for (std::uint16_t p = 20000; p < 20300; ++p) some.push_back(p);
+  for (std::uint16_t p = 20000; p < 20060; ++p) some.push_back(p);
   auto c = loopConfig(some);
   c.sleepCheckMs = 20;  // many looks during a short scan
   ASSERT_TRUE(s.start(c));
-  ASSERT_TRUE(waitUntil([&] { return !s.running(); }, 5000));
+  ASSERT_TRUE(waitUntil([&] { return !s.running(); }, 20000));  // macOS refuses loopback connects slower
   EXPECT_EQ(s.snapshot().state, ScanState::Done);
 }
 
