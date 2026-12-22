@@ -31,6 +31,16 @@ All notable changes are listed here. The format follows
 - A self-signed certificate on a local device is explained as normal there
   (`tls_cert_self_signed_local`), unlike on a public server.
 
+- The app (borealis, xfangfang fork): first-run notice, home, network scan with
+  progress, stop and per-host detail in study mode (evidence, reliability, why it
+  matters, fix, mascot comment, lesson link), academy with 13 lessons and quizzes (EN/IT,
+  with sources), 5 offline challenges, toolbox, diagnostics (network, TCP, ping,
+  mDNS/SSDP, TLS and clock, raw sockets, NFC, Bluetooth LE, USB, system), settings
+  (language, pace, delete data, licenses, version and commit). Same interface on PC.
+- Data in `sdmc:/switch/faina/` with writes that survive power loss; progress saved.
+- CI builds and opens the app on PC (screenshots in English and Italian) and checks
+  that no proprietary font reaches the repository, the romfs or the SD zip.
+
 ### Changed
 - The Switch build uses mbedTLS 3.6.8 LTS, built from the same pinned sources as on PC
   (entropy from libnx `randomGet()`), instead of the portlibs 2.28: TLS 1.3 servers can

@@ -13,6 +13,10 @@ with the GPL v3. Versions are pinned (with SHA-256) in `cmake/Dependencies.cmake
 | [Sofia Sans](https://github.com/lettersoup/Sofia-Sans) | Regular, SemiBold, ExtraBold | SIL OFL 1.1 (`brand/fonts/OFL-SofiaSans.txt`) | interface font | `.nro` romfs, repository |
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | Regular, Bold | SIL OFL 1.1 (`brand/fonts/OFL-JetBrainsMono.txt`) | addresses, ports, code | `.nro` romfs, repository |
 | [Mozilla CA certificates](https://curl.se/docs/caextract.html) | `data/ca/cacert.json` (date and SHA-256; 2026-12-03 at the time of writing) | MPL 2.0 (notice inside `cacert.pem`) | certificate chain checks | `.nro` romfs (`ca/`), repository |
+| [borealis](https://github.com/xfangfang/borealis) (xfangfang fork) | commit `8eb473b` (2026-12-10) | Apache-2.0 (`romfs licenses/borealis/`) | interface (app on PC and Switch) | `.nro`, PC app |
+| bundled with borealis: [nanovg](https://github.com/memononen/nanovg), [fmt](https://github.com/fmtlib/fmt), [yoga](https://github.com/facebook/yoga), [tweeny](https://github.com/mobius3/tweeny), tinyxml2, stb_image, glad, libretro-common, [switch-libpulsar](https://github.com/p-sam/switch-libpulsar) | as in that commit | zlib, MIT, MIT, MIT, zlib, MIT/public domain, MIT, MIT, MIT | drawing, layout, text, XML, images, GL loader, sound | `.nro`, PC app |
+| [GLFW](https://github.com/xfangfang/glfw) (xfangfang fork, PC); switch-glfw (Switch, portlibs) | commit `892256c`; 3.3.4 | zlib | window and input | PC app; `.nro` |
+| switch-mesa, libdrm_nouveau (devkitPro portlibs) | 20.1.0, 1.0.1 | MIT | OpenGL on Switch | `.nro` |
 | [Contributor Covenant](https://www.contributor-covenant.org) | 2.1 | CC BY 4.0 | `CODE_OF_CONDUCT.md` | repository |
 
 ## Licenses inside this repository
@@ -25,8 +29,10 @@ with the GPL v3. Versions are pinned (with SHA-256) in `cmake/Dependencies.cmake
 - Fonts in `brand/fonts/`: SIL Open Font License 1.1, each with its `OFL-*.txt`, which
   also travels in the `.nro` romfs. The fonts are not covered by CC BY-SA or the GPL.
 
-The borealis UI library (`xfangfang/borealis`, Apache-2.0) is not used yet; its i18n
-layout is followed so the app can adopt it.
+borealis' own `resources/font/` (Nintendo's and Morisawa's proprietary fonts) is deleted
+when the source is downloaded and never reaches the repository, the romfs or a package
+(`tools/check_fonts.py`, decision 0017). On the console, scripts that Sofia Sans does
+not cover use the system's shared fonts, read at run time; on PC, a free system font.
 
 Not used, on purpose: nmap data files and NSE scripts (NPSL). Signatures in
 `data/signatures/` are written for Faina from RFCs, vendor documentation and test servers.

@@ -28,6 +28,7 @@ cmake --preset dev && cmake --build --preset dev && ctest --preset dev
 cmake --preset asan && cmake --build --preset asan && ctest --preset asan
 python3 tools/check_i18n.py
 python3 tools/check_tokens.py
+cmake --preset app && cmake --build --preset app    # the app on PC (see README)
 ```
 
 The `.nro` builds with the devkitPro Docker image (see README). Fuzzers:
@@ -41,9 +42,9 @@ another host.
 
 - Works and is tested on PC (Linux in CI as a required check, macOS in CI as a non-blocking check): discovery, port scan, service
   identification, HTTP and TLS checks, toolbox, JSON export, English and Italian.
-- Switch: a minimal `.nro` builds in CI, with the Faina icon and the brand assets
-  (atlases, scenes, fonts) in its romfs. The full interface (borealis) is not written
-  yet, so nothing uses those assets yet. Nothing has been verified on a console.
+- App (borealis): builds for Switch and for PC in CI; on PC every screen is opened in
+  English and Italian against loopback test servers (job "App (PC)"). Nothing has been
+  verified on a console: `docs/CONSOLE_TEST.md` is the plan for the first hardware test.
 - Visual identity: approved and in `brand/` (CC BY-SA 4.0; fonts under the OFL).
   The screens in `brand/screens/` are mock-ups, not the app.
 - See `docs/decisions/` for the reasoning behind the main choices.
@@ -52,7 +53,7 @@ another host.
 
 - Small, focused PRs. Conventional commit messages in English
   (`feat(core): ...`, `fix(cli): ...`, `docs: ...`).
-- CI must be green: build and tests on Linux, ASan/UBSan, translation
+- CI must be green: build and tests on Linux, ASan/UBSan, the app on PC, translation
   and signature checks, fuzz smoke run, `.nro` build. The macOS job also runs on every
   PR but is not required, because its runners can queue for a long time
   (`docs/decisions/0012-macos-ci-non-blocking.md`); check its result when it arrives.
