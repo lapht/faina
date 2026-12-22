@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+// Parsers for untrusted network data. All of them are bounded, never throw,
+// and are covered by fuzz targets in tests/fuzz.
+
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "faina/ipv4.hpp"
+
+namespace faina {
+
+// ---- HTTP/1.x and SSDP response heads ------------------------------------
+struct HttpHeader {
+  std::string name;   // as received (raw, untrusted)
+  std::string value;  // trimmed (raw, untrusted)
+};
+
+struct HttpHead {
+  bool complete = false;  // the blank line ending the head was seen
+  std::string version;    // "HTTP/1.1"
+  int status = 0;
+  std::string reason;
+  std::vector<HttpHeader> headers;
+  std::size_t headerBytes = 0;
+  // First value of a header (case-insensitive), if present.
+  std::optional<std::string> get(std::string_view name) const;
+  std::vector<std::string> getAll(std::string_view name) const;
+};
+
+constexpr std::size_t kMaxHttpHeaders = 100;
+constexpr std::size_t kMaxHttpHeadBytes = 32 * 1024;
+
+// Parses a response status line and headers. Returns nullopt if the data does
+// not start with "HTTP/" + digit or the head is malformed.
+std::optional<HttpHead> parseHttpHead(std::string_view data);
+// True once `data` contains the end of an HTTP head (or exceeds the limit).
+bool httpHeadComplete(std::string_view data);
+
+// ---- DNS (mDNS responses) --------------------------------------------------
+struct DnsRecord {
+  std::string name;
+  std::uint16_t type = 0;   // 1=A, 12=PTR, 16=TXT, 33=SRV
+  std::uint16_t rclass = 0;
+  std::uint32_t ttl = 0;
+  std::string target;       // PTR/SRV target name
+  std::optional<Ipv4> a;    // A record
+  std::uint16_t port = 0;   // SRV
+};
+
+struct DnsMessage {
+  std::uint16_t id = 0;
+  std::uint16_t flags = 0;
+  std::vector<std::string> questions;
+  std::vector<DnsRecord> records;  // answers + authority + additional
+};
+
+constexpr std::size_t kMaxDnsRecords = 64;
+
+std::optional<DnsMessage> parseDnsMessage(const std::uint8_t* data, std::size_t len);
+// Builds a query with the "unicast response" bit set (RFC 6762 section 5.4).
+std::string buildMdnsQuery(const std::string& name, std::uint16_t type);
+
+// ---- TLS records -----------------------------------------------------------
+enum class TlsReplyKind { Incomplete, ServerHello, HelloRetryRequest, Alert, NotTls };
+
+struct TlsReply {
+  TlsReplyKind kind = TlsReplyKind::Incomplete;
+  std::uint16_t recordVersion = 0;
+  std::uint16_t serverVersion = 0;   // legacy_version from ServerHello
+  std::uint16_t selectedVersion = 0; // supported_versions extension (TLS 1.3), or serverVersion
+  std::uint16_t cipherSuite = 0;
+  std::uint8_t alertLevel = 0;
+  std::uint8_t alertDescription = 0;
+};
+
+constexpr std::size_t kMaxTlsHandshakeBytes = 64 * 1024;
+
+// Parses the first server flight far enough to classify the reply.
+TlsReply parseTlsReply(const std::uint8_t* data, std::size_t len);
+
+}  // namespace faina
