@@ -2,7 +2,9 @@
 #include "faina/app/scan_session.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <map>
+#include <thread>
 
 #include "faina/http.hpp"
 #include "faina/scan.hpp"
@@ -144,10 +146,11 @@ ScanSession::ScanSession(Platform& platform, std::function<bool()> networkUp)
 ScanSession::~ScanSession() {
   stop(StopReason::Exit);
   worker_.join();
+  watch_.join();
 }
 
 bool ScanSession::start(const ScanConfig& config) {
-  if (running_.load() || worker_.joinable()) return false;
+  if (running_.load() || worker_.joinable() || watch_.joinable()) return false;
   config_ = config;
   if (config_.ports.empty()) config_.ports = quickPorts();
   {
@@ -166,12 +169,33 @@ bool ScanSession::start(const ScanConfig& config) {
     snap_.error = {"error.thread", {}};
     return false;
   }
+  // Without the watch thread the resume message still stops the scan.
+  watch_.start([this] { watch(); }, 64 * 1024);
   return true;
 }
 
+void ScanSession::watch() {
+  SleepDetector sleep(config_.sleepJumpMs, config_.sleepGapMs);
+  sleep.reset(platform_.monotonicMs(), platform_.wallClockUnix());
+  while (running_.load() && !cancel_.cancelled()) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(config_.sleepCheckMs));
+    if (sleep.slept(platform_.monotonicMs(), platform_.wallClockUnix())) {
+      stopForSleep("note.sleep_clock");
+      return;
+    }
+  }
+}
+
 void ScanSession::stop(StopReason reason) {
+  if (reason == StopReason::Suspended) return stopForSleep("note.sleep_resume");
   int expected = -1;
   stopReason_.compare_exchange_strong(expected, static_cast<int>(reason));
+  cancel_.cancel();
+}
+
+void ScanSession::stopForSleep(const char* note) {
+  int expected = -1;
+  if (stopReason_.compare_exchange_strong(expected, static_cast<int>(StopReason::Suspended))) sleepNote_ = note;
   cancel_.cancel();
 }
 
@@ -330,6 +354,7 @@ void ScanSession::run() {
   {
     std::lock_guard<std::mutex> lock(mu_);
     snap_.step = ScanStep::Finished;
+    if (const char* n = sleepNote_.load()) snap_.notes.push_back({n, {}});
     snap_.elapsedMs = platform_.monotonicMs() - startedMs_;
     switch (stopReason_.load()) {
       case -1: snap_.state = ScanState::Done; break;

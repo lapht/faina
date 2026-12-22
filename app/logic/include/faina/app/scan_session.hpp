@@ -5,7 +5,8 @@
 //
 // Steps: host discovery -> port scan of the hosts found -> service identification ->
 // HTTP and TLS checks on web services. Each step can be stopped: by the user, when the
-// network disappears (checked about once a second), when the console goes to sleep,
+// network disappears (checked about once a second), when the console goes to sleep
+// (the system's resume message, or a jump of the clocks seen by a watch thread, #75),
 // or when the app closes (the destructor stops and joins).
 
 #include <atomic>
@@ -69,6 +70,35 @@ struct ScanConfig {
   MdnsOptions mdns;
   SsdpOptions ssdp;
   int networkCheckIntervalMs = 1000;
+  // Sleep detection (#75): the watch thread looks at the clocks every sleepCheckMs.
+  int sleepCheckMs = 250;
+  int sleepJumpMs = 10000;  // wall clock ahead of the monotonic clock by more than this
+  int sleepGapMs = 10000;   // or the monotonic clock moved this much between two looks
+};
+
+// Tells whether the process was asleep between two looks at the clocks (#75). On a
+// console the monotonic clock may stop during sleep while the wall clock goes on, or
+// keep going while no thread runs; either way a look comes much later than expected.
+// A backward or small change of the wall clock is not sleep.
+class SleepDetector {
+ public:
+  SleepDetector(std::int64_t jumpMs, std::int64_t gapMs) : jumpMs_(jumpMs), gapMs_(gapMs) {}
+  void reset(std::uint64_t monoMs, std::int64_t wallUnix) {
+    mono_ = monoMs;
+    wall_ = wallUnix;
+  }
+  // Compares with the previous look and remembers this one.
+  bool slept(std::uint64_t monoMs, std::int64_t wallUnix) {
+    std::int64_t dMono = static_cast<std::int64_t>(monoMs - mono_);
+    std::int64_t dWall = (wallUnix - wall_) * 1000;
+    reset(monoMs, wallUnix);
+    return dMono > gapMs_ || dWall - dMono > jumpMs_;
+  }
+
+ private:
+  std::int64_t jumpMs_, gapMs_;
+  std::uint64_t mono_ = 0;
+  std::int64_t wall_ = 0;
 };
 
 class ScanSession {
@@ -90,6 +120,8 @@ class ScanSession {
 
  private:
   void run();
+  void stopForSleep(const char* note);  // note.sleep_resume or note.sleep_clock
+  void watch();  // watch thread: stops the scan as Suspended when the clocks jump
   void setStep(ScanStep step, std::size_t total);
   bool checkNetwork();
 
@@ -99,11 +131,13 @@ class ScanSession {
   CancelToken cancel_;
   std::atomic<bool> running_{false};
   std::atomic<int> stopReason_{-1};
+  std::atomic<const char*> sleepNote_{nullptr};  // how the sleep was noticed, for the notes
   std::uint64_t startedMs_ = 0, lastNetCheckMs_ = 0;
   std::int64_t startedUnix_ = 0;
   mutable std::mutex mu_;
   ScanSnapshot snap_;
   Worker worker_;
+  Worker watch_;
 };
 
 // Icon/category guess from what the host exposes (address == gateway: router).

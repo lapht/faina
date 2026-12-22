@@ -6,5 +6,7 @@
   "jwt_not_verified": "Decoded, NOT verified: anyone can create a token that decodes like this. Only checking the signature with the right key proves who issued it.",
   "jwt_alg_none": "This token has no signature (or alg \"none\"): never accept it as proof of anything.",
   "jwt_hmac": "{alg} uses a shared secret: whoever can verify the token can also forge one.",
-  "jwt_exp": "Expiry (exp) as Unix time: {exp}."
+  "jwt_exp": "Expiry (exp) as Unix time: {exp}.",
+  "sleep_resume": "Noticed by the system message on wake-up.",
+  "sleep_clock": "Noticed by a jump of the clocks."
 }

@@ -6,5 +6,7 @@
   "jwt_not_verified": "Decodificato, NON verificato: chiunque può creare un token che si decodifica così. Solo la verifica della firma con la chiave giusta dimostra chi l'ha emesso.",
   "jwt_alg_none": "Questo token non ha firma (o ha alg \"none\"): non accettarlo mai come prova di niente.",
   "jwt_hmac": "{alg} usa un segreto condiviso: chi può verificare il token può anche falsificarlo.",
-  "jwt_exp": "Scadenza (exp) in tempo Unix: {exp}."
+  "jwt_exp": "Scadenza (exp) in tempo Unix: {exp}.",
+  "sleep_resume": "Rilevato dal messaggio di sistema al risveglio.",
+  "sleep_clock": "Rilevato da un salto degli orologi."
 }

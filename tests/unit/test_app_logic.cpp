@@ -416,6 +416,8 @@ TEST(AppScan, SuspendInterruptsAndClosingMidScanDoesNotHang) {
     s.stop(ScanSession::StopReason::Suspended);
     s.wait();
     EXPECT_EQ(s.snapshot().state, ScanState::Interrupted);
+    ASSERT_FALSE(s.snapshot().notes.empty());
+    EXPECT_EQ(s.snapshot().notes.back().id, "note.sleep_resume");
   }
   auto t0 = std::chrono::steady_clock::now();
   {
@@ -424,6 +426,67 @@ TEST(AppScan, SuspendInterruptsAndClosingMidScanDoesNotHang) {
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
   }  // destructor: the app closes during a scan
   EXPECT_LT(std::chrono::steady_clock::now() - t0, std::chrono::seconds(3));
+}
+
+TEST(AppScan, SleepDetectorSeesClockJumps) {
+  SleepDetector d(10000, 10000);
+  d.reset(1000, 1700000000);
+  EXPECT_FALSE(d.slept(1250, 1700000000));   // a normal look
+  EXPECT_FALSE(d.slept(1500, 1700000001));   // wall clock seconds tick over
+  EXPECT_FALSE(d.slept(1750, 1699990000));   // wall clock set back: not sleep
+  EXPECT_FALSE(d.slept(2000, 1699990005));   // wall clock ahead by 5 s: under the threshold
+  EXPECT_TRUE(d.slept(2250, 1699990060));    // monotonic stopped, wall clock went on a minute
+  EXPECT_TRUE(d.slept(62250, 1699990120));   // monotonic went on a minute between two looks
+  EXPECT_FALSE(d.slept(62500, 1699990120));
+}
+
+namespace {
+// posixPlatform() whose clocks can be pushed forward, as after a sleep.
+class JumpPlatform final : public Platform {
+ public:
+  const char* name() const override { return "test"; }
+  IcmpSocket openIcmpSocket() override { return P().openIcmpSocket(); }
+  std::vector<NetInterface> interfaces() override { return P().interfaces(); }
+  std::int64_t wallClockUnix() override { return P().wallClockUnix() + wallAhead.load(); }
+  std::uint64_t monotonicMs() override { return P().monotonicMs() + monoAhead.load(); }
+  bool randomBytes(std::uint8_t* out, std::size_t len) override { return P().randomBytes(out, len); }
+  std::atomic<std::int64_t> wallAhead{0};
+  std::atomic<std::uint64_t> monoAhead{0};
+};
+}  // namespace
+
+// #75: a clock jump during a scan stops it as Interrupted, without the resume message.
+TEST(AppScan, ClockJumpInterruptsTheScan) {
+  std::vector<std::uint16_t> many;
+  for (std::uint16_t p = 20000; p < 22000; ++p) many.push_back(p);
+  for (int which = 0; which < 2; ++which) {
+    JumpPlatform jp;
+    auto c = loopConfig(many);
+    c.pace = paceOptions(Pace::Gentle, false);
+    ScanSession s(jp, [] { return true; });
+    ASSERT_TRUE(s.start(c));
+    std::this_thread::sleep_for(std::chrono::milliseconds(600));
+    ASSERT_TRUE(s.running());
+    if (which == 0) jp.wallAhead = 120;       // monotonic clock stopped during sleep
+    else jp.monoAhead = 120000;               // monotonic clock kept going
+    ASSERT_TRUE(waitUntil([&] { return !s.running(); }, 3000)) << which;
+    auto snap = s.snapshot();
+    EXPECT_EQ(snap.state, ScanState::Interrupted) << which;
+    ASSERT_FALSE(snap.notes.empty());
+    EXPECT_EQ(snap.notes.back().id, "note.sleep_clock");
+  }
+}
+
+TEST(AppScan, NoClockJumpNoInterruption) {
+  JumpPlatform jp;
+  ScanSession s(jp, [] { return true; });
+  std::vector<std::uint16_t> some;
+  for (std::uint16_t p = 20000; p < 20300; ++p) some.push_back(p);
+  auto c = loopConfig(some);
+  c.sleepCheckMs = 20;  // many looks during a short scan
+  ASSERT_TRUE(s.start(c));
+  ASSERT_TRUE(waitUntil([&] { return !s.running(); }, 5000));
+  EXPECT_EQ(s.snapshot().state, ScanState::Done);
 }
 
 TEST(AppScan, HostKindAndFindingAddress) {
