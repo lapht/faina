@@ -206,8 +206,8 @@ class QuizScreen : public Screen {
     src->setMarginTop(8);
     feedback_->addView(src);
     for (std::size_t i = 0; i < rows_.size(); ++i) {
-      if (static_cast<int>(i) == q.answer) rows_[i]->setRight(toneChip("ok", true));
-      else if (static_cast<int>(i) == choice) rows_[i]->setRight(toneChip("risk", true));
+      if (static_cast<int>(i) == q.answer) rows_[i]->setRight(toneChip("ok", true, tr("app.quiz.chip_right")));
+      else if (static_cast<int>(i) == choice) rows_[i]->setRight(toneChip("risk", true, tr("app.quiz.chip_wrong")));
     }
   }
 

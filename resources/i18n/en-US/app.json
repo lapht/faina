@@ -129,6 +129,8 @@
   "quiz": {
     "title": "Quiz: {lesson}",
     "step": "Question {n} of {total}",
+    "chip_right": "Right",
+    "chip_wrong": "Wrong",
     "right": "Right!",
     "wrong": "Not quite. The answer is: {answer}",
     "source": "Source: {source}",

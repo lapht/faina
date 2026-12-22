@@ -71,7 +71,9 @@ class KeyCap : public brls::View {
 };
 
 // Severity chip: icon + word + colour, never colour alone.
-brls::Box* toneChip(const std::string& tone, bool onAmber = false);
+// Icon + word for a tone. The word is "app.tone.<tone>" unless `label` is given (e.g. a
+// quiz answer is "right", not "OK").
+brls::Box* toneChip(const std::string& tone, bool onAmber = false, const std::string& label = "");
 
 class ProgressBar : public brls::View {
  public:
