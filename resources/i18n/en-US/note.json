@@ -1,0 +1,10 @@
+{
+  "network_narrowed": "Your network {original} is larger than the limit: scanning {used} only.",
+  "public_target_authorized": "{target} is outside your local network: you confirmed you are authorized to test it.",
+  "cancelled": "Cancelled: the results are partial.",
+  "report_written": "Report written to {path}.",
+  "jwt_not_verified": "Decoded, NOT verified: anyone can create a token that decodes like this. Only checking the signature with the right key proves who issued it.",
+  "jwt_alg_none": "This token has no signature (or alg \"none\"): never accept it as proof of anything.",
+  "jwt_hmac": "{alg} uses a shared secret: whoever can verify the token can also forge one.",
+  "jwt_exp": "Expiry (exp) as Unix time: {exp}."
+}

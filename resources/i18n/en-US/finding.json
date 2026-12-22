@@ -1,0 +1,194 @@
+{
+  "telnet_open": {
+    "title": "Telnet is open on port {port}",
+    "explain": "Telnet sends everything in clear text, passwords included. Anyone on the same network path can read the session, and many devices that still offer Telnet use default credentials.",
+    "fix": "Disable Telnet in the device settings and use SSH instead. If the device cannot do SSH, keep it on an isolated network segment.",
+    "quip": "Telnet open. In 2026. Bold."
+  },
+  "ftp_cleartext": {
+    "title": "FTP without encryption on port {port}",
+    "explain": "Plain FTP sends user names, passwords and files in clear text. It also opens extra data connections that are hard to filter.",
+    "fix": "Use SFTP (over SSH) or FTPS. If plain FTP must stay, allow anonymous read-only access at most, and never reuse a password there.",
+    "quip": "FTP: sharing your password with the whole network since 1971."
+  },
+  "remote_desktop_open": {
+    "title": "Remote desktop ({service}) reachable on port {port}",
+    "explain": "Remote desktop services give full control of a machine. They are a favourite target for password guessing and have a long history of serious vulnerabilities.",
+    "fix": "Expose it only where needed, require strong authentication, keep it updated, and reach it through a VPN instead of opening it to whole networks.",
+    "quip": "A remote desktop, open to whoever asks. Hospitality is a virtue, apparently."
+  },
+  "smb_open": {
+    "title": "File sharing (SMB) reachable on port {port}",
+    "explain": "SMB is normal inside a home or office network, but it should never be reachable from outside. Old SMB versions (SMBv1) are insecure.",
+    "fix": "Keep SMB on the local network only, disable SMBv1, and require accounts for shares with personal data.",
+    "quip": "Shared folders: fine at home, a buffet anywhere else."
+  },
+  "database_exposed": {
+    "title": "Database service ({service}) reachable on port {port}",
+    "explain": "Databases are meant to be reached by applications, not by every device on the network. Some, like Redis or MongoDB in older setups, accept connections without a password.",
+    "fix": "Bind the service to localhost or to the application network only, enable authentication, and filter the port with a firewall.",
+    "quip": "Your data, served fresh to any client that knocks."
+  },
+  "docker_api_open": {
+    "title": "Docker API without TLS on port {port}",
+    "explain": "The Docker API controls the containers on the host. Unauthenticated access is equivalent to root access on that machine.",
+    "fix": "Do not expose the Docker socket over TCP. If remote access is required, use TLS with client certificates or SSH.",
+    "quip": "Root access as a service. Very generous."
+  },
+  "version_disclosed": {
+    "title": "{service} on port {port} reveals its version: {product} {version}",
+    "explain": "A precise version tells anyone which known vulnerabilities to try. It is not a flaw by itself, but it makes the attacker's homework shorter.",
+    "fix": "Keep the software up to date first. Then, where the software allows it, reduce the detail in banners and headers.",
+    "quip": "Telling everyone your exact version. Saves them a search, I suppose."
+  },
+  "unknown_service": {
+    "title": "Unidentified service on port {port}",
+    "explain": "The port is open but its answer matches none of Faina's signatures. Unknown services are worth a look: they may be forgotten or unexpected.",
+    "fix": "Find out which program listens on this port on the device. If nobody needs it, turn it off.",
+    "quip": "Something is listening and I don't know what. I'll pretend that's fine."
+  },
+  "upnp_present": {
+    "title": "UPnP device announced itself ({server})",
+    "explain": "UPnP lets devices find each other and, on many routers, open ports on the firewall automatically without asking you.",
+    "fix": "Check the router: disable UPnP port mapping (IGD) if you do not need it, and keep device firmware updated.",
+    "quip": "A device that opens doors in your firewall on its own. What could go wrong."
+  },
+  "mdns_services": {
+    "title": "Device announces {count} services over mDNS",
+    "explain": "mDNS (Bonjour) advertises names and services on the local network. It is normal at home, but it tells anyone nearby what you run.",
+    "fix": "Disable services you do not use, and avoid personal information in device names.",
+    "quip": "It introduces itself to everyone. Polite. Also chatty."
+  },
+  "http_no_https_redirect": {
+    "title": "HTTP on port {port} does not redirect to HTTPS",
+    "explain": "Pages served over plain HTTP can be read and modified by anyone on the path. Without a redirect, users keep landing on the insecure version.",
+    "fix": "Serve the site over HTTPS and answer plain HTTP with a permanent redirect (301 or 308) to the https:// address.",
+    "quip": "Clear text in transit. Like a postcard, but with your session cookie."
+  },
+  "http_hsts_missing": {
+    "title": "HTTPS without HSTS",
+    "explain": "Strict-Transport-Security tells browsers to use HTTPS only for this site. Without it, the first plain-HTTP request can still be intercepted.",
+    "fix": "Add a header like: Strict-Transport-Security: max-age=31536000; includeSubDomains",
+    "quip": "HTTPS, but only if you insist. Very flexible."
+  },
+  "http_csp_missing": {
+    "title": "No Content-Security-Policy",
+    "explain": "A Content Security Policy limits where scripts and other resources may load from, which reduces the damage of cross-site scripting.",
+    "fix": "Start with a restrictive policy (for example default-src 'self') and relax it only where the site needs to.",
+    "quip": "Any script from anywhere. Open-minded."
+  },
+  "http_nosniff_missing": {
+    "title": "No X-Content-Type-Options: nosniff",
+    "explain": "Without nosniff, browsers may guess a file's type and run content as a script or style even when the server says otherwise.",
+    "fix": "Add the header: X-Content-Type-Options: nosniff",
+    "quip": "Letting the browser guess. It usually guesses wrong."
+  },
+  "http_clickjacking_unprotected": {
+    "title": "Page can be framed by other sites",
+    "explain": "Without X-Frame-Options or a CSP frame-ancestors rule, another site can embed this page invisibly and trick users into clicking on it (clickjacking).",
+    "fix": "Add Content-Security-Policy: frame-ancestors 'self' (or X-Frame-Options: DENY on older software).",
+    "quip": "Anyone can frame it. Not the flattering kind of framing."
+  },
+  "http_referrer_policy_missing": {
+    "title": "No Referrer-Policy",
+    "explain": "Browsers send the address of the previous page to the next site. Without a policy, paths and parameters can leak to third parties.",
+    "fix": "Add Referrer-Policy: strict-origin-when-cross-origin (or no-referrer).",
+    "quip": "Telling every site where you came from. Gossip, but automated."
+  },
+  "http_server_version": {
+    "title": "Server header reveals software and version: {server}",
+    "explain": "The Server header names the software and often its exact version, which helps an attacker pick known vulnerabilities.",
+    "fix": "Update the server, then hide the version (for example server_tokens off in nginx, ServerTokens Prod in Apache).",
+    "quip": "Your server introduces itself with full CV. Cute."
+  },
+  "http_powered_by": {
+    "title": "Framework revealed: {value}",
+    "explain": "Headers like X-Powered-By describe the application stack and version. They are not needed by browsers.",
+    "fix": "Remove the header in the application or web server configuration.",
+    "quip": "Nobody asked which framework you use. You said it anyway."
+  },
+  "http_cookie_insecure": {
+    "title": "Cookie {cookie} is missing {missing}",
+    "explain": "Secure stops a cookie from travelling over plain HTTP; HttpOnly keeps scripts from reading it. Session cookies need both.",
+    "fix": "Set the Secure and HttpOnly attributes (and SameSite=Lax or Strict) on session cookies.",
+    "quip": "A session cookie anyone can read. Generous with the crumbs."
+  },
+  "tls_ssl3_accepted": {
+    "title": "SSL 3.0 accepted",
+    "explain": "SSL 3.0 has been broken since 2014 (POODLE) and was formally deprecated in 2015 (RFC 7568). No modern client needs it.",
+    "fix": "Disable SSL 3.0 in the server configuration and allow TLS 1.2 and 1.3 only.",
+    "quip": "SSL 3.0. Is this a museum? Do I need a ticket?"
+  },
+  "tls_legacy_accepted": {
+    "title": "Legacy {version} accepted",
+    "explain": "TLS 1.0 and 1.1 were deprecated in 2021 (RFC 8996). They rely on old constructions and are no longer supported by current browsers.",
+    "fix": "Allow TLS 1.2 and 1.3 only. Very old clients that cannot do TLS 1.2 should be updated or isolated.",
+    "quip": "Supporting clients from the last decade but one. Nostalgic."
+  },
+  "tls_no_tls13": {
+    "title": "TLS 1.3 not supported",
+    "explain": "TLS 1.3 is faster and removes many weak options of earlier versions. Its absence is not a vulnerability, but the software is probably old.",
+    "fix": "Update the TLS library or server and enable TLS 1.3 alongside 1.2.",
+    "quip": "Stuck at 1.2. Not wrong, just not trying."
+  },
+  "tls_cert_expired": {
+    "title": "Certificate expired on {not_after} ({days} days ago)",
+    "explain": "Clients reject expired certificates. Users who click through warnings learn to ignore them, which is exactly what an attacker needs.",
+    "fix": "Renew the certificate and automate renewal (for example with ACME/Let's Encrypt for public names).",
+    "quip": "Expired. Like the milk at the back of the fridge."
+  },
+  "tls_cert_not_yet_valid": {
+    "title": "Certificate not valid before {not_before}",
+    "explain": "The certificate's validity has not started yet. Either it was issued with a future date or a clock is wrong.",
+    "fix": "Check the server's clock and the certificate's dates; reissue it if needed.",
+    "quip": "A certificate from the future. Time travel is not a deployment strategy."
+  },
+  "tls_cert_expiring_soon": {
+    "title": "Certificate expires on {not_after} ({days} days left)",
+    "explain": "When it expires, clients will refuse the connection.",
+    "fix": "Renew it now and automate renewal so it does not happen again.",
+    "quip": "Tick tock."
+  },
+  "tls_cert_name_mismatch": {
+    "title": "Certificate does not cover {host}",
+    "explain": "The certificate names ({names}) do not include the name you connected to. Browsers will warn, and it may mean you are not talking to the server you think.",
+    "fix": "Issue a certificate whose Subject Alternative Names include every name and address clients use.",
+    "quip": "Wrong name on the badge. Security will want a word."
+  },
+  "tls_cert_self_signed": {
+    "title": "Self-signed certificate ({subject})",
+    "explain": "Nobody vouches for a self-signed certificate, so clients cannot tell it apart from an impostor's unless they pin it. Common on home devices.",
+    "fix": "For public names use a certificate from a trusted CA. At home, use your own small CA and install its root on your devices.",
+    "quip": "It vouches for itself. Very confident."
+  },
+  "tls_chain_untrusted": {
+    "title": "Certificate chain not trusted ({reason})",
+    "explain": "The chain does not lead to a certificate authority in the trusted bundle, or a certificate in it is unacceptable.",
+    "fix": "Send the full intermediate chain, use a certificate from a trusted CA, and replace weak keys or signatures.",
+    "quip": "A chain of trust with a missing link."
+  },
+  "tls_chain_unchecked": {
+    "title": "Chain trust not checked",
+    "explain": "No CA bundle was available, so Faina could not check whether a trusted authority issued this certificate.",
+    "fix": "Pass a PEM bundle with --ca-file (on a console, place one on the SD card).",
+    "quip": "I'd love to judge. I have no references."
+  },
+  "tls_weak_signature": {
+    "title": "Weak certificate signature ({algorithm})",
+    "explain": "MD5 and SHA-1 signatures can be forged with practical collision attacks.",
+    "fix": "Reissue the certificate with a SHA-256 (or stronger) signature.",
+    "quip": "SHA-1. Collisions available on request."
+  },
+  "tls_weak_key": {
+    "title": "Weak certificate key ({key_type} {bits} bit)",
+    "explain": "Keys this short no longer give a comfortable security margin.",
+    "fix": "Use RSA 2048 bit or more, or an elliptic-curve key (P-256 or Ed25519).",
+    "quip": "A short key for a long-lived secret. Bold strategy."
+  },
+  "clock_unreliable": {
+    "title": "Device clock looks wrong ({now})",
+    "explain": "The date on this device is not plausible, so Faina does not judge certificate expiry. Expired or valid, it cannot know.",
+    "fix": "Set the correct date and time (or sync it over the network) and run the check again.",
+    "quip": "I don't know what day it is. Neither do you, apparently."
+  }
+}

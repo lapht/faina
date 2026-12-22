@@ -1,0 +1,194 @@
+{
+  "telnet_open": {
+    "title": "Telnet aperto sulla porta {port}",
+    "explain": "Telnet trasmette tutto in chiaro, password comprese. Chiunque sul percorso di rete può leggere la sessione, e molti dispositivi che offrono ancora Telnet usano credenziali predefinite.",
+    "fix": "Disattiva Telnet nelle impostazioni del dispositivo e usa SSH. Se il dispositivo non supporta SSH, tienilo in un segmento di rete isolato.",
+    "quip": "Telnet aperto. Nel 2026. Coraggioso."
+  },
+  "ftp_cleartext": {
+    "title": "FTP senza cifratura sulla porta {port}",
+    "explain": "FTP semplice trasmette in chiaro nomi utente, password e file. Apre anche connessioni dati aggiuntive, difficili da filtrare.",
+    "fix": "Usa SFTP (su SSH) o FTPS. Se FTP in chiaro deve restare, al massimo accesso anonimo in sola lettura, e mai una password riutilizzata.",
+    "quip": "FTP: condivide la tua password con tutta la rete dal 1971."
+  },
+  "remote_desktop_open": {
+    "title": "Desktop remoto ({service}) raggiungibile sulla porta {port}",
+    "explain": "I servizi di desktop remoto danno il controllo completo della macchina. Sono un bersaglio classico per i tentativi di password e hanno una lunga storia di vulnerabilità gravi.",
+    "fix": "Esponilo solo dove serve, con autenticazione forte e aggiornamenti, e raggiungilo tramite VPN invece di aprirlo a intere reti.",
+    "quip": "Un desktop remoto aperto a chiunque lo chieda. L'ospitalità prima di tutto."
+  },
+  "smb_open": {
+    "title": "Condivisione file (SMB) raggiungibile sulla porta {port}",
+    "explain": "SMB è normale dentro una rete di casa o d'ufficio, ma non deve mai essere raggiungibile da fuori. Le versioni vecchie (SMBv1) non sono sicure.",
+    "fix": "Tieni SMB solo nella rete locale, disattiva SMBv1 e richiedi un account per le cartelle con dati personali.",
+    "quip": "Cartelle condivise: a casa vanno bene, altrove sono un buffet."
+  },
+  "database_exposed": {
+    "title": "Database ({service}) raggiungibile sulla porta {port}",
+    "explain": "Un database deve rispondere alle applicazioni, non a ogni dispositivo della rete. Alcuni, come Redis o MongoDB nelle configurazioni vecchie, accettano connessioni senza password.",
+    "fix": "Lega il servizio a localhost o alla sola rete delle applicazioni, attiva l'autenticazione e filtra la porta con un firewall.",
+    "quip": "I tuoi dati, serviti caldi a chiunque bussi."
+  },
+  "docker_api_open": {
+    "title": "API Docker senza TLS sulla porta {port}",
+    "explain": "L'API Docker controlla i container dell'host. Accedervi senza autenticazione equivale ad avere root su quella macchina.",
+    "fix": "Non esporre il socket Docker via TCP. Se serve l'accesso remoto, usa TLS con certificati client oppure SSH.",
+    "quip": "Root as a service. Che generosità."
+  },
+  "version_disclosed": {
+    "title": "{service} sulla porta {port} rivela la versione: {product} {version}",
+    "explain": "Una versione precisa dice a chiunque quali vulnerabilità note provare. Da sola non è una falla, ma accorcia i compiti di chi attacca.",
+    "fix": "Prima di tutto aggiorna il software. Poi, dove il software lo permette, riduci i dettagli in banner e header.",
+    "quip": "Dichiari la versione esatta a tutti. Così risparmiano una ricerca, immagino."
+  },
+  "unknown_service": {
+    "title": "Servizio non riconosciuto sulla porta {port}",
+    "explain": "La porta è aperta ma la risposta non corrisponde a nessuna firma di Faina. I servizi sconosciuti meritano un'occhiata: possono essere dimenticati o inattesi.",
+    "fix": "Scopri quale programma ascolta su questa porta del dispositivo. Se non serve a nessuno, spegnilo.",
+    "quip": "Qualcosa ascolta e non so cosa. Faccio finta che vada bene."
+  },
+  "upnp_present": {
+    "title": "Un dispositivo UPnP si è annunciato ({server})",
+    "explain": "UPnP permette ai dispositivi di trovarsi e, su molti router, di aprire porte nel firewall da soli, senza chiederti niente.",
+    "fix": "Controlla il router: disattiva l'apertura automatica delle porte (IGD) se non ti serve e tieni aggiornato il firmware dei dispositivi.",
+    "quip": "Un dispositivo che apre porte nel tuo firewall per conto suo. Cosa mai potrebbe andare storto."
+  },
+  "mdns_services": {
+    "title": "Il dispositivo annuncia {count} servizi via mDNS",
+    "explain": "mDNS (Bonjour) pubblicizza nomi e servizi sulla rete locale. A casa è normale, ma racconta a chiunque sia vicino cosa stai usando.",
+    "fix": "Disattiva i servizi che non usi ed evita informazioni personali nei nomi dei dispositivi.",
+    "quip": "Si presenta a tutti. Educato. Anche un po' chiacchierone."
+  },
+  "http_no_https_redirect": {
+    "title": "HTTP sulla porta {port} non reindirizza a HTTPS",
+    "explain": "Le pagine servite in HTTP semplice possono essere lette e modificate da chiunque sul percorso. Senza redirect, gli utenti continuano a finire sulla versione insicura.",
+    "fix": "Servi il sito in HTTPS e rispondi alle richieste HTTP con un redirect permanente (301 o 308) all'indirizzo https://.",
+    "quip": "Tutto in chiaro. Come una cartolina, ma con il tuo cookie di sessione."
+  },
+  "http_hsts_missing": {
+    "title": "HTTPS senza HSTS",
+    "explain": "Strict-Transport-Security dice al browser di usare solo HTTPS per questo sito. Senza, la prima richiesta in HTTP può ancora essere intercettata.",
+    "fix": "Aggiungi un header come: Strict-Transport-Security: max-age=31536000; includeSubDomains",
+    "quip": "HTTPS, ma solo se insisti. Molto flessibile."
+  },
+  "http_csp_missing": {
+    "title": "Nessuna Content-Security-Policy",
+    "explain": "Una Content Security Policy limita da dove possono arrivare script e risorse, e riduce i danni del cross-site scripting.",
+    "fix": "Parti da una policy restrittiva (per esempio default-src 'self') e allargala solo dove il sito ne ha bisogno.",
+    "quip": "Qualsiasi script, da qualsiasi posto. Mentalità aperta."
+  },
+  "http_nosniff_missing": {
+    "title": "Manca X-Content-Type-Options: nosniff",
+    "explain": "Senza nosniff il browser può indovinare il tipo di un file ed eseguire come script o stile un contenuto che il server descrive diversamente.",
+    "fix": "Aggiungi l'header: X-Content-Type-Options: nosniff",
+    "quip": "Lasci indovinare il browser. Di solito sbaglia."
+  },
+  "http_clickjacking_unprotected": {
+    "title": "La pagina può essere incorniciata da altri siti",
+    "explain": "Senza X-Frame-Options o una regola CSP frame-ancestors, un altro sito può incorporare questa pagina in modo invisibile e far cliccare l'utente dove vuole lui (clickjacking).",
+    "fix": "Aggiungi Content-Security-Policy: frame-ancestors 'self' (o X-Frame-Options: DENY sui software più vecchi).",
+    "quip": "Chiunque può metterla in cornice. E non è un complimento."
+  },
+  "http_referrer_policy_missing": {
+    "title": "Nessuna Referrer-Policy",
+    "explain": "Il browser invia al sito successivo l'indirizzo della pagina precedente. Senza una policy, percorsi e parametri possono finire a terzi.",
+    "fix": "Aggiungi Referrer-Policy: strict-origin-when-cross-origin (o no-referrer).",
+    "quip": "Dice a ogni sito da dove arrivi. Pettegolezzo, ma automatico."
+  },
+  "http_server_version": {
+    "title": "L'header Server rivela software e versione: {server}",
+    "explain": "L'header Server nomina il software e spesso la versione esatta, e aiuta chi attacca a scegliere le vulnerabilità note.",
+    "fix": "Aggiorna il server, poi nascondi la versione (per esempio server_tokens off in nginx, ServerTokens Prod in Apache).",
+    "quip": "Il tuo server si presenta con il curriculum completo. Tenero."
+  },
+  "http_powered_by": {
+    "title": "Framework rivelato: {value}",
+    "explain": "Header come X-Powered-By descrivono lo stack applicativo e la sua versione. Al browser non servono.",
+    "fix": "Rimuovi l'header nella configurazione dell'applicazione o del web server.",
+    "quip": "Nessuno ti ha chiesto che framework usi. L'hai detto lo stesso."
+  },
+  "http_cookie_insecure": {
+    "title": "Al cookie {cookie} manca {missing}",
+    "explain": "Secure impedisce al cookie di viaggiare in HTTP semplice; HttpOnly impedisce agli script di leggerlo. Ai cookie di sessione servono entrambi.",
+    "fix": "Imposta gli attributi Secure e HttpOnly (e SameSite=Lax o Strict) sui cookie di sessione.",
+    "quip": "Un cookie di sessione leggibile da chiunque. Generoso con le briciole."
+  },
+  "tls_ssl3_accepted": {
+    "title": "SSL 3.0 accettato",
+    "explain": "SSL 3.0 è rotto dal 2014 (POODLE) e deprecato ufficialmente dal 2015 (RFC 7568). Nessun client moderno ne ha bisogno.",
+    "fix": "Disattiva SSL 3.0 nella configurazione del server e consenti solo TLS 1.2 e 1.3.",
+    "quip": "SSL 3.0. È un museo? Devo fare il biglietto?"
+  },
+  "tls_legacy_accepted": {
+    "title": "Accettato il vecchio {version}",
+    "explain": "TLS 1.0 e 1.1 sono deprecati dal 2021 (RFC 8996). Si basano su costruzioni datate e i browser attuali non li supportano più.",
+    "fix": "Consenti solo TLS 1.2 e 1.3. I client così vecchi da non avere TLS 1.2 vanno aggiornati o isolati.",
+    "quip": "Supporti i client di due decenni fa. Nostalgico."
+  },
+  "tls_no_tls13": {
+    "title": "TLS 1.3 non supportato",
+    "explain": "TLS 1.3 è più veloce ed elimina molte opzioni deboli delle versioni precedenti. Non averlo non è una vulnerabilità, ma il software è probabilmente vecchio.",
+    "fix": "Aggiorna la libreria TLS o il server e abilita TLS 1.3 insieme a 1.2.",
+    "quip": "Fermo a 1.2. Non è sbagliato, è solo pigro."
+  },
+  "tls_cert_expired": {
+    "title": "Certificato scaduto il {not_after} ({days} giorni fa)",
+    "explain": "I client rifiutano i certificati scaduti. Chi clicca oltre gli avvisi impara a ignorarli, ed è proprio quello che serve a chi attacca.",
+    "fix": "Rinnova il certificato e automatizza il rinnovo (per esempio con ACME/Let's Encrypt per i nomi pubblici).",
+    "quip": "Scaduto. Come il latte in fondo al frigo."
+  },
+  "tls_cert_not_yet_valid": {
+    "title": "Certificato non valido prima del {not_before}",
+    "explain": "La validità del certificato non è ancora iniziata. O è stato emesso con una data futura, o un orologio è sbagliato.",
+    "fix": "Controlla l'orologio del server e le date del certificato; riemettilo se serve.",
+    "quip": "Un certificato dal futuro. Il viaggio nel tempo non è una strategia di deploy."
+  },
+  "tls_cert_expiring_soon": {
+    "title": "Il certificato scade il {not_after} (mancano {days} giorni)",
+    "explain": "Quando scade, i client rifiuteranno la connessione.",
+    "fix": "Rinnovalo adesso e automatizza il rinnovo, così non ricapita.",
+    "quip": "Tic tac."
+  },
+  "tls_cert_name_mismatch": {
+    "title": "Il certificato non copre {host}",
+    "explain": "I nomi del certificato ({names}) non includono il nome a cui ti sei collegato. Il browser darà un avviso, e potresti non parlare con il server che credi.",
+    "fix": "Emetti un certificato i cui Subject Alternative Names includano tutti i nomi e gli indirizzi usati dai client.",
+    "quip": "Nome sbagliato sul cartellino. La sicurezza vorrà due parole."
+  },
+  "tls_cert_self_signed": {
+    "title": "Certificato autofirmato ({subject})",
+    "explain": "Nessuno garantisce per un certificato autofirmato, quindi un client non può distinguerlo da quello di un impostore, a meno di fissarlo (pinning). Comune sui dispositivi di casa.",
+    "fix": "Per i nomi pubblici usa un certificato di una CA riconosciuta. A casa, usa una tua piccola CA e installa la sua radice sui dispositivi.",
+    "quip": "Garantisce per se stesso. Molto sicuro di sé."
+  },
+  "tls_chain_untrusted": {
+    "title": "Catena di certificati non riconosciuta ({reason})",
+    "explain": "La catena non porta a un'autorità di certificazione presente nel bundle fidato, oppure contiene un certificato inaccettabile.",
+    "fix": "Invia la catena intermedia completa, usa un certificato di una CA riconosciuta e sostituisci chiavi o firme deboli.",
+    "quip": "Una catena di fiducia con un anello mancante."
+  },
+  "tls_chain_unchecked": {
+    "title": "Catena non verificata",
+    "explain": "Non c'era un bundle di CA, quindi Faina non ha potuto verificare se il certificato è stato emesso da un'autorità fidata.",
+    "fix": "Passa un bundle PEM con --ca-file (sulla console, mettine uno sulla scheda SD).",
+    "quip": "Giudicherei volentieri. Mi mancano le referenze."
+  },
+  "tls_weak_signature": {
+    "title": "Firma del certificato debole ({algorithm})",
+    "explain": "Le firme MD5 e SHA-1 si possono falsificare con attacchi a collisione praticabili.",
+    "fix": "Riemetti il certificato con firma SHA-256 o superiore.",
+    "quip": "SHA-1. Collisioni disponibili su richiesta."
+  },
+  "tls_weak_key": {
+    "title": "Chiave del certificato debole ({key_type} {bits} bit)",
+    "explain": "Chiavi così corte non danno più un margine di sicurezza tranquillo.",
+    "fix": "Usa RSA da 2048 bit o più, oppure una chiave a curva ellittica (P-256 o Ed25519).",
+    "quip": "Una chiave corta per un segreto lungo. Strategia audace."
+  },
+  "clock_unreliable": {
+    "title": "L'orologio del dispositivo sembra sbagliato ({now})",
+    "explain": "La data di questo dispositivo non è plausibile, quindi Faina non giudica la scadenza dei certificati: scaduto o valido, non può saperlo.",
+    "fix": "Imposta data e ora corrette (o sincronizzale dalla rete) e ripeti il controllo.",
+    "quip": "Non so che giorno è. A quanto pare nemmeno tu."
+  }
+}
