@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest a check, a lesson or an improvement
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Faina is for networks you own or may test. Exploits, brute forcing, credential testing, denial of service and evasion are out of scope.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Faina to do?
+    validations:
+      required: true
+  - type: textarea
+    id: learn
+    attributes:
+      label: What would a user learn from it?
+  - type: textarea
+    id: sources
+    attributes:
+      label: References (RFCs, documentation)

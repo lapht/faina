@@ -1,0 +1,30 @@
+# Build output
+/build/
+/out/
+*.nro
+*.nacp
+*.elf
+*.zip
+
+# Secrets: never commit these
+.env
+.env.*
+*.pem
+*.key
+secrets.*
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# Fuzzing
+crash-*
+leak-*
+timeout-*
+oom-*

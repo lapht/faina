@@ -1,0 +1,44 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Please do not paste data from networks you do not own, and remove SSIDs, MAC addresses and public IPs from logs.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [faina-cli on Linux, faina-cli on macOS, Switch (.nro), Other]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Faina version or commit
+      placeholder: "0.1.0-dev / abc1234"
+    validations:
+      required: true
+  - type: input
+    id: switch
+    attributes:
+      label: Switch firmware and Atmosphère version (if on Switch)
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "faina-cli scan 192.168.1.10 --ports 22"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output (sanitized)
+      render: text

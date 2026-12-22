@@ -1,0 +1,39 @@
+name: New language
+description: Translate Faina into a new language (no programming needed)
+title: "Translation: <language>"
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! The guide is in [docs/TRANSLATING.md](https://github.com/lapht/faina/blob/main/docs/TRANSLATING.md).
+        Partial translations are welcome: missing text falls back to English.
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: "German"
+    validations:
+      required: true
+  - type: input
+    id: code
+    attributes:
+      label: Locale code (folder name)
+      description: One of the codes listed in docs/TRANSLATING.md, for example de, fr, es, pt-BR.
+      placeholder: "de"
+    validations:
+      required: true
+  - type: checkboxes
+    id: parts
+    attributes:
+      label: What you plan to translate
+      options:
+        - label: Interface (resources/i18n)
+        - label: Lessons (content/lessons)
+  - type: checkboxes
+    id: tone
+    attributes:
+      label: Tone
+      options:
+        - label: I read the note on the mascot's tone (adapt the joke, do not translate it literally).
+          required: true
