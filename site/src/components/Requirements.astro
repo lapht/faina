@@ -4,16 +4,21 @@ import data from "../data/console-tests.json";
 import { t } from "./t";
 const L = Astro.currentLocale;
 const row = (x: any) => [x.console, x.firmware, x.atmosphere, x.faina];
+const tested: any[] = data.tested;
+const planned: any = data.planned;
+const result = (x: any) => (x.result ? t(L, `req.result.${x.result}` as any) : "");
 ---
 <h3>{t(L, "req.tested")}</h3>
-{data.tested.length === 0 ? <p>{t(L, "req.none")}</p> : null}
+{tested.length === 0 ? <p>{t(L, "req.none")}</p> : null}
 <table>
   <thead><tr><th scope="col">{t(L, "req.console")}</th><th scope="col">{t(L, "req.firmware")}</th><th scope="col">{t(L, "req.atmosphere")}</th><th scope="col">{t(L, "req.faina")}</th></tr></thead>
   <tbody>
-    {(data.tested.length ? data.tested : [data.planned]).map((x: any) => (
+    {(tested.length ? tested : [planned]).map((x: any) => (
       <tr>{row(x).map((c) => <td>{c}</td>)}</tr>
     ))}
   </tbody>
 </table>
+{tested.length ? <ul>{tested.map((x: any) => <li>{x.faina}: {result(x)}</li>)}</ul> : null}
+{tested.length && planned ? <p>{t(L, "req.next")} {row(planned).join(", ")}</p> : null}
 <h3>{t(L, "req.should")}</h3>
 <p>{t(L, "req.should_text")}</p>

@@ -1,5 +1,7 @@
 {
-  "_comment": "The one place to update after a test on a console (#12). 'tested' lists combinations a maintainer ran docs/CONSOLE_TEST.md on; empty means nothing is tested on hardware yet.",
-  "tested": [],
-  "planned": { "console": "Switch Lite", "firmware": "20.0.1", "atmosphere": "1.9.0", "faina": "v0.1.0-alpha.2" }
+  "_comment": "The one place to update after a test on a console (#12). 'tested' lists the combinations a maintainer ran docs/CONSOLE_TEST.md on, with a result id (req.result.<id> in src/components/t.ts); 'planned' is the next run.",
+  "tested": [
+    { "console": "Switch Lite", "firmware": "20.0.1", "atmosphere": "1.9.0", "faina": "v0.1.0-alpha.2", "result": "partial_no_scan" }
+  ],
+  "planned": { "console": "Switch Lite", "firmware": "20.0.1", "atmosphere": "1.9.0", "faina": "v0.1.0-alpha.3" }
 }
