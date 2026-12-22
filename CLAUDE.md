@@ -13,6 +13,8 @@ cmake --preset asan && cmake --build --preset asan && ctest --preset asan # ASan
 cmake --preset mbedtls2 && cmake --build --preset mbedtls2 && ctest --preset mbedtls2  # mbedTLS 2.28 like Switch
 cmake --preset fuzz && cmake --build --preset fuzz                        # clang + libFuzzer, targets in build/fuzz/tests/fuzz
 python3 tools/check_i18n.py                                               # translations
+python3 tools/check_tokens.py                                             # brand colours
+python3 tools/nro_assets.py build/switch/faina.nro --list                 # .nro icon and romfs
 build/dev/cli/faina-cli signatures check                                  # signatures
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" -w /src devkitpro/devkita64:20260219 \
   sh -c 'cmake -S . -B build/switch -G Ninja -DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/Switch.cmake -DCMAKE_BUILD_TYPE=Release && cmake --build build/switch'
@@ -52,6 +54,12 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" -w /src d
 - Work on branches, small PRs, merge when CI is green. No force push to `main`, never
   disable tests to make CI pass. Use the GitHub noreply email in commits.
 - Record non-obvious choices in `docs/decisions/`.
+- Visual identity: follow `brand/BRAND.md`. Do not redraw, recolour, recompress or
+  strip metadata (C2PA) from files in `brand/`; rebuild with `brand/source/all.sh` into
+  a temporary folder and compare with `compare.py`. `brand/tokens.json` is the colour
+  source. The app uses the PNG atlases from romfs `brand/`, never the SVGs. The
+  mock-ups in `brand/screens/` are not screenshots and do not define features; the
+  default-password sample line must not be used (Faina tests no credentials).
 
 ## Limits of the project
 

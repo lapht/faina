@@ -27,6 +27,7 @@ Thanks for helping! Faina is a learning tool, so clarity matters as much as code
 cmake --preset dev && cmake --build --preset dev && ctest --preset dev
 cmake --preset asan && cmake --build --preset asan && ctest --preset asan
 python3 tools/check_i18n.py
+python3 tools/check_tokens.py
 ```
 
 The `.nro` builds with the devkitPro Docker image (see README). Fuzzers:
@@ -40,8 +41,11 @@ another host.
 
 - Works and is tested on PC (Linux in CI as a required check, macOS in CI as a non-blocking check): discovery, port scan, service
   identification, HTTP and TLS checks, toolbox, JSON export, English and Italian.
-- Switch: a minimal `.nro` builds in CI. The full interface (borealis) is not written
-  yet. Nothing has been verified on a console.
+- Switch: a minimal `.nro` builds in CI, with the Faina icon and the brand assets
+  (atlases, scenes, fonts) in its romfs. The full interface (borealis) is not written
+  yet, so nothing uses those assets yet. Nothing has been verified on a console.
+- Visual identity: approved and in `brand/` (CC BY-SA 4.0; fonts under the OFL).
+  The screens in `brand/screens/` are mock-ups, not the app.
 - See `docs/decisions/` for the reasoning behind the main choices.
 
 ## Pull requests
@@ -56,6 +60,16 @@ another host.
 - New findings: add the id to `core/src/findings.cpp`, English strings
   (`title`, `explain`, `fix`, optional `quip`) in `resources/i18n/en-US/finding.json`,
   and a lesson if none fits. Italian is welcome in the same PR.
+
+## Artwork and colours
+
+Follow the brand guide, [brand/BRAND.md](brand/BRAND.md): logo use, palette, type sizes,
+the mascot's sprites and voice, icon grid. Artwork is CC BY-SA 4.0 and is rebuilt from
+the scripts in `brand/source/` (see its README); do not edit the approved images by
+hand, and keep their Content Credentials metadata. Colours live in `brand/tokens.json`;
+if you change one, update `tokens/tokens.css` and `tokens/faina_colors.h` too:
+`tools/check_tokens.py` fails in CI otherwise. In the app use the PNG atlases, scaled by
+whole numbers with nearest-neighbour filtering.
 
 ## Translations and lessons
 

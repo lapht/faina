@@ -49,6 +49,13 @@ the dry tone, use an idiom that works in your language, keep it short. The Engli
 "Telnet open. In 2026. Bold." became "Telnet aperto. Nel 2026. Coraggioso." in Italian,
 but "Tick tock." would not survive a literal translation everywhere.
 
+The mascot's sprites, its voice and sample lines in English and Italian are in the
+brand guide, [brand/BRAND.md](../brand/BRAND.md) ("Mascot"): read them before writing
+quips. One line, two at most; joke about the configuration, never about the person.
+You may rewrite a joke instead of translating it. The sample line about a default
+password is not used in the app: Faina never tests credentials. The tagline
+"Sniff. Learn. Defend." stays in English in every language.
+
 The joke never replaces the explanation: `title`, `explain` and `fix` must stay
 precise, neutral and technically correct. If you are unsure about a technical term,
 keep the English one.

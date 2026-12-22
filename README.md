@@ -1,6 +1,12 @@
-# Faina
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo/lockup.svg">
+    <source media="(prefers-color-scheme: light)" srcset="brand/logo/lockup-on-light.svg">
+    <img alt="Faina" src="brand/logo/lockup-on-light.svg" width="360">
+  </picture>
+</h1>
 
-**Sniff. Learn. Defend.**
+<p align="center"><strong>Sniff. Learn. Defend.</strong></p>
 
 > **Status: in development.** Version 0.1 is not released. The network engine and
 > `faina-cli` work on PC; the Switch app is a minimal `.nro` that links the engine and
@@ -12,6 +18,19 @@ result: what it is, why it matters, how to fix it. Try, understand, defend.
 
 A sleepless, cynical mascot comments on what it finds ("Telnet open. In 2026. Bold."),
 but the jokes never replace the technical explanation.
+
+<table>
+  <tr>
+    <td><img src="brand/screens/en/home.png" alt="Design mock-up of the home screen, with sample data" width="420"></td>
+    <td><img src="brand/screens/en/host.png" alt="Design mock-up of a host detail screen, with sample data" width="420"></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><em>Design mock-up, sample data</em></td>
+  </tr>
+</table>
+
+These are design mock-ups, not screenshots: the Switch interface is not built yet, and
+they show sample data and planned sections.
 
 Faina is not affiliated with Nintendo. It contains no Nintendo code, keys, firmware or
 assets, and it will not help with piracy.
@@ -100,18 +119,25 @@ app/             Switch app: for now a minimal .nro that links core and shows th
 data/signatures/ service signatures, written by us
 content/lessons/ lessons in Markdown, one folder per language
 resources/i18n/  interface strings, one folder per language (borealis layout)
-brand/           colors (tokens.json) and placeholders
+brand/           visual identity: logo, mascot, icons, fonts, colours (see brand/BRAND.md)
 tests/           unit, integration (loopback only) and fuzz tests
 docs/            design notes, decisions, translation and signature guides
-tools/           translation checker
+tools/           checkers for translations and colour tokens, .nro asset reader
 ```
 
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [docs/TRANSLATING.md](docs/TRANSLATING.md)
-(no programming needed) and [docs/SIGNATURES.md](docs/SIGNATURES.md). Security issues:
-[SECURITY.md](SECURITY.md).
+(no programming needed) and [docs/SIGNATURES.md](docs/SIGNATURES.md). For artwork,
+colours, type and the mascot's voice, follow the brand guide,
+[brand/BRAND.md](brand/BRAND.md). Security issues: [SECURITY.md](SECURITY.md).
 
 ## License
 
-GPL-3.0-or-later. See [LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md).
+| What | License |
+|---|---|
+| Code, including the scripts in `brand/source/` and `tools/` | GPL-3.0-or-later ([LICENSE](LICENSE)) |
+| Artwork in `brand/`: logo, mascot, icons, scenes, mock-ups, social preview | CC BY-SA 4.0 ([brand/LICENSE](brand/LICENSE)) |
+| Fonts in `brand/fonts/`: Sofia Sans, JetBrains Mono | SIL Open Font License 1.1 (`brand/fonts/OFL-*.txt`) |
+
+Third-party components and their licenses: [THIRD_PARTY.md](THIRD_PARTY.md).

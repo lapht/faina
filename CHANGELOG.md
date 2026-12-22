@@ -18,4 +18,10 @@ All notable changes are listed here. The format follows
 - Translations in the borealis layout with a checker for CI; 13 lessons in English and Italian.
 - Minimal Switch `.nro` that links the engine and shows its version (builds in CI;
   not yet tested on a console).
+- Visual identity in `brand/`: logo, mascot sprites and atlas, icons, scenes, fonts
+  (Sofia Sans, JetBrains Mono), colour tokens, social preview and screen mock-ups, with
+  the scripts that rebuild them. Artwork under CC BY-SA 4.0, fonts under the OFL.
+- The `.nro` uses the Faina icon and carries the atlases, scenes and fonts in its romfs.
+- CI checks that the colour files match `brand/tokens.json` and that the built `.nro`
+  contains the icon and the brand assets.
 - CI on Linux and macOS, sanitizers, fuzzing, `.nro` build; release workflow for `v*` tags.

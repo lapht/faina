@@ -106,6 +106,10 @@ jobs:
         run: python3 tools/check_i18n.py
       - name: Translation checker tests
         run: python3 -m unittest discover -s tests/i18n -v
+      - name: Colour tokens
+        run: python3 tools/check_tokens.py
+      - name: Tool tests
+        run: python3 -m unittest discover -s tests/tools -v
       - name: Signature check
         run: |
           sudo apt-get update && sudo apt-get install -y ninja-build
@@ -126,6 +130,20 @@ jobs:
         run: |
           cmake -S . -B build/switch -G Ninja -DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/Switch.cmake -DCMAKE_BUILD_TYPE=Release
           cmake --build build/switch
+      - name: Check icon and romfs
+        run: |
+          python3 tools/nro_assets.py build/switch/faina.nro --icon build/switch/icon.jpg \
+            --expect-icon brand/logo/icon-256.jpg \
+            --expect-romfs-file \
+              brand/mascot/atlas.png=brand/mascot/atlas.png brand/mascot/atlas.json=brand/mascot/atlas.json \
+              brand/icons/atlas.png=brand/icons/atlas.png brand/icons/atlas.json=brand/icons/atlas.json \
+              brand/scenes/rooftops-home.png=brand/scenes/rooftops-home.png \
+              brand/fonts/SofiaSans-Regular.ttf=brand/fonts/SofiaSans-Regular.ttf \
+              brand/fonts/JetBrainsMono-Regular.ttf=brand/fonts/JetBrainsMono-Regular.ttf \
+              brand/fonts/OFL-SofiaSans.txt=brand/fonts/OFL-SofiaSans.txt \
+              brand/fonts/OFL-JetBrainsMono.txt=brand/fonts/OFL-JetBrainsMono.txt \
+              brand/LICENSE=brand/LICENSE \
+              i18n/en-US/cli.json=resources/i18n/en-US/cli.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: faina-nro
