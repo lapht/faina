@@ -6,6 +6,11 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-alpha.1] - 2026-12-22
+
+First alpha, for testing on a console (`docs/CONSOLE_TEST.md`). Builds for Switch and
+tested on PC; not yet verified on hardware.
+
 ### Added
 - Network engine (`core/`): non-blocking TCP engine with pacing and cancellation;
   host discovery (ICMP, TCP, mDNS, SSDP); TCP connect port scan with a quick profile;
