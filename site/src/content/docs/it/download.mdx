@@ -7,10 +7,11 @@ import { Aside, Steps } from "@astrojs/starlight/components";
 import Release from "../../../components/Release.astro";
 
 <Aside type="note">
-La 0.1.0 è la prima release stabile, provata su una Switch Lite (firmware 20.0.1,
-Atmosphère 1.9.0). Limiti noti: lo standby durante una scansione non viene rilevato, e
-alcuni tipi di dispositivo sono sbagliati (computer con AirPlay mostrati come TV, un NAS
-come videocamera). Entrambi sono previsti per la 0.1.1.
+La 0.1.1 corregge i due limiti noti della 0.1.0: una scansione ora si ferma quando la
+console va in standby, e i computer con AirPlay o un NAS con RTSP hanno il tipo di
+dispositivo giusto. Queste correzioni sono provate su PC, non ancora su una console. Il
+resto è uguale alla 0.1.0, provata su una Switch Lite (firmware 20.0.1, Atmosphère
+1.9.0).
 </Aside>
 
 <Release />

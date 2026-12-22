@@ -1,15 +1,18 @@
 # Console test
 
-**Version to test: the newest release, now [v0.1.0](https://github.com/lapht/faina/releases/tag/v0.1.0).**
+**Version to test: the newest release, now [v0.1.1](https://github.com/lapht/faina/releases/tag/v0.1.1).**
 Results of an older version are not comparable: download the one you test.
 
 **Last run.** v0.1.0-alpha.3, the same app as v0.1.0, passed on 2026-12-22 (Switch Lite,
 firmware 20.0.1, Atmosphère 1.9.0; results in [#12](https://github.com/lapht/faina/issues/12)
 and [#13](https://github.com/lapht/faina/issues/13)), after a first run of alpha.2.
-Two steps differ from what is expected and are known limits of 0.1.0: 3.9, the scan
-carries on after sleep ([#75](https://github.com/lapht/faina/issues/75)), and 3.4, some
-device kinds are wrong ([#76](https://github.com/lapht/faina/issues/76)). For a new
-version or another console, run everything; section 9 only checks the alpha.3 fixes.
+Two steps differed from what is expected: 3.9, the scan carried on after sleep
+([#75](https://github.com/lapht/faina/issues/75)), and 3.4, some device kinds were wrong
+([#76](https://github.com/lapht/faina/issues/76)). Both are fixed in 0.1.1, tested on PC
+only: **for v0.1.1 run section 10** and record it in
+[#80](https://github.com/lapht/faina/issues/80); the rest only needs a start from a game
+and from the album. For another console, run everything; section 9 only checks the
+alpha.3 fixes.
 
 About 35 minutes (the times per section add up to it). Test console:
 Switch Lite, firmware 20.0.1, Atmosphère 1.9.0. Nothing here needs a firmware or
@@ -81,7 +84,7 @@ you leave it.
 | 3.6 | Y on the scan screen | Report saved in `reports/` | [ ] |
 | 3.7 | Start another scan, press X after a few seconds | Stops within 1-2 s, "Scan stopped", partial results | [ ] |
 | 3.8 | Start a scan, then turn Wi-Fi off (HOME → airplane mode, back to Faina) | The scan stops without hanging. Either "The network disappeared" or "The console went to sleep" is right: HOME can suspend the app. No crash | [ ] |
-| 3.9 | Start a scan, press the power button, wake the console | "The console went to sleep": scan stopped, app still responsive. In 0.1.0 the scan carries on instead (#75) | [ ] |
+| 3.9 | Start a scan, press the power button, wake the console | "The console went to sleep": scan stopped, app still responsive, plus a line saying what noticed it (see 10.1). In 0.1.0 the scan carried on instead (#75) | [ ] |
 | 3.10 | Start a scan and close Faina with HOME → close | Closes without hanging | [ ] |
 
 Table for 3.4 (it also answers [#13](https://github.com/lapht/faina/issues/13)). Only
@@ -161,6 +164,20 @@ that differs.
 | 9.4 | (#68) A quiz: answer with A, then A again; hold A on a new question | The second A shows the next question, not answered; holding A answers once and does not skip | [ ] |
 | 9.5 | (#69) Toolbox → each tool: type something, then X; also tap "Copy" in the bottom bar and the "Copy the result" row | A message says what was copied; JWT and Subnet ask which value | [ ] |
 | 9.6 | (#69) Challenges → "The guest token" → Open tool → Copy → choose "flag" → B → Answer | The keyboard opens with the flag; accepted | [ ] |
+
+## 10. Checks for the 0.1.1 fixes (8 min)
+
+Record the results in [#80](https://github.com/lapht/faina/issues/80). Start from a game
+(holding R), Wi-Fi on.
+
+| # | Do | Expected | OK |
+|---|---|---|---|
+| 10.1 | (#75) Start a scan, press the power button after about 10 s, wait about 30 s, wake the console | Scan *Interrupted*: "The console went to sleep" and one more line: "Noticed by the system message on wake-up" or "Noticed by a jump of the clocks". **Note which one.** App responsive; Y saves the partial result | [ ] |
+| 10.2 | (#75) Start a scan, press HOME, wait about 30 s, go back to Faina | Note whether the scan went on or stopped as *Interrupted* (both are acceptable: if HOME pauses the app, its connections were frozen too). No crash | [ ] |
+| 10.3 | (#75) Start a scan and let it finish without touching anything | "Scan complete": a normal scan is not stopped as "went to sleep" | [ ] |
+| 10.4 | (#76) Run two scans in a row; compare the kind of the NAS (if you have one) | The same kind both times: NAS | [ ] |
+| 10.5 | (#76) Look at computers that announce AirPlay (Macs) and at TVs/speakers | Macs are computers, not "TV or speaker"; real TVs and speakers still are | [ ] |
+| 10.6 | Close Faina, start it from the album, Scan the network | Starts and completes (slower), as in 5.2 | [ ] |
 
 ## Copying without an SD reader
 

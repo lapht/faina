@@ -7,10 +7,10 @@ import { Aside, Steps } from "@astrojs/starlight/components";
 import Release from "../../components/Release.astro";
 
 <Aside type="note">
-0.1.0 is the first stable release, tested on a Switch Lite (firmware 20.0.1, Atmosphère
-1.9.0). Known limits: sleep during a scan is not detected, and some device kinds are
-wrong (computers with AirPlay shown as TV, a NAS shown as a camera). Both are planned
-for 0.1.1.
+0.1.1 fixes the two known limits of 0.1.0: a scan now stops when the console goes to
+sleep, and computers with AirPlay or a NAS with RTSP get the right device kind. These
+fixes are tested on PC, not yet on a console. The rest is the same as 0.1.0, which was
+tested on a Switch Lite (firmware 20.0.1, Atmosphère 1.9.0).
 </Aside>
 
 <Release />

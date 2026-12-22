@@ -8,17 +8,18 @@
 
 <p align="center"><strong>Sniff. Learn. Defend.</strong></p>
 
-> **Status: 0.1.0, tested on one console.** v0.1.0 (the same app as v0.1.0-alpha.3)
-> was tested on a Switch Lite (firmware 20.0.1, Atmosphère 1.9.0) on 2026-12-22
-> ([#12](https://github.com/lapht/faina/issues/12)): start and controls, network
-> diagnostics (12 sessions, TCP open/closed, ping, mDNS/SSDP, TLS 1.3), a full scan of a
-> home network from a game and from the album (25 of 26 devices found), study mode,
-> lessons, quizzes, challenges, toolbox, raw sockets, NFC tag detection, the Bluetooth
-> and USB services, saving reports and deleting data worked. Known limits: sleep during
-> a scan is not detected ([#75](https://github.com/lapht/faina/issues/75)) and some
-> device kinds are wrong ([#76](https://github.com/lapht/faina/issues/76)). Other
-> consoles and firmware versions are untested. The network engine and `faina-cli` work
-> on PC.
+> **Status: 0.1.1; 0.1.0 tested on one console.** v0.1.0 (the same app as
+> v0.1.0-alpha.3) was tested on a Switch Lite (firmware 20.0.1, Atmosphère 1.9.0) on
+> 2026-12-22 ([#12](https://github.com/lapht/faina/issues/12)): start and controls,
+> network diagnostics (12 sessions, TCP open/closed, ping, mDNS/SSDP, TLS 1.3), a full
+> scan of a home network from a game and from the album (25 of 26 devices found), study
+> mode, lessons, quizzes, challenges, toolbox, raw sockets, NFC tag detection, the
+> Bluetooth and USB services, saving reports and deleting data worked. v0.1.1 fixes its
+> two known limits, sleep during a scan ([#75](https://github.com/lapht/faina/issues/75))
+> and device kinds ([#76](https://github.com/lapht/faina/issues/76)); the fixes build for
+> Switch and are tested on PC, the console test is
+> [#80](https://github.com/lapht/faina/issues/80). Other consoles and firmware versions
+> are untested. The network engine and `faina-cli` work on PC.
 
 **Website: [lapht.github.io/faina](https://lapht.github.io/faina/)** ·
 [Download](https://lapht.github.io/faina/download/) ·
