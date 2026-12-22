@@ -17,6 +17,9 @@ with the GPL v3. Versions are pinned (with SHA-256) in `cmake/Dependencies.cmake
 | bundled with borealis: [nanovg](https://github.com/memononen/nanovg), [fmt](https://github.com/fmtlib/fmt), [yoga](https://github.com/facebook/yoga), [tweeny](https://github.com/mobius3/tweeny), tinyxml2, stb_image, glad, libretro-common, [switch-libpulsar](https://github.com/p-sam/switch-libpulsar) | as in that commit | zlib, MIT, MIT, MIT, zlib, MIT/public domain, MIT, MIT, MIT | drawing, layout, text, XML, images, GL loader, sound | `.nro`, PC app |
 | [GLFW](https://github.com/xfangfang/glfw) (xfangfang fork, PC); switch-glfw (Switch, portlibs) | commit `892256c`; 3.3.4 | zlib | window and input | PC app; `.nro` |
 | switch-mesa, libdrm_nouveau (devkitPro portlibs) | 20.1.0, 1.0.1 | MIT | OpenGL on Switch | `.nro` |
+| [Astro](https://astro.build), [Starlight](https://starlight.astro.build) | 7.5.3, 0.43.4 | MIT | website generator; their scripts and styles are in the built pages | website |
+| [Pagefind](https://pagefind.app) | 1.6.0 | MIT | website search, runs in the visitor's browser from the site itself | website |
+| starlight-links-validator, html-validate, [axe-core](https://github.com/dequelabs/axe-core), Playwright | 0.27.2, 11.30.0, 4.14.1, 1.66.1 | MIT, MIT, MPL-2.0, Apache-2.0 | website checks in CI | CI only |
 | [Contributor Covenant](https://www.contributor-covenant.org) | 2.1 | CC BY 4.0 | `CODE_OF_CONDUCT.md` | repository |
 
 ## Licenses inside this repository
