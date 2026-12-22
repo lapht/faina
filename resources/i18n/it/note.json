@@ -1,0 +1,10 @@
+{
+  "network_narrowed": "La tua rete {original} supera il limite: analizzo solo {used}.",
+  "public_target_authorized": "{target} è fuori dalla tua rete locale: hai confermato di essere autorizzato a testarlo.",
+  "cancelled": "Annullato: i risultati sono parziali.",
+  "report_written": "Report scritto in {path}.",
+  "jwt_not_verified": "Decodificato, NON verificato: chiunque può creare un token che si decodifica così. Solo la verifica della firma con la chiave giusta dimostra chi l'ha emesso.",
+  "jwt_alg_none": "Questo token non ha firma (o ha alg \"none\"): non accettarlo mai come prova di niente.",
+  "jwt_hmac": "{alg} usa un segreto condiviso: chi può verificare il token può anche falsificarlo.",
+  "jwt_exp": "Scadenza (exp) in tempo Unix: {exp}."
+}

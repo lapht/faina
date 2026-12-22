@@ -1,0 +1,8 @@
+{
+  "title": "Faina {version}",
+  "status_dev": "In development: this build only shows that the engine is linked.",
+  "core_check": "Engine self-test (SHA-256 of \"faina\"): {result}",
+  "platform": "Platform: {platform}",
+  "language": "Language: {locale}",
+  "exit_hint": "Press + to exit."
+}

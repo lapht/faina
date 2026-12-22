@@ -1,0 +1,8 @@
+{
+  "title": "Faina {version}",
+  "status_dev": "In sviluppo: questa build mostra solo che il motore è collegato.",
+  "core_check": "Autotest del motore (SHA-256 di \"faina\"): {result}",
+  "platform": "Piattaforma: {platform}",
+  "language": "Lingua: {locale}",
+  "exit_hint": "Premi + per uscire."
+}

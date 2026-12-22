@@ -1,0 +1,51 @@
+{
+  "app_name": "Faina",
+  "tagline": "Sniff. Learn. Defend.",
+  "not_affiliated": "Faina is not affiliated with Nintendo.",
+  "severity": {
+    "info": "INFO",
+    "low": "LOW",
+    "medium": "MEDIUM",
+    "high": "HIGH"
+  },
+  "method": {
+    "icmp": "ping",
+    "tcp": "TCP",
+    "mdns": "mDNS",
+    "ssdp": "SSDP"
+  },
+  "confidence": {
+    "low": "low",
+    "medium": "medium",
+    "high": "high"
+  },
+  "probe": {
+    "banner": "banner",
+    "http": "HTTP reply",
+    "tls": "TLS reply",
+    "port": "port number"
+  },
+  "state": {
+    "open": "open",
+    "closed": "closed",
+    "filtered": "no answer"
+  },
+  "support": {
+    "accepted": "accepted",
+    "rejected": "rejected",
+    "no_response": "no answer"
+  },
+  "trust": {
+    "trusted": "trusted by the CA bundle",
+    "untrusted": "NOT trusted by the CA bundle",
+    "unchecked": "not checked (no CA bundle)"
+  },
+  "scope": {
+    "loopback": "loopback (this device)",
+    "private": "private (RFC 1918)",
+    "link_local": "link-local",
+    "shared_cgnat": "shared ISP space (CGNAT)",
+    "public": "public",
+    "reserved": "reserved"
+  }
+}
