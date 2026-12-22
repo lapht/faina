@@ -1,0 +1,95 @@
+{
+  "test": {
+    "network": {
+      "title": "Rete",
+      "about": "Legge indirizzo, maschera e gateway dalla console (nifm) e li confronta con la rete locale che userà la scansione. Mostra anche la modalità di avvio e il numero di sessioni BSD."
+    },
+    "tcp": {
+      "title": "Connessioni TCP",
+      "about": "Apre connessioni TCP verso il bersaglio (predefinito: il gateway) su porte comuni, verso le porte 1 e 9 (quasi sempre chiuse) e verso 192.0.2.1:80, un indirizzo di documentazione che non risponde mai. Verifica che porte aperte, chiuse e silenziose risultino diverse e mostra il valore SO_ERROR di ognuna. Se fallisce, i risultati delle scansioni non sono affidabili."
+    },
+    "ping": {
+      "title": "Ping (ICMP)",
+      "about": "Apre un socket ICMP tramite bsd:u e invia richieste echo al gateway. Alcuni router non rispondono al ping: non è un errore."
+    },
+    "multicast": {
+      "title": "mDNS e SSDP",
+      "about": "Invia una richiesta mDNS e una ricerca SSDP sulla rete locale e conta le risposte. Nessuna risposta può voler dire solo che la rete filtra il multicast."
+    },
+    "tls": {
+      "title": "TLS e orologio",
+      "about": "Mostra la versione di Mbed TLS, controlla che la data della console sia plausibile e fa un handshake TLS con un dispositivo che scegli tu (predefinito: gateway, porta 443). Dopo l'handshake non viene inviato nulla."
+    },
+    "raw": {
+      "title": "Raw socket (bsd:s)",
+      "about": "Chiude la connessione di rete di Faina, la riapre con il servizio di sistema bsd:s e prova a creare raw socket, poi torna sempre a bsd:u. Non disponibile durante una scansione."
+    },
+    "nfc": {
+      "title": "NFC",
+      "about": "Controlla il servizio NFC e aspetta un tag per 10 secondi: ne mostra tipo e protocollo. Sul tag non viene scritto nulla e il suo contenuto non viene salvato."
+    },
+    "bluetooth": {
+      "title": "Bluetooth LE",
+      "about": "Controlla se i servizi Bluetooth rispondono. Non scansiona, non associa e non si collega."
+    },
+    "usb": {
+      "title": "USB",
+      "about": "Controlla se il servizio USB host è accessibile e conta i dispositivi collegati. Nessun dispositivo viene aperto e non si emula nulla."
+    },
+    "system": {
+      "title": "Sistema",
+      "about": "Versione del firmware, versione di Atmosphère, modalità di avvio e memoria libera."
+    }
+  },
+  "status": {
+    "not_run": "Non eseguita",
+    "running": "In corso…",
+    "passed": "Funziona",
+    "failed": "Fallita",
+    "inconclusive": "Non conclusiva",
+    "not_implemented": "Non implementata",
+    "cancelled": "Annullata"
+  },
+  "line": {
+    "tcp_probe": "Prova {kind}, porta {port}: {state} (SO_ERROR {so_error})",
+    "tcp_all_open": "Anche le porte chiuse sembrano aperte: su questa console il motore non distingue le porte. Fermati qui e manda il registro.",
+    "tcp_no_open": "Nessuna porta aperta sul bersaglio; scegli un dispositivo con una pagina web.",
+    "tcp_no_refused": "Le porte chiuse non hanno risposto con un rifiuto (un firewall potrebbe scartarle).",
+    "tcp_silent_answered": "L'indirizzo di documentazione ha risposto, ed è strano.",
+    "ping_socket_failed": "Impossibile aprire il socket ICMP.",
+    "ping_no_reply": "Nessuna risposta. Il gateway potrebbe ignorare il ping.",
+    "ping_reply": "Risposta in {ms} ms.",
+    "mdns": "mDNS: inviato {sent}, hanno risposto {answers} dispositivi ({packets} pacchetti)",
+    "ssdp": "SSDP: inviato {sent}, hanno risposto {answers} dispositivi ({packets} pacchetti)",
+    "multicast_silent": "Nessuna risposta. La rete potrebbe filtrare il multicast; non è un errore.",
+    "tls_library": "Mbed TLS {version}",
+    "clock_ok": "Orologio: {date} (plausibile)",
+    "clock_bad": "Orologio: {date} (non plausibile: le date dei certificati non verranno giudicate)",
+    "tls_failed": "Handshake fallito: {error}",
+    "tls_ok": "Handshake riuscito: {version}, {cipher}, catena {trust}",
+    "launch": "Avvio: {mode}, sessioni BSD: {sessions}",
+    "nifm_failed": "La console non ha fornito una configurazione IP.",
+    "nifm": "Console: {address}/{prefix}, gateway {gateway}",
+    "engine": "Rete locale del motore: {network}",
+    "engine_no_network": "Il motore non ha trovato una rete privata da scansionare.",
+    "network_mismatch": "La rete del motore non contiene l'indirizzo e il gateway della console.",
+    "pc_only": "Disponibile solo sulla console.",
+    "raw_service": "bsd:s: {result}",
+    "raw_socket": "Raw socket protocollo {proto}: {result}",
+    "raw_restored": "Di nuovo su bsd:u: {result}",
+    "nfc_state": "Stato del servizio NFC: {state}",
+    "nfc_devices": "Lettori NFC: {count}",
+    "nfc_tag": "Tag trovato: tipo {type}, protocollo {protocol}",
+    "nfc_no_tag": "Nessun tag entro 10 secondi.",
+    "nfc_ndef": "Il contenuto NDEF non viene letto: libnx non offre la lettura NDEF per il servizio NFC utente.",
+    "bt_service": "Servizio Bluetooth utente: {result}",
+    "bt_scan": "Scansione passiva non implementata: libnx non documenta un filtro per la scansione BLE generica, e un tentativo a caso potrebbe disturbare i controller.",
+    "usb_service": "Servizio USB host: {result}",
+    "usb_devices": "Interfacce USB: {count}",
+    "firmware": "Firmware {version}",
+    "atmosphere": "Atmosphère {version}",
+    "memory": "Memoria: {used} MB usati su {total} MB",
+    "ok": "OK",
+    "fail": "fallito ({code})"
+  }
+}

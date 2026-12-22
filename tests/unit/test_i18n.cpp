@@ -79,7 +79,7 @@ TEST(I18nRepository, EveryFindingHasEnglishTextAndALesson) {
 TEST(I18nRepository, EveryIdUsedInCodeExistsInEnglish) {
   auto c = english();
   // String literals that look like message ids in the engine and the CLI.
-  std::regex idRe("\"((?:error|note|cli|common|app)\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*)\"");
+  std::regex idRe("\"((?:error|note|cli|common|app|diag|mascot|challenge|hints)\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*)\"");
   std::vector<fs::path> files;
   for (const char* dir : {"/core/src", "/cli", "/app/source"}) {
     std::error_code ec;
@@ -113,4 +113,27 @@ TEST(I18nRepository, DynamicKeysExist) {
     EXPECT_TRUE(c.has(std::string("common.scope.") + s));
   for (const char* s : {"icmp", "mdns", "ssdp", "tcp_ping", "tcp", "portscan", "identify", "tls_versions"})
     EXPECT_TRUE(c.has(std::string("cli.phase.") + s));
+  // App: keys built at run time.
+  for (const char* s : {"risk", "warning", "info", "ok"}) EXPECT_TRUE(c.has(std::string("app.tone.") + s));
+  for (const char* s : {"router", "pc", "phone", "printer", "tv", "iot", "camera", "nas", "unknown"})
+    EXPECT_TRUE(c.has(std::string("app.kind.") + s));
+  for (const char* s : {"discovery", "ports", "identify", "web", "finished"}) EXPECT_TRUE(c.has(std::string("app.scan.step.") + s));
+  for (const char* s : {"gentle", "normal", "fast"}) {
+    EXPECT_TRUE(c.has(std::string("app.settings.pace_value.") + s));
+    EXPECT_TRUE(c.has(std::string("app.settings.pace_sub.") + s));
+  }
+  for (const char* s : {"application", "applet", "pc"}) EXPECT_TRUE(c.has(std::string("app.mode.") + s));
+  for (const char* s : {"response", "signature", "port"}) EXPECT_TRUE(c.has(std::string("app.reliability.") + s));
+  for (const char* s : {"not_run", "running", "passed", "failed", "inconclusive", "not_implemented", "cancelled"})
+    EXPECT_TRUE(c.has(std::string("diag.status.") + s));
+  for (const char* s : {"network", "tcp", "ping", "multicast", "tls", "raw", "nfc", "bluetooth", "usb", "system"}) {
+    EXPECT_TRUE(c.has(std::string("diag.test.") + s + ".title"));
+    EXPECT_TRUE(c.has(std::string("diag.test.") + s + ".about"));
+  }
+  for (const char* s : {"hash", "base64", "hex", "url", "jwt", "subnet"}) EXPECT_TRUE(c.has(std::string("app.toolbox.tool.") + s));
+  for (const char* s : {"postcard", "layers", "token", "checksum", "broadcast"})
+    for (const char* k : {".title", ".story", ".hint"}) EXPECT_TRUE(c.has(std::string("challenge.") + s + k));
+  for (const char* s : {"idle", "happy", "scan", "alert", "critical", "study", "lost", "notice", "diag", "challenge", "toolbox",
+                        "quiz_good", "quiz_bad"})
+    EXPECT_TRUE(c.has(std::string("mascot.") + s));
 }

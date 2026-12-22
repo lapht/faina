@@ -1,0 +1,17 @@
+{
+  "idle": "New network, old habits.",
+  "happy": "Nothing to say. It happens.",
+  "scan": "Quiet. I'm sniffing.",
+  "alert": "This was not on the map.",
+  "critical": "Open Telnet. In 2026. Brave.",
+  "study": "I sit in the middle. I read it all.",
+  "sleep": "Wake me up if something burns.",
+  "lost": "No network. No fun.",
+  "error": "My fault, this time.",
+  "notice": "Curious, yes. Convicted, no.",
+  "diag": "Let's see what they left switched on.",
+  "challenge": "Flags hide in plain text. Mostly.",
+  "toolbox": "Decoding is not breaking. Know the difference.",
+  "quiz_good": "Look at you. Almost dangerous.",
+  "quiz_bad": "Read it again. I'll wait."
+}

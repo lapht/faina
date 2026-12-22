@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Switch implementation of faina::Platform on top of libnx.
-// Builds for Switch; not tested on a console yet (CONTRIBUTING.md, "Current state").
+// Builds for Switch; not tested on a console yet (docs/CONSOLE_TEST.md).
 #include <arpa/inet.h>
 #include <fcntl.h>
 #include <netinet/in.h>

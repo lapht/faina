@@ -23,6 +23,13 @@
       "cacheVariables": {"FAINA_SANITIZE": "ON", "FAINA_MBEDTLS_SWITCH_CONFIG": "ON"}
     },
     {
+      "name": "app",
+      "displayName": "The app with its borealis interface, as a desktop program",
+      "inherits": "dev",
+      "binaryDir": "${sourceDir}/build/app",
+      "cacheVariables": {"FAINA_BUILD_APP": "ON", "FAINA_BUILD_TESTS": "OFF", "FAINA_BUILD_CLI": "OFF"}
+    },
+    {
       "name": "fuzz",
       "displayName": "libFuzzer targets (clang)",
       "inherits": "dev",
@@ -34,6 +41,7 @@
     {"name": "dev", "configurePreset": "dev"},
     {"name": "release", "configurePreset": "release"},
     {"name": "asan", "configurePreset": "asan"},
+    {"name": "app", "configurePreset": "app"},
     {"name": "fuzz", "configurePreset": "fuzz"}
   ],
   "testPresets": [

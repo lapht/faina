@@ -1,0 +1,16 @@
+{
+  "ok": "OK",
+  "cancel": "Annulla",
+  "back": "Indietro",
+  "exit": "Esci",
+  "exit_hint": "Uscirai da Faina",
+  "open": "Apri",
+  "on": "Sì",
+  "off": "No",
+  "delete": "Cancella",
+  "save": "Salva",
+  "input": "Scrivi qui…",
+  "submit": "Invia",
+  "left": "Sinistra",
+  "right": "Destra"
+}

@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+// State shared by the screens: services, translations, settings, progress, the scan.
+
+#include <memory>
+#include <optional>
+#include <string>
+
+#include "faina/app/progress.hpp"
+#include "faina/app/scan_session.hpp"
+#include "faina/app/settings.hpp"
+#include "faina/i18n.hpp"
+#include "services.hpp"
+
+namespace faina::ui {
+
+struct AppContext {
+  Services* svc = nullptr;
+  i18n::Catalog cat;
+  std::string locale = "en-US";        // resolved
+  std::string systemLocale = "en-US";  // as reported by the console
+  std::string res;                     // resources folder ("romfs:/")
+  std::string dataDir;
+  app::Settings settings;
+  app::Progress progress;
+  std::unique_ptr<app::ScanSession> scan;
+  app::ScanConfig scanConfig;
+  bool diagnosticRunning = false;
+  std::vector<std::string> startupNotes;  // translated messages to show once (recovered files)
+};
+
+AppContext& ctx();
+std::string tr(const std::string& key, const Params& params = {});
+inline std::string tr(const Message& m) { return tr(m.id, m.params); }
+bool persistSettings();
+bool persistProgress();
+// Available UI languages (resources/i18n folders the app ships).
+const std::vector<std::string>& uiLocales();
+
+}  // namespace faina::ui
