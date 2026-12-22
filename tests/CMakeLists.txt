@@ -2,6 +2,7 @@
 find_package(Python3 COMPONENTS Interpreter)
 
 add_executable(faina_tests
+  unit/test_app_logic.cpp
   unit/test_engine.cpp
   unit/test_http_tls.cpp
   unit/test_i18n.cpp
@@ -10,7 +11,7 @@ add_executable(faina_tests
   unit/test_signatures.cpp
   unit/test_text.cpp
   unit/test_toolbox.cpp)
-target_link_libraries(faina_tests PRIVATE faina_core GTest::gtest_main)
+target_link_libraries(faina_tests PRIVATE faina_applogic faina_core GTest::gtest_main)
 target_compile_definitions(faina_tests PRIVATE FAINA_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 include(GoogleTest)
 gtest_discover_tests(faina_tests DISCOVERY_TIMEOUT 30 PROPERTIES TIMEOUT 60)

@@ -2,6 +2,7 @@
 #include "faina/discovery.hpp"
 
 #include <algorithm>
+#include <cerrno>
 #include <cstring>
 #include <map>
 
@@ -124,13 +125,24 @@ namespace {
 // Sends one datagram and collects replies for `listenMs`.
 template <class OnPacket>
 void udpExchange(Platform& platform, const Endpoint& dest, const std::string& payload, int listenMs,
-                 const CancelToken* cancel, OnPacket onPacket) {
+                 const CancelToken* cancel, UdpExchangeStats* stats, OnPacket onPacket) {
+  UdpExchangeStats local;
+  UdpExchangeStats& st = stats ? *stats : local;
+  st = UdpExchangeStats{};
   Fd fd(::socket(AF_INET, SOCK_DGRAM, 0));
-  if (!fd.valid() || !detail::setNonBlocking(fd.get())) return;
+  if (!fd.valid() || !detail::setNonBlocking(fd.get())) {
+    st.sendError = errno;
+    return;
+  }
+  st.socketOk = true;
   unsigned char ttl = 255;  // RFC 6762 section 11; harmless for SSDP
   ::setsockopt(fd.get(), IPPROTO_IP, IP_MULTICAST_TTL, &ttl, sizeof ttl);
   sockaddr_in to = detail::toSockaddr(dest.address, dest.port);
-  if (::sendto(fd.get(), payload.data(), payload.size(), 0, reinterpret_cast<const sockaddr*>(&to), sizeof to) < 0) return;
+  if (::sendto(fd.get(), payload.data(), payload.size(), 0, reinterpret_cast<const sockaddr*>(&to), sizeof to) < 0) {
+    st.sendError = errno;
+    return;
+  }
+  st.sent = true;
   std::uint64_t end = platform.monotonicMs() + static_cast<std::uint64_t>(std::max(0, listenMs));
   std::size_t packets = 0;
   while (!isCancelled(cancel) && packets < 512) {
@@ -144,6 +156,7 @@ void udpExchange(Platform& platform, const Endpoint& dest, const std::string& pa
       ssize_t n = ::recvfrom(fd.get(), buf, sizeof buf, 0, reinterpret_cast<sockaddr*>(&from), &flen);
       if (n <= 0) break;
       ++packets;
+      st.packets = packets;
       onPacket(detail::fromSockaddr(from), buf, static_cast<std::size_t>(n));
     }
   }
@@ -163,11 +176,12 @@ std::vector<DiscoveredHost> values(std::map<std::uint32_t, DiscoveredHost>& m) {
 
 }  // namespace
 
-std::vector<DiscoveredHost> mdnsBrowse(Platform& platform, const MdnsOptions& options, const CancelToken* cancel) {
+std::vector<DiscoveredHost> mdnsBrowse(Platform& platform, const MdnsOptions& options, const CancelToken* cancel,
+                                       UdpExchangeStats* stats) {
   std::map<std::uint32_t, DiscoveredHost> hosts;
   const std::string kServices = "_services._dns-sd._udp.local";
   std::string query = buildMdnsQuery(kServices, 12);
-  udpExchange(platform, options.destination, query, options.listenMs, cancel,
+  udpExchange(platform, options.destination, query, options.listenMs, cancel, stats,
               [&](Ipv4 from, const std::uint8_t* d, std::size_t n) {
                 auto msg = parseDnsMessage(d, n);
                 if (!msg || (msg->flags & 0x8000) == 0) return;  // responses only
@@ -183,7 +197,8 @@ std::vector<DiscoveredHost> mdnsBrowse(Platform& platform, const MdnsOptions& op
   return values(hosts);
 }
 
-std::vector<DiscoveredHost> ssdpSearch(Platform& platform, const SsdpOptions& options, const CancelToken* cancel) {
+std::vector<DiscoveredHost> ssdpSearch(Platform& platform, const SsdpOptions& options, const CancelToken* cancel,
+                                       UdpExchangeStats* stats) {
   std::map<std::uint32_t, DiscoveredHost> hosts;
   std::string req =
       "M-SEARCH * HTTP/1.1\r\n"
@@ -191,7 +206,7 @@ std::vector<DiscoveredHost> ssdpSearch(Platform& platform, const SsdpOptions& op
       "MAN: \"ssdp:discover\"\r\n"
       "MX: 1\r\n"
       "ST: ssdp:all\r\n\r\n";
-  udpExchange(platform, options.destination, req, options.listenMs, cancel,
+  udpExchange(platform, options.destination, req, options.listenMs, cancel, stats,
               [&](Ipv4 from, const std::uint8_t* d, std::size_t n) {
                 auto head = parseHttpHead(std::string_view(reinterpret_cast<const char*>(d), n));
                 if (!head || head->status != 200) return;

@@ -41,10 +41,14 @@ endif()
 include(cmake/Dependencies.cmake)
 
 add_subdirectory(core)
+add_subdirectory(app/logic)
 
-if(FAINA_SWITCH)
+option(FAINA_BUILD_APP "PC: build the app (borealis UI) as a desktop program" OFF)
+if(FAINA_SWITCH OR FAINA_BUILD_APP)
   add_subdirectory(app)
-else()
+endif()
+
+if(NOT FAINA_SWITCH)
   if(FAINA_BUILD_CLI)
     add_subdirectory(cli)
   endif()

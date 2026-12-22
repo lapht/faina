@@ -1,0 +1,460 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// App logic without the UI: saving, corrupted files, scan session (cancel, lost
+// network, closing mid-scan), the full PC path scan -> finding -> lesson -> quiz,
+// diagnostics and challenges. Network tests only use loopback fakes.
+#include <gtest/gtest.h>
+
+#include <chrono>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <nlohmann/json.hpp>
+#include <set>
+#include <thread>
+
+#include "fake_server.hpp"
+#include "faina/app/challenges.hpp"
+#include "faina/app/diagnostics.hpp"
+#include "faina/app/lesson.hpp"
+#include "faina/app/pace.hpp"
+#include "faina/app/progress.hpp"
+#include "faina/app/quiz.hpp"
+#include "faina/app/scan_session.hpp"
+#include "faina/app/settings.hpp"
+#include "faina/app/storage.hpp"
+#include "faina/findings.hpp"
+#include "faina/toolbox.hpp"
+
+namespace fs = std::filesystem;
+using namespace faina;
+using namespace faina::app;
+using test::FakeTcpServer;
+
+namespace {
+const std::string kRoot = FAINA_SOURCE_DIR;
+const Ipv4 kLoop{0x7F000001u};
+Platform& P() { return posixPlatform(); }
+
+struct TempDir {
+  std::string path;
+  TempDir() {
+    path = (fs::temp_directory_path() / ("faina-app-" + std::to_string(::getpid()) + "-" +
+                                         std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())))
+               .string();
+    fs::create_directories(path);
+  }
+  ~TempDir() { fs::remove_all(path); }
+  std::string file(const std::string& n) const { return path + "/" + n; }
+};
+
+void writeRaw(const std::string& p, const std::string& s) {
+  std::ofstream(p, std::ios::binary) << s;
+}
+
+bool waitUntil(const std::function<bool()>& f, int ms) {
+  auto end = std::chrono::steady_clock::now() + std::chrono::milliseconds(ms);
+  while (std::chrono::steady_clock::now() < end) {
+    if (f()) return true;
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+  }
+  return f();
+}
+}  // namespace
+
+// ---- storage, settings, progress ---------------------------------------------------------
+
+TEST(AppStorage, AtomicWriteReplacesAndLeavesNoSiblings) {
+  TempDir d;
+  std::string p = d.file("sub/dir/x.json");
+  ASSERT_TRUE(writeFileAtomic(p, "one"));
+  ASSERT_TRUE(writeFileAtomic(p, "two"));
+  EXPECT_EQ(*readFile(p), "two");
+  EXPECT_FALSE(fs::exists(p + ".tmp"));
+  EXPECT_FALSE(fs::exists(p + ".bak"));
+}
+
+TEST(AppSettings, RoundTripAndStrictParsing) {
+  Settings s;
+  s.acceptedNotice = kNoticeVersion;
+  s.locale = "it";
+  s.pace = "gentle";
+  auto back = settingsFromJson(settingsToJson(s));
+  ASSERT_TRUE(back);
+  EXPECT_TRUE(back->accepted());
+  EXPECT_EQ(back->locale, "it");
+  EXPECT_EQ(back->pace, "gentle");
+  EXPECT_FALSE(settingsFromJson("{\"schema\":1,\"pace\":\"warp\"}"));
+  EXPECT_FALSE(settingsFromJson("{\"schema\":1,\"locale\":7}"));
+  EXPECT_FALSE(settingsFromJson("{\"schema\":2}"));
+  EXPECT_FALSE(settingsFromJson("{\"schema\":1,\"locale\":\"../../x\"}"));
+  EXPECT_FALSE(settingsFromJson("not json"));
+}
+
+TEST(AppSettings, CorruptedFileFallsBackToBackupThenTempThenDefaults) {
+  TempDir d;
+  Settings s;
+  s.acceptedNotice = kNoticeVersion;
+  s.pace = "fast";
+  ASSERT_TRUE(saveSettings(d.path, s));
+  std::string p = d.file("settings.json");
+
+  // Power lost after step 2 of a save: main renamed to .bak, .tmp half written.
+  fs::rename(p, p + ".bak");
+  writeRaw(p + ".tmp", "{\"schema\":1,\"pa");
+  auto l = loadSettings(d.path);
+  EXPECT_EQ(l.from, Recovered::Backup);
+  EXPECT_EQ(l.settings.pace, "fast");
+
+  // Only a complete .tmp left (power lost before the final rename).
+  fs::remove(p + ".bak");
+  writeRaw(p + ".tmp", settingsToJson(s));
+  l = loadSettings(d.path);
+  EXPECT_EQ(l.from, Recovered::Temp);
+  EXPECT_TRUE(l.settings.accepted());
+
+  // Garbage everywhere: defaults, notice shown again.
+  writeRaw(p, std::string("\x00\xff garbage", 10));
+  writeRaw(p + ".tmp", "{");
+  l = loadSettings(d.path);
+  EXPECT_EQ(l.from, Recovered::None);
+  EXPECT_FALSE(l.settings.accepted());
+  EXPECT_EQ(l.settings.pace, "normal");
+
+  // The next save repairs everything.
+  ASSERT_TRUE(saveSettings(d.path, s));
+  EXPECT_EQ(loadSettings(d.path).from, Recovered::Main);
+}
+
+TEST(AppProgress, RoundTripCorruptionAndXp) {
+  TempDir d;
+  Progress p;
+  p.lessonsRead = {"jwt", "subnets"};
+  EXPECT_TRUE(p.recordQuiz("jwt", 2));
+  EXPECT_FALSE(p.recordQuiz("jwt", 1));
+  p.challengesSolved.insert("postcard");
+  EXPECT_EQ(p.xp(), 2 * 10 + 2 * 20 + 50);
+  EXPECT_EQ(p.level(), 2);
+  ASSERT_TRUE(saveProgress(d.path, p));
+  auto l = loadProgress(d.path);
+  EXPECT_EQ(l.from, Recovered::Main);
+  EXPECT_EQ(l.progress.quizBest.at("jwt"), 2);
+
+  writeRaw(d.file("progress.json"), "{\"schema\":1,\"quiz_best\":{\"jwt\":\"lots\"}}");
+  EXPECT_EQ(loadProgress(d.path).from, Recovered::None);
+  EXPECT_FALSE(progressFromJson("{\"schema\":1,\"lessons_read\":[\"../etc\"]}"));
+  EXPECT_FALSE(progressFromJson("{\"schema\":1,\"quiz_best\":{\"jwt\":1000}}"));
+}
+
+TEST(AppSettings, DeleteAppDataRemovesEverythingFainaWrote) {
+  TempDir d;
+  ASSERT_TRUE(saveSettings(d.path, Settings{}));
+  ASSERT_TRUE(saveProgress(d.path, Progress{}));
+  ASSERT_TRUE(writeFileAtomic(d.file("reports/scan-1.json"), "{}"));
+  ASSERT_TRUE(appendLineSynced(d.file("diagnostics/log.txt"), "x"));
+  writeRaw(d.file("settings.json.bak"), "{}");
+  EXPECT_TRUE(deleteAppData(d.path));
+  EXPECT_TRUE(fs::is_empty(d.path));
+}
+
+TEST(AppPace, LimitedSessionsCapConcurrency) {
+  auto fast = paceOptions(Pace::Fast, false);
+  auto applet = paceOptions(Pace::Fast, true);
+  EXPECT_EQ(fast.ports.maxInFlight, 16);
+  EXPECT_LE(applet.ports.maxInFlight, 4);
+  EXPECT_LE(applet.discovery.maxInFlight, 8);
+  EXPECT_LE(applet.identify.maxInFlight, 2);
+  EXPECT_EQ(paceFromId("gentle"), Pace::Gentle);
+  EXPECT_FALSE(paceFromId("ludicrous"));
+}
+
+// ---- lessons, quizzes, challenges ---------------------------------------------------------
+
+TEST(AppContent, LessonOrderMatchesTheLessons) {
+  std::set<std::string> files;
+  for (const auto& e : fs::directory_iterator(kRoot + "/content/lessons/en-US")) files.insert(e.path().stem().string());
+  std::set<std::string> order(lessonOrder().begin(), lessonOrder().end());
+  EXPECT_EQ(files, order);
+  for (const auto& f : findingCatalog()) EXPECT_TRUE(order.count(f.lesson)) << f.id;
+}
+
+TEST(AppContent, EveryLessonParsesAndHasAQuizInEveryLanguage) {
+  for (const std::string loc : {"en-US", "it"}) {
+    for (const auto& id : lessonOrder()) {
+      Lesson l = loadLesson(kRoot + "/content/lessons", loc, id);
+      EXPECT_EQ(l.locale, loc) << id;
+      EXPECT_FALSE(l.title.empty()) << id;
+      EXPECT_GE(l.blocks.size(), 3u) << id;
+      for (const auto& b : l.blocks) EXPECT_EQ(b.text.find("**"), std::string::npos) << id;
+      auto q = loadQuiz(kRoot + "/content/quizzes", loc, id);
+      ASSERT_TRUE(q) << loc << " " << id;
+      EXPECT_EQ(q.value().locale, loc);
+      EXPECT_GE(q.value().questions.size(), 3u);
+    }
+  }
+}
+
+TEST(AppContent, LessonMarkdownSubset) {
+  Lesson l = parseLesson("x", "# Title **bold**\n\nSome `code` and **strong**\ntext.\n\n- item *one*\n\n> *Note:* \"quote\"\n");
+  EXPECT_EQ(l.title, "Title bold");
+  ASSERT_EQ(l.blocks.size(), 3u);
+  EXPECT_EQ(l.blocks[0].kind, LessonBlock::Kind::Paragraph);
+  EXPECT_EQ(l.blocks[0].text, "Some code and strong text.");
+  EXPECT_EQ(l.blocks[1].kind, LessonBlock::Kind::Bullet);
+  EXPECT_EQ(l.blocks[1].text, "item one");
+  EXPECT_EQ(l.blocks[2].kind, LessonBlock::Kind::Quote);
+  EXPECT_EQ(loadLesson(kRoot + "/content/lessons", "de", "jwt").locale, "en-US");  // fallback
+}
+
+TEST(AppContent, QuizValidationAndRun) {
+  EXPECT_FALSE(parseQuiz("x", "{\"questions\":[{\"id\":\"a\",\"question\":\"q\",\"choices\":[\"1\"],\"answer\":0,"
+                              "\"explain\":\"e\",\"source\":\"s\"}]}"));
+  EXPECT_FALSE(parseQuiz("x", "{\"questions\":[{\"id\":\"a\",\"question\":\"q\",\"choices\":[\"1\",\"2\"],\"answer\":2,"
+                              "\"explain\":\"e\",\"source\":\"s\"}]}"));
+  auto q = loadQuiz(kRoot + "/content/quizzes", "en-US", "jwt");
+  ASSERT_TRUE(q);
+  QuizRun run(q.value());
+  int expected = 0;
+  for (std::size_t i = 0; i < run.quiz().questions.size(); ++i) {
+    int pick = i == 0 ? run.quiz().questions[i].answer : (run.quiz().questions[i].answer + 1) % 2;
+    if (pick == run.quiz().questions[i].answer) ++expected;
+    run.answer(pick);
+    EXPECT_FALSE(run.answer(run.quiz().questions[i].answer));  // only the first answer counts
+    run.next();
+  }
+  EXPECT_TRUE(run.finished());
+  EXPECT_EQ(run.correct(), expected);
+}
+
+TEST(AppContent, EveryChallengeIsSolvableWithTheToolbox) {
+  auto cs = loadChallenges(kRoot + "/content/challenges");
+  ASSERT_TRUE(cs);
+  ASSERT_EQ(cs.value().size(), 5u);
+  std::map<std::string, std::string> solved;
+  for (const auto& c : cs.value()) {
+    if (c.tool == "base64") solved[c.id] = toolbox::base64Decode(c.inputs[0]).value();
+    if (c.tool == "url") solved[c.id] = toolbox::urlDecode(toolbox::urlDecode(c.inputs[0]).value()).value();
+    if (c.tool == "jwt") {
+      auto j = toolbox::decodeJwt(c.inputs[0]);
+      ASSERT_TRUE(j);
+      auto payload = nlohmann::json::parse(j.value().payloadJson);
+      solved[c.id] = payload["flag"].get<std::string>();
+    }
+    if (c.tool == "hash") {
+      for (std::size_t i = 0; i < 3; ++i)
+        if (toolbox::hash("sha256", c.inputs[i]).value() == c.inputs[3]) solved[c.id] = std::string(1, static_cast<char>('a' + i));
+    }
+    if (c.tool == "subnet") solved[c.id] = subnetInfo(c.inputs[0]).value().broadcast.str();
+    ASSERT_TRUE(solved.count(c.id)) << c.id;
+    EXPECT_TRUE(checkAnswer(c, solved[c.id])) << c.id;
+    EXPECT_TRUE(checkAnswer(c, "  " + solved[c.id] + "\n")) << c.id;
+    EXPECT_FALSE(checkAnswer(c, "FAINA{guess}")) << c.id;
+  }
+}
+
+// ---- scan session -------------------------------------------------------------------------
+
+namespace {
+ScanConfig loopConfig(std::vector<std::uint16_t> ports) {
+  ScanConfig c;
+  c.network = *Cidr::parse("127.0.0.1/32");
+  c.ports = std::move(ports);
+  c.pace = paceOptions(Pace::Normal, false);
+  c.signaturesDir = kRoot + "/data/signatures";
+  c.useIcmp = false;  // not every CI runner allows ICMP sockets
+  c.useMdns = c.useSsdp = false;
+  c.networkCheckIntervalMs = 50;
+  return c;
+}
+}  // namespace
+
+TEST(AppScan, FullPathScanFindingLessonQuiz) {
+  FakeTcpServer telnet([](int fd) { FakeTcpServer::sendAll(fd, std::string("\xff\xfd\x18\xff\xfd\x20", 6)); });
+  FakeTcpServer http([](int fd) {
+    FakeTcpServer::readSome(fd, 5000, 4);  // HTTP servers never speak first
+    FakeTcpServer::sendAll(fd, "HTTP/1.1 200 OK\r\nServer: nginx/1.18.0\r\nContent-Length: 0\r\n\r\n");
+  });
+  ScanSession s(P(), [] { return true; });
+  ASSERT_TRUE(s.start(loopConfig({telnet.port(), http.port()})));
+  ASSERT_TRUE(waitUntil([&] { return !s.running(); }, 30000));
+  auto snap = s.snapshot();
+  EXPECT_EQ(snap.state, ScanState::Done);
+  ASSERT_EQ(snap.hosts.size(), 1u);
+  const HostResult& h = snap.hosts[0];
+  EXPECT_EQ(h.openPorts.size(), 2u);
+  ASSERT_FALSE(h.findings.empty());
+  EXPECT_EQ(h.findings.front().id, "telnet_open");  // most severe first
+  EXPECT_EQ(h.worst(), Severity::High);
+  bool sawHttp = false;
+  for (const auto& f : h.findings) sawHttp |= f.id == "http_server_version";
+  EXPECT_TRUE(sawHttp);
+
+  // Study mode: reliability, lesson and quiz for the finding.
+  const Finding& f = h.findings.front();
+  EXPECT_EQ(findingReliability(f, h).level, Confidence::High);
+  EXPECT_EQ(std::string(severityTone(f.severity)), "risk");
+  Lesson lesson = loadLesson(kRoot + "/content/lessons", "it", f.lesson);
+  EXPECT_FALSE(lesson.title.empty());
+  auto quiz = loadQuiz(kRoot + "/content/quizzes", "it", f.lesson);
+  ASSERT_TRUE(quiz);
+  QuizRun run(quiz.value());
+  EXPECT_TRUE(run.answer(run.quiz().questions[0].answer));
+
+  // Export
+  auto rep = s.report();
+  EXPECT_EQ(rep.findings.size(), h.findings.size());
+  EXPECT_FALSE(rep.cancelled);
+}
+
+TEST(AppScan, UserCancelStopsQuickly) {
+  ScanSession s(P(), [] { return true; });
+  std::vector<std::uint16_t> many;
+  for (std::uint16_t p = 20000; p < 22000; ++p) many.push_back(p);
+  auto c = loopConfig(many);
+  c.pace = paceOptions(Pace::Gentle, false);  // 25 ms between connections: ~50 s if not stopped
+  ASSERT_TRUE(s.start(c));
+  std::this_thread::sleep_for(std::chrono::milliseconds(300));
+  auto t0 = std::chrono::steady_clock::now();
+  s.stop(ScanSession::StopReason::User);
+  ASSERT_TRUE(waitUntil([&] { return !s.running(); }, 3000));
+  EXPECT_LT(std::chrono::steady_clock::now() - t0, std::chrono::seconds(2));
+  EXPECT_EQ(s.snapshot().state, ScanState::Stopped);
+  EXPECT_TRUE(s.report().cancelled);
+}
+
+TEST(AppScan, NetworkLossStopsTheScan) {
+  std::atomic<int> calls{0};
+  ScanSession s(P(), [&] { return ++calls < 3; });  // the network disappears after two checks
+  std::vector<std::uint16_t> many;
+  for (std::uint16_t p = 20000; p < 22000; ++p) many.push_back(p);
+  auto c = loopConfig(many);
+  c.pace = paceOptions(Pace::Gentle, false);
+  ASSERT_TRUE(s.start(c));
+  ASSERT_TRUE(waitUntil([&] { return !s.running(); }, 5000));
+  EXPECT_EQ(s.snapshot().state, ScanState::NetworkLost);
+}
+
+TEST(AppScan, NoNetworkAtStart) {
+  ScanSession s(P(), [] { return false; });
+  ASSERT_TRUE(s.start(loopConfig({1})));
+  ASSERT_TRUE(waitUntil([&] { return !s.running(); }, 3000));
+  EXPECT_EQ(s.snapshot().state, ScanState::NetworkLost);
+  EXPECT_TRUE(s.snapshot().hosts.empty());
+}
+
+TEST(AppScan, SuspendInterruptsAndClosingMidScanDoesNotHang) {
+  std::vector<std::uint16_t> many;
+  for (std::uint16_t p = 20000; p < 22000; ++p) many.push_back(p);
+  auto c = loopConfig(many);
+  c.pace = paceOptions(Pace::Gentle, false);
+  {
+    ScanSession s(P(), [] { return true; });
+    ASSERT_TRUE(s.start(c));
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    s.stop(ScanSession::StopReason::Suspended);
+    s.wait();
+    EXPECT_EQ(s.snapshot().state, ScanState::Interrupted);
+  }
+  auto t0 = std::chrono::steady_clock::now();
+  {
+    ScanSession s(P(), [] { return true; });
+    ASSERT_TRUE(s.start(c));
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+  }  // destructor: the app closes during a scan
+  EXPECT_LT(std::chrono::steady_clock::now() - t0, std::chrono::seconds(3));
+}
+
+TEST(AppScan, HostKindAndFindingAddress) {
+  HostResult h;
+  h.host.address = *Ipv4::parse("192.168.1.1");
+  EXPECT_EQ(guessHostKind(h, Ipv4::parse("192.168.1.1")), "router");
+  h.openPorts.push_back({h.host.address, 9100, TcpState::Open, 1});
+  EXPECT_EQ(guessHostKind(h, std::nullopt), "printer");
+  Finding f;
+  f.target = "192.0.2.7:23";
+  EXPECT_EQ(findingAddress(f)->str(), "192.0.2.7");
+}
+
+// ---- diagnostics --------------------------------------------------------------------------
+
+TEST(AppDiagnostics, TcpTellsOpenClosedApart) {
+  TempDir d;
+  DiagLog log(d.file("diagnostics/log.txt"), &P());
+  FakeTcpServer open([](int) {});
+  TcpProbePlan plan;
+  plan.target = kLoop;
+  plan.openCandidates = {open.port()};
+  plan.closedCandidates = {test::closedPort(), test::closedPort()};
+  plan.silentAddress.reset();
+  plan.timeoutMs = 500;
+  DiagResult r = diagTcp(P(), plan, log, nullptr);
+  EXPECT_EQ(r.status, DiagStatus::Passed);
+  ASSERT_EQ(r.lines.size(), 3u);
+  EXPECT_EQ(paramValue(r.lines[0].params, "state"), "open");
+  EXPECT_EQ(paramValue(r.lines[1].params, "state"), "closed");
+  EXPECT_EQ(paramValue(r.lines[1].params, "so_error"), std::to_string(ECONNREFUSED));
+  // The log has every step, flushed, and no address.
+  auto text = readFile(log.path());
+  ASSERT_TRUE(text);
+  EXPECT_NE(text->find("tcp: connect to"), std::string::npos);
+  EXPECT_EQ(text->find("127.0.0.1"), std::string::npos);
+}
+
+TEST(AppDiagnostics, ClosedPortsThatLookOpenFail) {
+  TempDir d;
+  DiagLog log(d.file("log.txt"));
+  FakeTcpServer a([](int) {}), b([](int) {});
+  TcpProbePlan plan;
+  plan.target = kLoop;
+  plan.openCandidates = {a.port()};
+  plan.closedCandidates = {a.port(), b.port()};  // what a broken SO_ERROR would look like
+  plan.silentAddress.reset();
+  EXPECT_EQ(diagTcp(P(), plan, log, nullptr).status, DiagStatus::Failed);
+}
+
+TEST(AppDiagnostics, MulticastWithoutAnswersIsNotAnError) {
+  TempDir d;
+  DiagLog log(d.file("log.txt"));
+  MulticastPlan plan;
+  plan.mdns = {kLoop, test::closedPort()};
+  plan.ssdp = {kLoop, test::closedPort()};
+  plan.listenMs = 200;
+  DiagResult r = diagMulticast(P(), plan, log, nullptr);
+  EXPECT_EQ(r.status, DiagStatus::Passed);
+  EXPECT_EQ(r.lines.back().id, "diag.line.multicast_silent");
+}
+
+TEST(AppDiagnostics, NetworkComparison) {
+  TempDir d;
+  DiagLog log(d.file("log.txt"));
+  NetView v;
+  v.ok = true;
+  v.address = *Ipv4::parse("192.168.1.23");
+  v.netmask = *Ipv4::parse("255.255.255.0");
+  v.gateway = *Ipv4::parse("192.168.1.1");
+  EXPECT_EQ(diagNetwork(v, Cidr::parse("192.168.1.0/24"), "application", 12, log).status, DiagStatus::Passed);
+  EXPECT_EQ(diagNetwork(v, Cidr::parse("10.0.0.0/24"), "application", 12, log).status, DiagStatus::Inconclusive);
+  v.ok = false;
+  EXPECT_EQ(diagNetwork(v, std::nullopt, "applet", 2, log).status, DiagStatus::Failed);
+}
+
+TEST(AppDiagnostics, RedactionAndReportHaveNoAddresses) {
+  EXPECT_EQ(redact("gw 192.168.1.1 mac aa:bb:cc:dd:ee:ff ok"), "gw <ip> mac <mac> ok");
+  EXPECT_EQ(redact("AA-BB-CC-DD-EE-FF"), "<mac>");
+  EXPECT_EQ(redact("version 1.9.0 and 20.0.1"), "version 1.9.0 and 20.0.1");
+  EXPECT_EQ(redact("10.0.0.255:443"), "<ip>:443");
+  DiagResult r;
+  r.status = DiagStatus::Passed;
+  r.lines.push_back({"diag.line.nifm", {{"address", "192.168.1.23"}, {"prefix", "24"}, {"gateway", "192.168.1.1"}}});
+  DiagReportMeta m;
+  m.firmware = "20.0.1";
+  m.createdAt = 1766400000;
+  TempDir d;
+  std::string path = saveDiagnosticsReport(d.path, m, {{"network", r}});
+  ASSERT_FALSE(path.empty());
+  EXPECT_NE(path.find("/diagnostics/report-"), std::string::npos);
+  auto text = readFile(path);
+  ASSERT_TRUE(text);
+  EXPECT_EQ(text->find("192.168"), std::string::npos);
+  EXPECT_NE(text->find("20.0.1"), std::string::npos);
+  EXPECT_NE(text->find("\"passed\""), std::string::npos);
+}
