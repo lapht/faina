@@ -6,10 +6,11 @@ description: The newest Faina release, its files and how to check them.
 import { Aside, Steps } from "@astrojs/starlight/components";
 import Release from "../../components/Release.astro";
 
-<Aside type="caution">
-Only pre-releases exist so far: they are for testing. v0.1.0-alpha.2 was partly tested
-on a console (the network scan did not start); the stable 0.1.0 comes after the test of
-the next alpha.
+<Aside type="note">
+0.1.0 is the first stable release, tested on a Switch Lite (firmware 20.0.1, Atmosphère
+1.9.0). Known limits: sleep during a scan is not detected, and some device kinds are
+wrong (computers with AirPlay shown as TV, a NAS shown as a camera). Both are planned
+for 0.1.1.
 </Aside>
 
 <Release />
