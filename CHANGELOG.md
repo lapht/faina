@@ -6,6 +6,29 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-22
+
+First stable release. The app is the same as v0.1.0-alpha.3: only the version changes
+(`0.1.0` in the `.nro` metadata).
+
+### Tested on a console
+v0.1.0-alpha.3 on a Switch Lite (firmware 20.0.1, Atmosphère 1.9.0) on 2026-12-22,
+`docs/CONSOLE_TEST.md` (#12, #13), together with the alpha.2 run for the steps that had
+already passed:
+- First-run notice accepted with A and with a finger; the alpha.3 fixes (section 9)
+  passed.
+- Home network scan from a game: completed, 25 devices found out of the 26 the router
+  lists (the missing one is a phone with Wi-Fi asleep); study mode, saved report, stop
+  with X, Wi-Fi off during a scan and closing during a scan passed.
+- Scan from the album: works; heap 103 MiB free of 247. From a game: 3023 MiB free of
+  3175.
+
+### Known limits
+- Sleep during a scan is not detected: after wake-up the scan carries on instead of
+  stopping (#75).
+- Device kinds: computers that announce AirPlay are shown as TV or speaker, and a NAS
+  can be shown as a camera (#76).
+
 ## [0.1.0-alpha.3] - 2026-12-22
 
 Fixes from the first console test (v0.1.0-alpha.2 on a Switch Lite, firmware 20.0.1,

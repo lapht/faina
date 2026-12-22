@@ -1,16 +1,15 @@
 # Console test
 
-**Version to test: [v0.1.0-alpha.3](https://github.com/lapht/faina/releases/tag/v0.1.0-alpha.3).**
-Results of an older alpha are not comparable: download this one.
+**Version to test: the newest release, now [v0.1.0](https://github.com/lapht/faina/releases/tag/v0.1.0).**
+Results of an older version are not comparable: download the one you test.
 
-**What is still to test.** v0.1.0-alpha.2 was tested on 2026-12-22 (Switch Lite,
-firmware 20.0.1, Atmosphère 1.9.0; results in
-[#12](https://github.com/lapht/faina/issues/12)). The scan never started there
-("Not enough memory", #63), so **section 3 is entirely untested** and 5.2 (scan from
-the album) too. If time is short, run in this order: 1.1–1.3 (with a clean start),
-[section 9](#9-checks-for-the-alpha3-fixes-5-min) (the fixes), section 3, 5.2 and 6.5.
-The rest passed on alpha.2 and is worth a quick repeat only if something looks
-different.
+**Last run.** v0.1.0-alpha.3, the same app as v0.1.0, passed on 2026-12-22 (Switch Lite,
+firmware 20.0.1, Atmosphère 1.9.0; results in [#12](https://github.com/lapht/faina/issues/12)
+and [#13](https://github.com/lapht/faina/issues/13)), after a first run of alpha.2.
+Two steps differ from what is expected and are known limits of 0.1.0: 3.9, the scan
+carries on after sleep ([#75](https://github.com/lapht/faina/issues/75)), and 3.4, some
+device kinds are wrong ([#76](https://github.com/lapht/faina/issues/76)). For a new
+version or another console, run everything; section 9 only checks the alpha.3 fixes.
 
 About 35 minutes (the times per section add up to it). Test console:
 Switch Lite, firmware 20.0.1, Atmosphère 1.9.0. Nothing here needs a firmware or
@@ -82,7 +81,7 @@ you leave it.
 | 3.6 | Y on the scan screen | Report saved in `reports/` | [ ] |
 | 3.7 | Start another scan, press X after a few seconds | Stops within 1-2 s, "Scan stopped", partial results | [ ] |
 | 3.8 | Start a scan, then turn Wi-Fi off (HOME → airplane mode, back to Faina) | The scan stops without hanging. Either "The network disappeared" or "The console went to sleep" is right: HOME can suspend the app. No crash | [ ] |
-| 3.9 | Start a scan, press the power button, wake the console | "The console went to sleep": scan stopped, app still responsive | [ ] |
+| 3.9 | Start a scan, press the power button, wake the console | "The console went to sleep": scan stopped, app still responsive. In 0.1.0 the scan carries on instead (#75) | [ ] |
 | 3.10 | Start a scan and close Faina with HOME → close | Closes without hanging | [ ] |
 
 Table for 3.4 (it also answers [#13](https://github.com/lapht/faina/issues/13)). Only
@@ -113,7 +112,7 @@ numbers and generic kinds of device: no names, addresses or brands.
 | # | Do | Expected | OK |
 |---|---|---|---|
 | 5.1 | Close, start hbmenu from the album, start Faina | Starts; Settings → About says "applet mode" | [ ] |
-| 5.2 | Diagnostics → Network; then Diagnostics → System; then Scan the network | 2 BSD sessions; System shows the heap (free of size). The scan starts (slower) or says "not enough memory" with free and needed MB that match System; never a crash. **Not tried on alpha.2** | [ ] |
+| 5.2 | Diagnostics → Network; then Diagnostics → System; then Scan the network | 2 BSD sessions; System shows the heap (free of size). The scan starts (slower) or says "not enough memory" with free and needed MB that match System; never a crash | [ ] |
 
 ## 6. Last: NFC, Bluetooth, USB, raw sockets (3 min)
 
@@ -150,8 +149,8 @@ helps).
 
 ## 9. Checks for the alpha.3 fixes (5 min)
 
-It is at the end so the other step numbers stay those of #12: run it right after
-section 1 (see the top), before collecting files. Each row checks one fix; note anything
+It is at the end so the other step numbers stay those of #12. It passed on alpha.3;
+run it again only when one of these screens changes. Each row checks one fix; note anything
 that differs.
 
 | # | Do | Expected | OK |

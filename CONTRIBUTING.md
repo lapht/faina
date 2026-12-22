@@ -44,16 +44,19 @@ another host.
   identification, HTTP and TLS checks, toolbox, JSON export, English and Italian.
 - App (borealis): builds for Switch and for PC in CI; on PC every screen is opened in
   English and Italian against loopback test servers (job "App (PC)").
-- On a console (v0.1.0-alpha.2, Switch Lite, firmware 20.0.1, Atmosphère 1.9.0, results
-  in #12): tested and working are start, buttons, stick and touch, language, network
-  diagnostics (12 BSD sessions, TCP open/closed with `getpeername()`, ping, mDNS/SSDP,
-  TLS 1.3 once the console clock was right), saving reports, lessons, quizzes and XP,
-  challenges, hashes, start from the album with 2 sessions, raw sockets on `bsd:s` and
-  back, NFC tag detection (no NDEF), opening the Bluetooth and USB services, deleting
-  data. **Not tested on a console:** the network scan and everything after it (results,
-  study mode, scan report, stop, sleep, network loss), the scan from the album, NFC NDEF,
-  Bluetooth scanning, USB keyboard (#16). The fixes in alpha.3 (#63–#70) are tested on
-  PC only. `docs/CONSOLE_TEST.md` is the plan for the next run.
+- On a console (Switch Lite, firmware 20.0.1, Atmosphère 1.9.0, 2026-12-22; v0.1.0 is
+  the same app as v0.1.0-alpha.3, results in #12 and #13): tested and working are start,
+  buttons, stick and touch, the first-run notice, language, network diagnostics (12 BSD
+  sessions, TCP open/closed with `getpeername()`, ping, mDNS/SSDP, TLS 1.3 and the
+  wrong-clock hint), a full scan of a home network from a game and from the album (25 of
+  26 devices; heap 3023 of 3175 MiB free from a game, 103 of 247 from the album),
+  study mode, scan report, stop with X, network loss, closing during a scan, lessons
+  with tables and code, quizzes and XP, challenges with Copy, toolbox, raw sockets on
+  `bsd:s` and back, NFC tag detection (no NDEF), opening the Bluetooth and USB services,
+  deleting data. **Not working on a console:** stopping the scan when the console
+  sleeps (#75); device kinds for AirPlay computers and NAS with RTSP (#76). **Not
+  tested:** other console models and firmware, NFC NDEF, Bluetooth scanning, USB
+  keyboard (#16). `docs/CONSOLE_TEST.md` is the plan for the next run.
 - Website: `site/` (Astro + Starlight), published from `main` to
   https://lapht.github.io/faina/; lessons come from `content/lessons/` like in the app.
   Console versions on the installation page: `site/src/data/console-tests.json`.
