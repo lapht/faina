@@ -68,6 +68,7 @@
     "tls_library": "Mbed TLS {version}",
     "clock_ok": "Orologio: {date} (plausibile)",
     "clock_bad": "Orologio: {date} (non plausibile: le date dei certificati non verranno giudicate)",
+    "clock_fix": "La data e l'ora della console sembrano sbagliate, quindi questo test può solo risultare Non conclusivo. Correggile nelle impostazioni della console (Data e ora, oppure sincronizza l'orologio via Internet), poi ripeti il test.",
     "tls_failed": "Handshake fallito: {error}",
     "tls_ok": "Handshake riuscito: {version}, {cipher}, catena {trust}",
     "launch": "Avvio: {mode}, sessioni BSD: {sessions}",
@@ -91,7 +92,9 @@
     "usb_devices": "Interfacce USB: {count}",
     "firmware": "Firmware {version}",
     "atmosphere": "Atmosphère {version}",
-    "memory": "Memoria: {used} MB usati su {total} MB",
+    "memory": "Memoria del processo: {used} MB usati su {total} MB (all'avvio l'heap ne prende quasi tutta)",
+    "heap": "Heap: {free} MB liberi su {size} MB ({allocated} MB allocati); una scansione ne richiede {need}",
+    "heap_unknown": "Heap: non misurato",
     "ok": "OK",
     "fail": "fallito ({code})"
   }
