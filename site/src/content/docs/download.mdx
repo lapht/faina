@@ -1,0 +1,48 @@
+---
+title: Download
+description: The newest Faina release, its files and how to check them.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+import Release from "../../components/Release.astro";
+
+<Aside type="caution">
+Only pre-releases exist so far: they are for testing and are not yet tested on a
+console. The stable 0.1.0 comes after that test.
+</Aside>
+
+<Release />
+
+This page is rebuilt whenever a release is published, so it always shows the newest one.
+
+## Which file
+
+- **`faina-sd.zip`**: unzip it at the root of the SD card. It contains only
+  `switch/faina/faina.nro`.
+- **`faina.nro`**: the same app alone, to copy into `switch/faina/` yourself.
+- **`SHA256SUMS`**: the checksums of both.
+
+## Check the file
+
+<Steps>
+
+1. Download the file you want and `SHA256SUMS` into the same folder.
+
+2. Check it. `--ignore-missing` skips the file you did not download.
+
+   - Linux: `sha256sum --ignore-missing -c SHA256SUMS`
+   - macOS: `shasum -a 256 --ignore-missing -c SHA256SUMS`
+   - Windows (PowerShell): `Get-FileHash faina-sd.zip -Algorithm SHA256`, then compare
+     the hash with the line for that file in `SHA256SUMS` and in the table above.
+
+3. The file must say `OK` (or the hashes must be identical). If not, download it again
+   and do not install it.
+
+</Steps>
+
+Then follow the [installation guide](/faina/install/).
+
+## From source
+
+The PC version of the app and `faina-cli` are built from source; see
+[Contribute](/faina/contribute/#build-from-source).

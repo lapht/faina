@@ -1,0 +1,55 @@
+---
+title: Contribute
+description: How to help with code, signatures, lessons and translations.
+---
+
+import Completion from "../../components/Completion.astro";
+
+Faina is GPL-3.0-or-later and lives at [github.com/lapht/faina](https://github.com/lapht/faina).
+Comment on an issue before starting something big; the [roadmap](https://github.com/lapht/faina/issues/56)
+lists what comes next. The full guide is
+[CONTRIBUTING.md](https://github.com/lapht/faina/blob/main/CONTRIBUTING.md).
+
+## Code
+
+C++17 engine in `core/`, app logic in `app/logic/`, the borealis interface in
+`app/source/`. Every change comes with tests; network tests only use servers on
+127.0.0.1 that they start themselves.
+
+### Build from source
+
+```sh
+cmake --preset dev && cmake --build --preset dev && ctest --preset dev
+build/dev/cli/faina-cli --help          # the command-line tool used in the lessons
+cmake --preset app && cmake --build --preset app   # the app on PC (needs X11/GL dev packages)
+```
+
+The Switch build uses devkitPro's Docker image; the exact command is in
+[CLAUDE.md](https://github.com/lapht/faina/blob/main/CLAUDE.md#commands) and in the CI.
+`faina-cli` is not packaged yet: build it as above.
+
+## Signatures
+
+Service signatures are Faina's own JSON files, written from RFCs, protocol
+documentation and test servers. Do not copy anything from nmap's data files
+(`nmap-service-probes`, `nmap-services`, `nmap-os-db`, NSE scripts): their licence
+would extend to the app. `faina-cli signatures check` validates them.
+
+## Lessons
+
+Lessons are Markdown files in `content/lessons/<language>/`: the app and this site read
+the same files. The first heading is the title. Keep the structure (*What it is*,
+*Why it matters*, *Try it*, *Defend*), cite sources, never invent numbers. Each lesson
+has a quiz in `content/quizzes/<language>/` with the same id.
+
+## Translations
+
+App strings are in `resources/i18n/<language>/`, lessons and quizzes in `content/`.
+English (`en-US`) is the reference; a missing string or lesson falls back to English.
+`tools/check_i18n.py` checks placeholders and computes this table at every build of
+the site:
+
+<Completion />
+
+See [TRANSLATING.md](https://github.com/lapht/faina/blob/main/docs/TRANSLATING.md) to add
+a language.

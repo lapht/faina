@@ -1,0 +1,57 @@
+---
+title: Contribuire
+description: Come aiutare con codice, firme, lezioni e traduzioni.
+---
+
+import Completion from "../../../components/Completion.astro";
+
+Faina è GPL-3.0-or-later e sta su [github.com/lapht/faina](https://github.com/lapht/faina).
+Prima di iniziare qualcosa di grosso commenta la issue; la
+[roadmap](https://github.com/lapht/faina/issues/56) elenca cosa arriva dopo. La guida
+completa, in inglese, è
+[CONTRIBUTING.md](https://github.com/lapht/faina/blob/main/CONTRIBUTING.md). Issue,
+commit e codice sono in inglese.
+
+## Codice
+
+Motore in C++17 in `core/`, logica dell'app in `app/logic/`, interfaccia borealis in
+`app/source/`. Ogni modifica arriva con i suoi test; i test di rete usano solo server
+su 127.0.0.1 avviati da loro.
+
+### Compilare dai sorgenti
+
+```sh
+cmake --preset dev && cmake --build --preset dev && ctest --preset dev
+build/dev/cli/faina-cli --help          # lo strumento a riga di comando usato nelle lezioni
+cmake --preset app && cmake --build --preset app   # l'app su PC (servono i pacchetti di sviluppo X11/GL)
+```
+
+La build per Switch usa l'immagine Docker di devkitPro; il comando esatto è in
+[CLAUDE.md](https://github.com/lapht/faina/blob/main/CLAUDE.md#commands) e nella CI.
+`faina-cli` non è ancora distribuito già pronto: si compila come sopra.
+
+## Firme
+
+Le firme dei servizi sono file JSON di Faina, scritti partendo da RFC, documentazione
+dei protocolli e server di prova. Non copiare nulla dai file dati di nmap
+(`nmap-service-probes`, `nmap-services`, `nmap-os-db`, script NSE): la loro licenza si
+estenderebbe all'app. `faina-cli signatures check` le controlla.
+
+## Lezioni
+
+Le lezioni sono file Markdown in `content/lessons/<lingua>/`: l'app e questo sito leggono
+gli stessi file. La prima intestazione è il titolo. Mantieni la struttura (*Cos'è*,
+*Perché conta*, *Prova*, *Difenditi*), cita le fonti, non inventare numeri. Ogni lezione
+ha un quiz in `content/quizzes/<lingua>/` con lo stesso id.
+
+## Traduzioni
+
+I testi dell'app sono in `resources/i18n/<lingua>/`, lezioni e quiz in `content/`.
+L'inglese (`en-US`) è il riferimento; un testo o una lezione mancante usa l'inglese.
+`tools/check_i18n.py` controlla i segnaposto e calcola questa tabella a ogni build del
+sito:
+
+<Completion />
+
+Per aggiungere una lingua leggi
+[TRANSLATING.md](https://github.com/lapht/faina/blob/main/docs/TRANSLATING.md).

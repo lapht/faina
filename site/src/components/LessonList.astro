@@ -1,0 +1,12 @@
+---
+// Lists the lessons generated from content/lessons for the current language.
+import { getCollection } from "astro:content";
+const L = Astro.currentLocale === "it" ? "it" : "en";
+const prefix = L === "it" ? "it/lessons/" : "lessons/";
+const lessons = (await getCollection("docs", (e) => e.id.startsWith(prefix) && e.data.lessonId))
+  .sort((a, b) => (a.data.sidebar?.order ?? 99) - (b.data.sidebar?.order ?? 99));
+const base = L === "it" ? "/faina/it/lessons/" : "/faina/lessons/";
+---
+<ol>
+  {lessons.map((e) => <li><a href={`${base}${e.data.lessonId}/`}>{e.data.title}</a></li>)}
+</ol>

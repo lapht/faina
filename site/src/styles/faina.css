@@ -1,0 +1,96 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Colours from brand/tokens.json (same values as brand/tokens/tokens.css), fonts from
+   brand/fonts, served from this site: nothing is loaded from third parties. */
+@font-face { font-family: "Sofia Sans"; font-weight: 400; font-display: swap; src: url("/faina/brand/fonts/SofiaSans-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Sofia Sans"; font-weight: 600; font-display: swap; src: url("/faina/brand/fonts/SofiaSans-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Sofia Sans"; font-weight: 800; font-display: swap; src: url("/faina/brand/fonts/SofiaSans-ExtraBold.ttf") format("truetype"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url("/faina/brand/fonts/JetBrainsMono-Regular.ttf") format("truetype"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 700; font-display: swap; src: url("/faina/brand/fonts/JetBrainsMono-Bold.ttf") format("truetype"); }
+
+:root {
+  --faina-night: #12101C;
+  --faina-surface: #1D1930;
+  --faina-raised: #2A2540;
+  --faina-line: #4B4470;
+  --faina-cream: #F4E9D8;
+  --faina-muted: #B3AAD0;
+  --faina-amber: #FFB020;
+  --faina-mint: #3DDC97;
+  --faina-coral: #FF5C5C;
+
+  --sl-font: "Sofia Sans", system-ui, sans-serif;
+  --sl-font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root,
+:root[data-theme="dark"] {
+  --sl-color-white: var(--faina-cream);
+  --sl-color-gray-1: var(--faina-cream);
+  --sl-color-gray-2: var(--faina-cream);
+  --sl-color-gray-3: var(--faina-muted);
+  --sl-color-gray-4: var(--faina-line);
+  --sl-color-gray-5: var(--faina-raised);
+  --sl-color-gray-6: var(--faina-surface);
+  --sl-color-black: var(--faina-night);
+  --sl-color-accent-low: var(--faina-raised);
+  --sl-color-accent: var(--faina-amber);
+  --sl-color-accent-high: var(--faina-amber);
+  --sl-color-text-accent: var(--faina-amber);
+  --sl-color-bg-nav: var(--faina-surface);
+  --sl-color-bg-sidebar: var(--faina-night);
+  --sl-color-hairline: var(--faina-line);
+  --sl-color-hairline-light: var(--faina-line);
+  --sl-color-hairline-shade: var(--faina-night);
+  --sl-color-green: var(--faina-mint);
+  --sl-color-green-high: var(--faina-mint);
+  --sl-color-green-low: var(--faina-surface);
+  --sl-color-red: var(--faina-coral);
+  --sl-color-red-high: var(--faina-coral);
+  --sl-color-red-low: var(--faina-surface);
+  --sl-color-orange: var(--faina-amber);
+  --sl-color-orange-high: var(--faina-amber);
+  --sl-color-orange-low: var(--faina-surface);
+  --sl-color-blue: var(--faina-muted);
+  --sl-color-blue-high: var(--faina-cream);
+  --sl-color-blue-low: var(--faina-surface);
+  --sl-color-purple: var(--faina-muted);
+  --sl-color-purple-high: var(--faina-cream);
+  --sl-color-purple-low: var(--faina-surface);
+  color-scheme: dark;
+}
+
+body { background: var(--faina-night); }
+
+/* Selected sidebar entry: night text on amber, like a selected row in the app. */
+.sidebar-content a[aria-current="page"],
+.sidebar-content a[aria-current="page"]:hover {
+  background: var(--faina-amber);
+  color: var(--faina-night);
+}
+
+/* Visible keyboard focus everywhere. */
+:focus-visible { outline: 3px solid var(--faina-amber); outline-offset: 2px; }
+
+/* Pixel art: whole-number scaling, nearest neighbour. */
+img.pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
+
+.sl-markdown-content code { font-family: var(--sl-font-mono); }
+
+/* Small components */
+.shots { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.shots figure { margin: 0; }
+.shots img { width: 100%; height: auto; border: 1px solid var(--faina-line); border-radius: 4px; }
+.shots figcaption { color: var(--faina-muted); font-size: var(--sl-text-sm); margin-top: .25rem; }
+.caption-note { color: var(--faina-muted); font-size: var(--sl-text-sm); }
+.sums { overflow-x: auto; }
+.sums code { word-break: break-all; }
+.status-tag { display: inline-block; padding: .1rem .6rem; border-radius: 4px; background: var(--faina-raised); color: var(--faina-cream); font-weight: 600; }
+.hero-mascot { width: 256px; height: 256px; }
+
+/* Cards: one accent, not Starlight's rotating colours (colour carries no meaning here). */
+.card { --sl-card-border: var(--faina-line) !important; --sl-card-bg: var(--faina-surface) !important; }
+.card .icon { color: var(--faina-night); background: var(--faina-amber); }
+
+/* The search button's "Ctrl K" hint is visible text missing from its accessible name
+   (WCAG 2.5.3). The shortcut still works; only the hint is hidden. */
+button[data-open-modal] kbd { display: none !important; }
