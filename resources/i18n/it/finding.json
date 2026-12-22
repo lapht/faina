@@ -157,20 +157,26 @@
   },
   "tls_cert_self_signed": {
     "title": "Certificato autofirmato ({subject})",
-    "explain": "Nessuno garantisce per un certificato autofirmato, quindi un client non può distinguerlo da quello di un impostore, a meno di fissarlo (pinning). Comune sui dispositivi di casa.",
-    "fix": "Per i nomi pubblici usa un certificato di una CA riconosciuta. A casa, usa una tua piccola CA e installa la sua radice sui dispositivi.",
+    "explain": "Questo server non è nella tua rete locale, eppure nessuno garantisce per il suo certificato. Chi si collega non può distinguerlo da quello di un impostore e vede un avviso: su un sito pubblico è un problema vero.",
+    "fix": "Usa un certificato di una CA riconosciuta (ACME/Let's Encrypt è gratuito) e invia la catena completa.",
     "quip": "Garantisce per se stesso. Molto sicuro di sé."
+  },
+  "tls_cert_self_signed_local": {
+    "title": "Certificato autofirmato su un dispositivo locale ({subject})",
+    "explain": "Normale per router, stampanti e NAS: nessuna CA pubblica può emettere un certificato per un indirizzo privato, quindi il dispositivo se lo crea da solo. Il traffico è cifrato, ma la prima volta il browser non può sapere se è davvero questo dispositivo, e per questo ti avvisa.",
+    "fix": "Controlla una volta l'impronta del certificato (sull'etichetta del dispositivo o sul suo display) e salva l'eccezione, oppure crea una piccola CA privata e installa la sua radice sui dispositivi. Non abituarti a ignorare gli avvisi sui siti pubblici.",
+    "quip": "Fatto in casa. Come la marmellata. Leggi l'etichetta."
   },
   "tls_chain_untrusted": {
     "title": "Catena di certificati non riconosciuta ({reason})",
-    "explain": "La catena non porta a un'autorità di certificazione presente nel bundle fidato, oppure contiene un certificato inaccettabile.",
+    "explain": "La catena non porta a un'autorità di certificazione dell'elenco fidato (quello di Mozilla o il file che hai indicato), oppure contiene un certificato inaccettabile. Su un sito pubblico significa che chi si collega non può verificare con chi sta parlando.",
     "fix": "Invia la catena intermedia completa, usa un certificato di una CA riconosciuta e sostituisci chiavi o firme deboli.",
     "quip": "Una catena di fiducia con un anello mancante."
   },
   "tls_chain_unchecked": {
     "title": "Catena non verificata",
-    "explain": "Non c'era un bundle di CA, quindi Faina non ha potuto verificare se il certificato è stato emesso da un'autorità fidata.",
-    "fix": "Passa un bundle PEM con --ca-file (sulla console, mettine uno sulla scheda SD).",
+    "explain": "Non c'era un elenco di autorità di certificazione, quindi Faina non ha potuto verificare se il certificato è stato emesso da un'autorità fidata.",
+    "fix": "Su PC passa un bundle PEM con --ca-file. L'app per Switch include l'elenco di Mozilla: se lo vedi lì, i file dell'app sono danneggiati, reinstallala.",
     "quip": "Giudicherei volentieri. Mi mancano le referenze."
   },
   "tls_weak_signature": {

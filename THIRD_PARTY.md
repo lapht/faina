@@ -12,6 +12,7 @@ with the GPL v3. Versions are pinned (with SHA-256) in `cmake/Dependencies.cmake
 | devkitA64 / newlib | devkitPro image 20260219 | GPL with runtime exceptions / BSD-style | Switch toolchain and C library | `.nro` |
 | [Sofia Sans](https://github.com/lettersoup/Sofia-Sans) | Regular, SemiBold, ExtraBold | SIL OFL 1.1 (`brand/fonts/OFL-SofiaSans.txt`) | interface font | `.nro` romfs, repository |
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | Regular, Bold | SIL OFL 1.1 (`brand/fonts/OFL-JetBrainsMono.txt`) | addresses, ports, code | `.nro` romfs, repository |
+| [Mozilla CA certificates](https://curl.se/docs/caextract.html) | `data/ca/cacert.json` (date and SHA-256; 2026-12-03 at the time of writing) | MPL 2.0 (notice inside `cacert.pem`) | certificate chain checks | `.nro` romfs (`ca/`), repository |
 | [Contributor Covenant](https://www.contributor-covenant.org) | 2.1 | CC BY 4.0 | `CODE_OF_CONDUCT.md` | repository |
 
 ## Licenses inside this repository

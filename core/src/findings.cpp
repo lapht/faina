@@ -36,6 +36,7 @@ const std::vector<FindingInfo>& findingCatalog() {
       {"tls_cert_expiring_soon", Severity::Low, "certificates", {"not_after", "days"}},
       {"tls_cert_name_mismatch", Severity::High, "certificates", {"host", "names"}},
       {"tls_cert_self_signed", Severity::Medium, "certificates", {"subject"}},
+      {"tls_cert_self_signed_local", Severity::Low, "certificates", {"subject"}},
       {"tls_chain_untrusted", Severity::Medium, "certificates", {"reason"}},
       {"tls_chain_unchecked", Severity::Info, "certificates", {}},
       {"tls_weak_signature", Severity::Medium, "certificates", {"algorithm"}},
@@ -43,6 +44,19 @@ const std::vector<FindingInfo>& findingCatalog() {
       {"clock_unreliable", Severity::Info, "certificates", {"now"}},
   };
   return catalog;
+}
+
+const char* severityTone(Severity s) {
+  switch (s) {
+    case Severity::High:
+      return "risk";
+    case Severity::Medium:
+    case Severity::Low:
+      return "warning";
+    case Severity::Info:
+      break;
+  }
+  return "info";
 }
 
 const FindingInfo* findFindingInfo(const std::string& id) {

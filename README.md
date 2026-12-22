@@ -109,6 +109,7 @@ start it from the Homebrew Menu. CI builds it on every pull request (artifact
 Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`: build, tests, then a GitHub
 release with `faina.nro`, `faina-sd.zip` (contains `switch/faina/faina.nro`) and
 `SHA256SUMS`. Tags with a suffix such as `v0.1.0-alpha.1` become pre-releases.
+Checklist: [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Repository layout
 

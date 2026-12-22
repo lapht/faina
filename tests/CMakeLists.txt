@@ -22,6 +22,7 @@ if(Python3_FOUND)
   add_test(NAME i18n_check COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/check_i18n.py --root ${PROJECT_SOURCE_DIR})
   add_test(NAME i18n_checker_tests COMMAND ${Python3_EXECUTABLE} -m unittest discover -s ${CMAKE_CURRENT_SOURCE_DIR}/i18n -v)
   add_test(NAME tokens_check COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/check_tokens.py)
+  add_test(NAME ca_bundle_check COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/update_ca_bundle.py --verify)
   add_test(NAME tools_tests COMMAND ${Python3_EXECUTABLE} -m unittest discover -s ${CMAKE_CURRENT_SOURCE_DIR}/tools -v)
   add_test(NAME cli_e2e COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/integration/e2e.py
            --cli $<TARGET_FILE:faina-cli> --testcert $<TARGET_FILE:faina-testcert>)

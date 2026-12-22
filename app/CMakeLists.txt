@@ -18,6 +18,8 @@ file(REMOVE_RECURSE ${FAINA_ROMFS})
 file(COPY ${PROJECT_SOURCE_DIR}/resources/i18n DESTINATION ${FAINA_ROMFS})
 file(COPY ${PROJECT_SOURCE_DIR}/content/lessons DESTINATION ${FAINA_ROMFS})
 file(COPY ${PROJECT_SOURCE_DIR}/data/signatures DESTINATION ${FAINA_ROMFS})
+# Mozilla CA list (MPL 2.0), verified against data/ca/cacert.json in core/CMakeLists.txt.
+file(COPY ${FAINA_CA_BUNDLE} ${PROJECT_SOURCE_DIR}/data/ca/cacert.json DESTINATION ${FAINA_ROMFS}/ca)
 
 # Only what the app uses: PNG atlases (not SVG), scenes, fonts with their OFL texts, and
 # the CC BY-SA license of the artwork. Mock-ups, sources and logo variants stay out.

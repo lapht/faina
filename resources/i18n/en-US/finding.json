@@ -157,20 +157,26 @@
   },
   "tls_cert_self_signed": {
     "title": "Self-signed certificate ({subject})",
-    "explain": "Nobody vouches for a self-signed certificate, so clients cannot tell it apart from an impostor's unless they pin it. Common on home devices.",
-    "fix": "For public names use a certificate from a trusted CA. At home, use your own small CA and install its root on your devices.",
+    "explain": "This server is not on your local network, yet nobody vouches for its certificate. Visitors cannot tell it apart from an impostor's and see a warning; on a public site that is a real problem.",
+    "fix": "Use a certificate from a trusted CA (ACME/Let's Encrypt is free) and send the full chain.",
     "quip": "It vouches for itself. Very confident."
+  },
+  "tls_cert_self_signed_local": {
+    "title": "Self-signed certificate on a local device ({subject})",
+    "explain": "Normal for routers, printers and NAS boxes: no public CA can issue a certificate for a private address, so the device makes its own. Traffic is encrypted, but the first time your browser cannot know it is really this device, which is why it warns you.",
+    "fix": "Check the certificate fingerprint once (on the device's label or its local display) and save the exception, or create a small private CA and install its root on your devices. Do not get used to clicking through warnings on public sites.",
+    "quip": "Homemade. Like jam. Check the label."
   },
   "tls_chain_untrusted": {
     "title": "Certificate chain not trusted ({reason})",
-    "explain": "The chain does not lead to a certificate authority in the trusted bundle, or a certificate in it is unacceptable.",
+    "explain": "The chain does not lead to a certificate authority in the trusted list (Mozilla's, or the file you passed), or a certificate in it is unacceptable. On a public site this means visitors cannot verify who they are talking to.",
     "fix": "Send the full intermediate chain, use a certificate from a trusted CA, and replace weak keys or signatures.",
     "quip": "A chain of trust with a missing link."
   },
   "tls_chain_unchecked": {
     "title": "Chain trust not checked",
-    "explain": "No CA bundle was available, so Faina could not check whether a trusted authority issued this certificate.",
-    "fix": "Pass a PEM bundle with --ca-file (on a console, place one on the SD card).",
+    "explain": "No list of certificate authorities was available, so Faina could not check whether a trusted authority issued this certificate.",
+    "fix": "On PC pass a PEM bundle with --ca-file. The Switch app ships Mozilla's list; if you see this there, the app files are damaged: reinstall it.",
     "quip": "I'd love to judge. I have no references."
   },
   "tls_weak_signature": {
