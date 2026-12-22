@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Read-only token for every job; pull requests from forks get no secrets.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux (gcc)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Allow unprivileged ICMP echo sockets
+        run: sudo sysctl -w net.ipv4.ping_group_range="0 2147483647"
+      - run: cmake --preset dev
+      - run: cmake --build --preset dev
+      - run: ctest --preset dev
+        env:
+          FAINA_EXPECT_ICMP: "1"
+
+  macos:
+    name: macOS (clang)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install tools
+        run: brew list ninja >/dev/null 2>&1 || brew install ninja
+      - run: cmake --preset dev
+      - run: cmake --build --preset dev
+      - run: ctest --preset dev
+
+  sanitizers:
+    name: ASan + UBSan
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - run: sudo sysctl -w net.ipv4.ping_group_range="0 2147483647"
+      - run: cmake --preset asan
+      - run: cmake --build --preset asan
+      - run: ctest --preset asan
+
+  mbedtls2:
+    name: mbedTLS 2.28 (Switch version)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - run: cmake --preset mbedtls2
+      - run: cmake --build --preset mbedtls2
+      - run: ctest --preset mbedtls2
+
+  fuzz:
+    name: Fuzz (smoke)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build clang
+      - run: cmake --preset fuzz
+      - run: cmake --build --preset fuzz
+      - name: Run each fuzzer for 30 seconds
+        run: |
+          set -e
+          for f in build/fuzz/tests/fuzz/fuzz_*; do
+            name=$(basename "$f")
+            mkdir -p "work/$name"
+            echo "::group::$name"
+            "$f" -max_total_time=30 -max_len=8192 -print_final_stats=1 "work/$name" "tests/fuzz/corpus/$name"
+            echo "::endgroup::"
+          done
+
+  checks:
+    name: Translations and signatures
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Translation check
+        run: python3 tools/check_i18n.py
+      - name: Translation checker tests
+        run: python3 -m unittest discover -s tests/i18n -v
+      - name: Signature check
+        run: |
+          sudo apt-get update && sudo apt-get install -y ninja-build
+          cmake --preset release -DFAINA_BUILD_TESTS=OFF
+          cmake --build --preset release --target faina-cli
+          build/release/cli/faina-cli --quiet signatures check data/signatures
+
+  switch:
+    name: Switch .nro
+    runs-on: ubuntu-24.04
+    container:
+      image: devkitpro/devkita64:20260219
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: |
+          cmake -S . -B build/switch -G Ninja -DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/Switch.cmake -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/switch
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: faina-nro
+          path: build/switch/faina.nro
+          if-no-files-found: error
