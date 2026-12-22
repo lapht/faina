@@ -1,6 +1,6 @@
 # 0011 Repository workflow
 
-- `main` is protected: CI must pass, no force pushes, no deletions, no required
+- `main` is protected: the required CI checks must pass (macOS is not required, see 0012), no force pushes, no deletions, no required
   approvals (single maintainer). Changes go through small pull requests.
 - GitHub Actions: minimal `permissions`, third-party actions pinned by commit SHA,
   `pull_request` (not `pull_request_target`) so forks never see secrets.
