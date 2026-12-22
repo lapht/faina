@@ -1,0 +1,41 @@
+{
+  "lesson": "port-scanning",
+  "questions": [
+    {
+      "id": "filtered",
+      "question": "Un tentativo di connessione non riceve nessuna risposta prima del timeout. La porta è:",
+      "choices": [
+        "Aperta",
+        "Chiusa",
+        "Filtrata, oppure l'host è spento"
+      ],
+      "answer": 2,
+      "explain": "Aperta risponde completando l'handshake, chiusa con un reset. Il silenzio significa che un firewall ha scartato i pacchetti o che lì non c'è niente.",
+      "source": "RFC 9293, section 3.5 (establishing a connection) and 3.10.7.1 (reset for a closed port)"
+    },
+    {
+      "id": "connect_scan",
+      "question": "Perché Faina usa connessioni TCP complete invece delle scansioni SYN \"half-open\"?",
+      "choices": [
+        "Le scansioni SYN richiedono raw socket, che la Switch non dà alle app normali",
+        "Le scansioni SYN sono illegali ovunque",
+        "Le connect scan sono invisibili"
+      ],
+      "answer": 0,
+      "explain": "Costruire pacchetti SYN richiede raw socket; su Switch bsd:u permette solo ICMP raw. Le connect scan non sono invisibili: vengono registrate come qualsiasi connessione.",
+      "source": "switchbrew.org, Sockets services (bsd:u)"
+    },
+    {
+      "id": "defend",
+      "question": "Qual è il modo più efficace per ridurre ciò che una scansione trova sui tuoi dispositivi?",
+      "choices": [
+        "Cambiare i numeri di porta",
+        "Spegnere i servizi che non usi",
+        "Bloccare l'ICMP"
+      ],
+      "answer": 1,
+      "explain": "Spostare un servizio su un'altra porta non lo nasconde a una scansione. Un servizio spento non si può attaccare.",
+      "source": "CIS Controls v8, control 4.8 (uninstall or disable unnecessary services)"
+    }
+  ]
+}

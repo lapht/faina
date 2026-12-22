@@ -1,0 +1,41 @@
+{
+  "lesson": "subnets",
+  "questions": [
+    {
+      "id": "usable_24",
+      "question": "Quanti indirizzi utilizzabili per gli host ha una rete /24?",
+      "choices": [
+        "256",
+        "254",
+        "255"
+      ],
+      "answer": 1,
+      "explain": "Una /24 ha 256 indirizzi; il primo identifica la rete e l'ultimo è il broadcast, quindi ne restano 254 per gli host.",
+      "source": "RFC 950 (network and broadcast addresses); RFC 4632 (CIDR)"
+    },
+    {
+      "id": "private_range",
+      "question": "Quale di questi intervalli è privato (RFC 1918)?",
+      "choices": [
+        "100.64.0.0/10",
+        "8.8.8.0/24",
+        "172.16.0.0/12"
+      ],
+      "answer": 2,
+      "explain": "La RFC 1918 riserva 10.0.0.0/8, 172.16.0.0/12 e 192.168.0.0/16 alle reti private.",
+      "source": "RFC 1918, section 3"
+    },
+    {
+      "id": "cgnat",
+      "question": "Il router mostra 100.64.12.7 come indirizzo WAN. Di chi è quella rete?",
+      "choices": [
+        "Del provider (spazio condiviso CGNAT)",
+        "Tua, è un intervallo privato",
+        "Di nessuno, è riservato alla documentazione"
+      ],
+      "answer": 0,
+      "explain": "100.64.0.0/10 è uno spazio di indirizzi condiviso per il CGNAT degli operatori (RFC 6598): appartiene al provider, non a te.",
+      "source": "RFC 6598"
+    }
+  ]
+}

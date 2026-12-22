@@ -1,0 +1,41 @@
+{
+  "lesson": "certificates",
+  "questions": [
+    {
+      "id": "san",
+      "question": "Dove deve comparire il nome a cui ti colleghi in un certificato moderno?",
+      "choices": [
+        "Nell'emittente",
+        "Nei Subject Alternative Names",
+        "Nel numero di serie"
+      ],
+      "answer": 1,
+      "explain": "I client controllano i Subject Alternative Names; il Common Name è solo un ripiego quando non ci sono nomi DNS.",
+      "source": "RFC 6125, section 6.4.4 (CN only without DNS SANs); RFC 5280, section 4.2.1.6"
+    },
+    {
+      "id": "self_signed_home",
+      "question": "Perché router e stampanti con indirizzo 192.168.x.x di solito hanno certificati autofirmati?",
+      "choices": [
+        "Le CA pubbliche non possono emettere certificati per indirizzi privati",
+        "I certificati autofirmati sono più robusti",
+        "Per risparmiare energia"
+      ],
+      "answer": 0,
+      "explain": "Le CA pubbliche non emettono certificati per indirizzi IP riservati o nomi interni, quindi il dispositivo se ne crea uno.",
+      "source": "CA/Browser Forum Baseline Requirements, section 4.2.2 (no certificates for internal names or reserved IP addresses)"
+    },
+    {
+      "id": "clock",
+      "question": "Perché Faina non dice che un certificato è scaduto se l'orologio della console sembra sbagliato?",
+      "choices": [
+        "I certificati scaduti sono innocui",
+        "L'orologio non conta per TLS",
+        "La validità si giudica sulla data di oggi, di cui non si può fidare"
+      ],
+      "answer": 2,
+      "explain": "La validità è un intervallo di date; con l'orologio sbagliato ogni certificato sembrerebbe scaduto o valido a caso.",
+      "source": "RFC 5280, section 4.1.2.5 (validity)"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "lesson": "encoding-and-hashing",
+  "questions": [
+    {
+      "id": "base64",
+      "question": "Un file di configurazione salva una password in Base64. È protetta?",
+      "choices": [
+        "Sì, Base64 è cifratura",
+        "Solo se è lunga",
+        "No: chiunque può decodificarla, senza chiave"
+      ],
+      "answer": 2,
+      "explain": "Base64 è una codifica: si inverte completamente senza chiave.",
+      "source": "RFC 4648 (Base64)"
+    },
+    {
+      "id": "integrity",
+      "question": "A cosa serve SHA-256?",
+      "choices": [
+        "Verificare che un file non sia stato modificato",
+        "Nascondere un messaggio agli altri",
+        "Comprimere i dati"
+      ],
+      "answer": 0,
+      "explain": "Un hash è un'impronta: qualunque modifica dà un valore diverso. Non nasconde ciò che si può indovinare e non si può invertire per comprimere.",
+      "source": "NIST FIPS 180-4 (SHA-2)"
+    },
+    {
+      "id": "passwords",
+      "question": "Come dovrebbe salvare le password un servizio?",
+      "choices": [
+        "SHA-256 semplice",
+        "Un hash per password lento e con sale (Argon2, scrypt, bcrypt)",
+        "Base64"
+      ],
+      "answer": 1,
+      "explain": "Gli hash veloci permettono di provare molti tentativi in fretta; gli hash per password lenti e con sale rendono costoso ogni tentativo.",
+      "source": "OWASP Password Storage Cheat Sheet"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "lesson": "port-scanning",
+  "questions": [
+    {
+      "id": "filtered",
+      "question": "A connection attempt gets no answer at all before the timeout. The port is:",
+      "choices": [
+        "Open",
+        "Closed",
+        "Filtered, or the host is down"
+      ],
+      "answer": 2,
+      "explain": "Open answers with a completed handshake, closed with a reset. Silence means a firewall dropped the packets or nothing is there.",
+      "source": "RFC 9293, section 3.5 (establishing a connection) and 3.10.7.1 (reset for a closed port)"
+    },
+    {
+      "id": "connect_scan",
+      "question": "Why does Faina use full TCP connections instead of SYN \"half-open\" scans?",
+      "choices": [
+        "SYN scans need raw sockets, which the Switch does not give normal apps",
+        "SYN scans are illegal everywhere",
+        "Connect scans are invisible"
+      ],
+      "answer": 0,
+      "explain": "Crafting SYN packets needs raw sockets; on Switch bsd:u only allows raw ICMP. Connect scans are not invisible: they are logged like any connection.",
+      "source": "switchbrew.org, Sockets services (bsd:u)"
+    },
+    {
+      "id": "defend",
+      "question": "What is the most effective way to reduce what a scan finds on your devices?",
+      "choices": [
+        "Change the port numbers",
+        "Turn off the services you do not use",
+        "Block ICMP"
+      ],
+      "answer": 1,
+      "explain": "Moving a service to another port hides nothing from a scan. A service that is not running cannot be attacked.",
+      "source": "CIS Controls v8, control 4.8 (uninstall or disable unnecessary services)"
+    }
+  ]
+}

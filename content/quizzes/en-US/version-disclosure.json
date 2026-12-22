@@ -1,0 +1,41 @@
+{
+  "lesson": "version-disclosure",
+  "questions": [
+    {
+      "id": "real_fix",
+      "question": "The server says \"nginx/1.18.0\". What is the real fix if that version is outdated?",
+      "choices": [
+        "Hide the version string",
+        "Change the port",
+        "Update the software"
+      ],
+      "answer": 2,
+      "explain": "Hiding the banner removes a hint but the old version stays vulnerable. Updating is the fix.",
+      "source": "OWASP Web Security Testing Guide, WSTG-INFO-02 (Fingerprint Web Server)"
+    },
+    {
+      "id": "nginx_tokens",
+      "question": "Which nginx setting stops it from sending its version in the Server header?",
+      "choices": [
+        "server_tokens off;",
+        "ssl_protocols TLSv1.3;",
+        "expose_php = Off"
+      ],
+      "answer": 0,
+      "explain": "server_tokens off; makes nginx send just \"nginx\". expose_php is a PHP setting.",
+      "source": "nginx documentation, server_tokens directive"
+    },
+    {
+      "id": "ssh_banner",
+      "question": "Can you remove the version from an SSH server's banner?",
+      "choices": [
+        "Yes, always",
+        "Not completely: the identification string is part of the protocol",
+        "Only with TLS"
+      ],
+      "answer": 1,
+      "explain": "SSH requires an identification string with protocol and software version. Keep it, and keep the software current.",
+      "source": "RFC 4253, section 4.2"
+    }
+  ]
+}

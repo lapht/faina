@@ -1,0 +1,41 @@
+{
+  "lesson": "cleartext-protocols",
+  "questions": [
+    {
+      "id": "telnet_replacement",
+      "question": "Cosa dovrebbe sostituire Telnet per il login remoto?",
+      "choices": [
+        "FTP",
+        "SSH",
+        "HTTP"
+      ],
+      "answer": 1,
+      "explain": "SSH offre la stessa shell remota su un canale cifrato e autenticato.",
+      "source": "RFC 4251 (SSH architecture)"
+    },
+    {
+      "id": "iac",
+      "question": "Come riconosce Faina un server Telnet?",
+      "choices": [
+        "Apre con i byte di negoziazione delle opzioni (IAC DO / IAC WILL)",
+        "Invia \"220\"",
+        "Chiede un certificato"
+      ],
+      "answer": 0,
+      "explain": "La RFC 854 definisce i comandi IAC (0xFF) come DO (0xFD) e WILL (0xFB); i server Telnet di solito iniziano con quelli. \"220\" è il saluto di FTP.",
+      "source": "RFC 854 (Telnet protocol specification)"
+    },
+    {
+      "id": "ftp_password",
+      "question": "Con l'FTP in chiaro, come viaggia la password?",
+      "choices": [
+        "Come hash MD5",
+        "Cifrata con TLS",
+        "Così come la scrivi, in un comando PASS"
+      ],
+      "answer": 2,
+      "explain": "La RFC 959 invia USER e PASS come comandi in chiaro: chi vede il traffico li può leggere.",
+      "source": "RFC 959 (FTP), USER and PASS commands"
+    }
+  ]
+}

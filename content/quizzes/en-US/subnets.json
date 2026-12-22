@@ -1,0 +1,41 @@
+{
+  "lesson": "subnets",
+  "questions": [
+    {
+      "id": "usable_24",
+      "question": "How many usable host addresses does a /24 network have?",
+      "choices": [
+        "256",
+        "254",
+        "255"
+      ],
+      "answer": 1,
+      "explain": "A /24 has 256 addresses; the first names the network and the last is broadcast, so 254 are left for hosts.",
+      "source": "RFC 950 (network and broadcast addresses); RFC 4632 (CIDR)"
+    },
+    {
+      "id": "private_range",
+      "question": "Which of these ranges is private (RFC 1918)?",
+      "choices": [
+        "100.64.0.0/10",
+        "8.8.8.0/24",
+        "172.16.0.0/12"
+      ],
+      "answer": 2,
+      "explain": "RFC 1918 reserves 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16 for private networks.",
+      "source": "RFC 1918, section 3"
+    },
+    {
+      "id": "cgnat",
+      "question": "Your router shows 100.64.12.7 as its WAN address. Whose network is that?",
+      "choices": [
+        "Your provider's (shared CGNAT space)",
+        "Yours, it is a private range",
+        "Nobody's, it is reserved for documentation"
+      ],
+      "answer": 0,
+      "explain": "100.64.0.0/10 is shared address space for carrier-grade NAT (RFC 6598): it belongs to the provider, not to you.",
+      "source": "RFC 6598"
+    }
+  ]
+}

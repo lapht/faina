@@ -1,0 +1,41 @@
+{
+  "lesson": "exposed-services",
+  "questions": [
+    {
+      "id": "docker",
+      "question": "Why is an open Docker API on port 2375 so serious?",
+      "choices": [
+        "It leaks the Docker version",
+        "It gives control of the containers and, in practice, of the host",
+        "It slows down the containers"
+      ],
+      "answer": 1,
+      "explain": "Docker's documentation warns that access to the unprotected daemon is equivalent to root access on the host.",
+      "source": "Docker documentation, \"Protect the Docker daemon socket\""
+    },
+    {
+      "id": "remote_home",
+      "question": "You want to reach your home NAS from outside. The safest choice is:",
+      "choices": [
+        "Forward port 445 on the router",
+        "Forward port 3389",
+        "Connect through a VPN to your home network"
+      ],
+      "answer": 2,
+      "explain": "Services such as SMB and RDP should never be exposed directly; a VPN keeps them reachable only after authentication.",
+      "source": "NIST SP 800-46 Rev. 2 (enterprise telework and remote access security)"
+    },
+    {
+      "id": "bind_localhost",
+      "question": "A database is used only by an app on the same machine. Where should it listen?",
+      "choices": [
+        "On localhost (127.0.0.1)",
+        "On every interface",
+        "On the router"
+      ],
+      "answer": 0,
+      "explain": "Binding to localhost makes the database unreachable from the network, which removes the problem instead of guarding it.",
+      "source": "Redis documentation, \"Security\" (protected mode, bind)"
+    }
+  ]
+}

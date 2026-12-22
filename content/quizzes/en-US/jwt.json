@@ -1,0 +1,41 @@
+{
+  "lesson": "jwt",
+  "questions": [
+    {
+      "id": "readable",
+      "question": "Who can read the payload of a signed JWT?",
+      "choices": [
+        "Anyone who has the token",
+        "Only the server with the key",
+        "Nobody, it is encrypted"
+      ],
+      "answer": 0,
+      "explain": "A signed JWT (JWS) is Base64url-encoded JSON: signed, not encrypted.",
+      "source": "RFC 7519 (JWT); RFC 7515 (JWS)"
+    },
+    {
+      "id": "alg_none",
+      "question": "A service accepts tokens with \"alg\": \"none\". What is wrong?",
+      "choices": [
+        "Nothing, it is faster",
+        "Anyone can forge a token, since there is no signature",
+        "The token expires too soon"
+      ],
+      "answer": 1,
+      "explain": "RFC 8725 says to pin the expected algorithm; accepting \"none\" means accepting unsigned tokens.",
+      "source": "RFC 8725, section 3.1 (JWT Best Current Practices)"
+    },
+    {
+      "id": "decode_verify",
+      "question": "Faina decodes a JWT and shows \"admin\": true. What does that prove?",
+      "choices": [
+        "That the user is an administrator",
+        "That the signature is valid",
+        "Nothing about who made the token"
+      ],
+      "answer": 2,
+      "explain": "Decoding only reads the content. Only verifying the signature with the right key shows the token is genuine.",
+      "source": "RFC 7515, section 5.2 (validating a JWS)"
+    }
+  ]
+}

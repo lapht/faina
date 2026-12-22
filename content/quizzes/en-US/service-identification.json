@@ -1,0 +1,41 @@
+{
+  "lesson": "service-identification",
+  "questions": [
+    {
+      "id": "port_guess",
+      "question": "Port 22 is open. Is it SSH?",
+      "choices": [
+        "Yes, port 22 is always SSH",
+        "Probably, but only the service's answer proves it",
+        "No, SSH uses port 23"
+      ],
+      "answer": 1,
+      "explain": "Port numbers are conventions from the IANA registry. Any program can listen on any port; the banner or the reply is the evidence.",
+      "source": "IANA Service Name and Transport Protocol Port Number Registry"
+    },
+    {
+      "id": "banner_first",
+      "question": "Which service introduces itself first, before the client sends anything?",
+      "choices": [
+        "SSH",
+        "HTTP",
+        "TLS"
+      ],
+      "answer": 0,
+      "explain": "An SSH server sends its identification string (\"SSH-2.0-...\") as soon as the connection opens. HTTP and TLS wait for the client.",
+      "source": "RFC 4253, section 4.2 (SSH identification string)"
+    },
+    {
+      "id": "confidence_low",
+      "question": "Faina shows a service with \"low\" confidence. What does that mean?",
+      "choices": [
+        "The service is dangerous",
+        "The signature is old",
+        "Only the port number suggests the service"
+      ],
+      "answer": 2,
+      "explain": "Low confidence means no signature matched the reply: the name comes from the port number alone.",
+      "source": "Faina, docs/SIGNATURES.md"
+    }
+  ]
+}

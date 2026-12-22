@@ -8,8 +8,9 @@ shown in English.
 
 | Where | What |
 |---|---|
-| `resources/i18n/en-US/*.json` | the interface: messages, findings, errors (English reference) |
+| `resources/i18n/en-US/*.json` | the interface: messages, findings, errors, app screens (`app.json`), diagnostics (`diag.json`), challenges (`challenge.json`), the mascot's lines (`mascot.json`), borealis' own hints (`hints.json`) |
 | `content/lessons/en-US/*.md` | lessons in Markdown |
+| `content/quizzes/en-US/*.json` | one quiz per lesson |
 
 Each language has its own folder next to `en-US`, named with the code the app
 understands: `it`, `de`, `fr`, `es`, `pt-BR`, `ja`, `ko`, `zh-Hans`, `nl`, `pl`, `ru`... (the
@@ -28,6 +29,12 @@ full list is in `tools/check_i18n.py`).
 
 Lessons work the same way: copy `content/lessons/en-US/<id>.md` to
 `content/lessons/<code>/<id>.md` **with the same file name**, and translate.
+
+Quizzes too: copy `content/quizzes/en-US/<lesson>.json` to
+`content/quizzes/<code>/<lesson>.json` and translate `question`, `choices` and
+`explain`. Keep `id`, the **order** of the choices, `answer` (the number of the right
+choice, counting from 0) and `source` exactly as in English: the checker compares them.
+Never invent facts or statistics; every question names its source.
 
 ## Rules the checker enforces
 

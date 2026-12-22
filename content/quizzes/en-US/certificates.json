@@ -1,0 +1,41 @@
+{
+  "lesson": "certificates",
+  "questions": [
+    {
+      "id": "san",
+      "question": "Where must the name you connect to appear in a modern certificate?",
+      "choices": [
+        "In the issuer",
+        "In the Subject Alternative Names",
+        "In the serial number"
+      ],
+      "answer": 1,
+      "explain": "Clients check the Subject Alternative Names; the Common Name is only a fallback when no DNS names are present.",
+      "source": "RFC 6125, section 6.4.4 (CN only without DNS SANs); RFC 5280, section 4.2.1.6"
+    },
+    {
+      "id": "self_signed_home",
+      "question": "Why do routers and printers at 192.168.x.x usually have self-signed certificates?",
+      "choices": [
+        "Public CAs may not issue certificates for private addresses",
+        "Self-signed certificates are stronger",
+        "To save energy"
+      ],
+      "answer": 0,
+      "explain": "Public CAs do not issue certificates for reserved IP addresses or internal names, so the device makes its own.",
+      "source": "CA/Browser Forum Baseline Requirements, section 4.2.2 (no certificates for internal names or reserved IP addresses)"
+    },
+    {
+      "id": "clock",
+      "question": "Why does Faina refuse to call a certificate expired when the console clock looks wrong?",
+      "choices": [
+        "Expired certificates are harmless",
+        "The clock does not matter for TLS",
+        "Validity is judged against today's date, which it cannot trust"
+      ],
+      "answer": 2,
+      "explain": "Validity is a date range; with a wrong clock every certificate would look expired or valid at random.",
+      "source": "RFC 5280, section 4.1.2.5 (validity)"
+    }
+  ]
+}

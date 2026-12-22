@@ -4,7 +4,9 @@
 
 Errors (exit code 1): invalid JSON, non-string values, unknown files or keys,
 placeholders that differ from English, unknown locale codes, lessons that do
-not exist in English.
+not exist in English. Quizzes (content/quizzes/<locale>/<lesson>.json): invalid
+structure, a quiz for a lesson that does not exist, and, compared with English,
+different question ids, number of choices, answers or sources.
 Warnings: missing keys or lessons, reported with the completion percentage,
 so a partial translation is accepted.
 
@@ -155,7 +157,77 @@ def check(root):
             if miss:
                 pct = 100.0 * (len(ref_lessons) - len(miss)) / len(ref_lessons)
                 report.warning(d, f"{len(miss)} lessons missing, {pct:.1f}% complete")
+    check_quizzes(root, ref_lessons, report)
     return report
+
+
+QUIZ_TEXT = ("question", "explain", "source")
+
+
+def load_quiz(path, report):
+    """Returns the list of questions, or None after reporting an error."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError) as e:
+        report.error(path, f"invalid JSON: {e}")
+        return None
+    qs = data.get("questions") if isinstance(data, dict) else None
+    if not isinstance(qs, list) or not 1 <= len(qs) <= 10:
+        report.error(path, "needs a 'questions' list with 1 to 10 items")
+        return None
+    seen = set()
+    for i, q in enumerate(qs):
+        ok = isinstance(q, dict) and isinstance(q.get("id"), str) and q["id"] not in seen
+        ok = ok and all(isinstance(q.get(k), str) and q.get(k).strip() for k in QUIZ_TEXT)
+        ok = ok and isinstance(q.get("choices"), list) and 2 <= len(q["choices"]) <= 4
+        ok = ok and all(isinstance(c, str) and c.strip() for c in q.get("choices", []))
+        ok = ok and isinstance(q.get("answer"), int) and 0 <= q["answer"] < len(q.get("choices", []))
+        if not ok:
+            report.error(path, f"question {i}: needs a unique id, question, 2-4 choices, a valid answer index, explain and source")
+            return None
+        seen.add(q["id"])
+    return qs
+
+
+def check_quizzes(root, ref_lessons, report):
+    base = os.path.join(root, "content", "quizzes")
+    if not os.path.isdir(base):
+        return
+    ref_dir = os.path.join(base, REFERENCE)
+    ref = {}
+    if os.path.isdir(ref_dir):
+        for n in sorted(os.listdir(ref_dir)):
+            if n.endswith(".json"):
+                qs = load_quiz(os.path.join(ref_dir, n), report)
+                if qs is not None:
+                    ref[n[:-5]] = qs
+    for lesson in sorted(set(ref) - ref_lessons):
+        report.error(os.path.join(ref_dir, lesson + ".json"), "quiz for a lesson that does not exist")
+    for loc in sorted(os.listdir(base)):
+        d = os.path.join(base, loc)
+        if loc == REFERENCE or not os.path.isdir(d):
+            continue
+        if loc not in KNOWN_LOCALES:
+            report.error(d, f"unknown locale code '{loc}'")
+            continue
+        have = {n[:-5] for n in os.listdir(d) if n.endswith(".json")}
+        for lesson in sorted(have):
+            path = os.path.join(d, lesson + ".json")
+            if lesson not in ref:
+                report.error(path, "quiz does not exist in en-US")
+                continue
+            qs = load_quiz(path, report)
+            if qs is None:
+                continue
+            want = [(q["id"], len(q["choices"]), q["answer"], q["source"]) for q in ref[lesson]]
+            got = [(q["id"], len(q["choices"]), q["answer"], q["source"]) for q in qs]
+            if want != got:
+                report.error(path, "questions must match en-US: same ids in the same order, number of choices, answer and source")
+        miss = set(ref) - have
+        if miss:
+            pct = 100.0 * (len(ref) - len(miss)) / len(ref)
+            report.warning(d, f"{len(miss)} quizzes missing, {pct:.1f}% complete")
 
 
 def main(argv=None):

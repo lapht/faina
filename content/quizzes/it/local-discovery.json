@@ -1,0 +1,41 @@
+{
+  "lesson": "local-discovery",
+  "questions": [
+    {
+      "id": "refusal",
+      "question": "Un tentativo di connessione TCP viene rifiutato con un reset. Cosa ti dice?",
+      "choices": [
+        "Niente: i rifiuti sono anonimi",
+        "Il dispositivo esiste, la porta è chiusa",
+        "Il dispositivo è spento"
+      ],
+      "answer": 1,
+      "explain": "Il reset arriva dal dispositivo stesso: c'è, solo che su quella porta non ascolta nessuno.",
+      "source": "RFC 9293, section 3.10.7.1 (RST for a closed port)"
+    },
+    {
+      "id": "mdns",
+      "question": "Quale protocollo permette a una stampante di annunciarsi come _ipp._tcp sulla rete locale?",
+      "choices": [
+        "SSDP",
+        "ICMP",
+        "mDNS / DNS-SD"
+      ],
+      "answer": 2,
+      "explain": "Il Multicast DNS con la service discovery basata su DNS permette ai dispositivi di pubblicare nomi e servizi come _ipp._tcp.",
+      "source": "RFC 6762 (Multicast DNS); RFC 6763 (DNS-SD)"
+    },
+    {
+      "id": "upnp",
+      "question": "Perché disattivare il port mapping UPnP sul router se non ti serve?",
+      "choices": [
+        "I dispositivi potrebbero aprire porte verso Internet senza chiederti nulla",
+        "Rallenta il Wi-Fi",
+        "Disattiva l'mDNS"
+      ],
+      "answer": 0,
+      "explain": "Con UPnP IGD qualunque dispositivo della rete può chiedere al router di inoltrare porte da Internet, senza la tua approvazione.",
+      "source": "UPnP Device Architecture; Internet Gateway Device (IGD) specification"
+    }
+  ]
+}

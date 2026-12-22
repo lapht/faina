@@ -1,0 +1,41 @@
+{
+  "lesson": "encoding-and-hashing",
+  "questions": [
+    {
+      "id": "base64",
+      "question": "A config file stores a password in Base64. Is it protected?",
+      "choices": [
+        "Yes, Base64 is encryption",
+        "Only if it is long",
+        "No: anyone can decode it, no key needed"
+      ],
+      "answer": 2,
+      "explain": "Base64 is an encoding: fully reversible without a key.",
+      "source": "RFC 4648 (Base64)"
+    },
+    {
+      "id": "integrity",
+      "question": "What is SHA-256 good for?",
+      "choices": [
+        "Checking that a file was not changed",
+        "Hiding a message from others",
+        "Compressing data"
+      ],
+      "answer": 0,
+      "explain": "A hash is a fingerprint: any change gives a different value. It hides nothing that can be guessed and cannot be reversed to compress.",
+      "source": "NIST FIPS 180-4 (SHA-2)"
+    },
+    {
+      "id": "passwords",
+      "question": "How should a service store passwords?",
+      "choices": [
+        "Plain SHA-256",
+        "A slow password hash with a salt (Argon2, scrypt, bcrypt)",
+        "Base64"
+      ],
+      "answer": 1,
+      "explain": "Fast hashes let attackers test guesses quickly; slow salted password hashes make each guess expensive.",
+      "source": "OWASP Password Storage Cheat Sheet"
+    }
+  ]
+}

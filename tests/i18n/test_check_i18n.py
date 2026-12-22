@@ -111,6 +111,55 @@ class CheckI18nTest(unittest.TestCase):
         self.assertEqual(report.errors, 0, out)
         self.assertIn("lessons missing", out)
 
+    def quiz_de(self, lesson="jwt"):
+        src = os.path.join(self.tmp, "content", "quizzes", "it", lesson + ".json")
+        with open(src, encoding="utf-8") as f:
+            data = json.load(f)
+        d = os.path.join(self.tmp, "content", "quizzes", "de")
+        os.makedirs(d, exist_ok=True)
+        return data, os.path.join(d, lesson + ".json")
+
+    def write_json(self, path, data):
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+
+    def test_translated_quiz_passes(self):
+        data, path = self.quiz_de()
+        self.write_json(path, data)
+        report, out = self.run_check()
+        self.assertEqual(report.errors, 0, out)
+        self.assertIn("quizzes missing", out)
+
+    def test_quiz_with_a_different_answer_fails(self):
+        data, path = self.quiz_de()
+        q = data["questions"][0]
+        q["answer"] = (q["answer"] + 1) % len(q["choices"])
+        self.write_json(path, data)
+        report, out = self.run_check()
+        self.assertGreater(report.errors, 0)
+        self.assertIn("must match en-US", out)
+
+    def test_quiz_with_a_missing_question_fails(self):
+        data, path = self.quiz_de()
+        data["questions"].pop()
+        self.write_json(path, data)
+        report, _ = self.run_check()
+        self.assertGreater(report.errors, 0)
+
+    def test_quiz_without_source_fails(self):
+        data, path = self.quiz_de()
+        del data["questions"][1]["source"]
+        self.write_json(path, data)
+        report, out = self.run_check()
+        self.assertGreater(report.errors, 0)
+        self.assertIn("source", out)
+
+    def test_quiz_for_unknown_lesson_fails(self):
+        data, path = self.quiz_de()
+        self.write_json(path.replace("jwt.json", "not-a-lesson.json"), data)
+        report, _ = self.run_check()
+        self.assertGreater(report.errors, 0)
+
 
 if __name__ == "__main__":
     unittest.main()
