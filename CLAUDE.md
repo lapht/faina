@@ -2,8 +2,8 @@
 
 Faina (*Sniff. Learn. Defend.*) is a GPL-3.0-or-later homebrew app for Nintendo Switch
 (Atmosphère) that analyzes the user's own network and explains each result. This repo
-holds the engine (`core/`), a PC CLI (`cli/`), a minimal Switch `.nro` (`app/`), data,
-lessons and translations. The borealis UI and the website come later.
+holds the engine (`core/`), a PC CLI (`cli/`), the app (`app/`, borealis UI, Switch and
+PC), data, lessons, quizzes and translations. The website comes later.
 
 ## Commands
 
@@ -11,6 +11,9 @@ lessons and translations. The borealis UI and the website come later.
 cmake --preset dev && cmake --build --preset dev && ctest --preset dev    # gcc/clang, Debug, -Werror
 cmake --preset asan && cmake --build --preset asan && ctest --preset asan # ASan + UBSan, Switch mbedTLS config
 cmake --preset fuzz && cmake --build --preset fuzz                        # clang + libFuzzer, targets in build/fuzz/tests/fuzz
+cmake --preset app && cmake --build --preset app                          # the app on PC (X11/GL dev packages)
+python3 tools/app_shots.py build/app/app/faina shots                      # screenshots of every screen, EN+IT (Xvfb)
+python3 tools/check_fonts.py --repo                                       # no proprietary fonts anywhere
 python3 tools/check_i18n.py                                               # translations
 python3 tools/check_tokens.py                                             # brand colours
 python3 tools/update_ca_bundle.py --verify                                # CA list matches its pin
@@ -34,6 +37,12 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" -w /src d
   `report.hpp` (JSON schema v1), `i18n.hpp` (borealis-compatible catalog),
   `findings.hpp` (catalog of every finding id, severity, lesson, params).
 - `parsers.hpp`: every parser of network data; each has a fuzz target in `tests/fuzz/`.
+- `app/logic/` (`faina_applogic`, no UI): storage (atomic writes with .bak/.tmp
+  recovery), settings, progress, `ScanSession` (worker thread, snapshot, stop reasons),
+  diagnostics, lessons, quizzes, challenges. Tested in `tests/unit/test_app_logic.cpp`.
+- `app/source/`: borealis screens in `ui/`, `services_switch.cpp` / `services_pc.cpp`
+  (data dir, nifm, launch mode, console-only diagnostics). borealis' `switch_wrapper.c`
+  initialises sockets/romfs before `main`: never initialise them again.
 
 ## Rules
 
@@ -57,6 +66,11 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" -w /src d
 - Work on branches, small PRs, merge when CI is green. No force push to `main`, never
   disable tests to make CI pass. Use the GitHub noreply email in commits.
 - Record non-obvious choices in `docs/decisions/`.
+- Never add Nintendo fonts: borealis' `resources/font/` is deleted at download;
+  `tools/check_fonts.py` checks the repo, romfs and zip (decision 0017).
+- The UI never blocks on the network: engine calls run on `app::Worker` threads; UI
+  updates go through `brls::sync`. Data only in `sdmc:/switch/faina/` via
+  `app::writeFileAtomic`.
 - Visual identity: follow `brand/BRAND.md`. Do not redraw, recolour, recompress or
   strip metadata (C2PA) from files in `brand/`; rebuild with `brand/source/all.sh` into
   a temporary folder and compare with `compare.py`. `brand/tokens.json` is the colour
@@ -69,7 +83,8 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" -w /src d
 Only networks the user owns or may test. No exploits, brute force, credential testing,
 DoS or evasion. No piracy, keys, firmware or Nintendo material; not affiliated with
 Nintendo. No nmap data files or derivatives (NPSL). No telemetry; Internet only on user
-request. Not in 0.1: CVEs, NFC, Bluetooth, USB, UDP scan, IPv6.
+request. Not in 0.1: CVEs, UDP scan, IPv6; NFC, Bluetooth and USB only as read-only
+diagnostics (decision 0019).
 
 ## State
 

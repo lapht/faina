@@ -8,9 +8,10 @@
 
 <p align="center"><strong>Sniff. Learn. Defend.</strong></p>
 
-> **Status: in development.** Version 0.1 is not released. The network engine and
-> `faina-cli` work on PC; the Switch app is a minimal `.nro` that links the engine and
-> shows its version. Nothing has been tested on a console yet.
+> **Status: alpha.** `v0.1.0-alpha.N` pre-releases are for testing on a console. The
+> app builds for Switch and is tested on PC (same interface); it has **not** been
+> verified on a console yet: [docs/CONSOLE_TEST.md](docs/CONSOLE_TEST.md) is the test
+> plan. The network engine and `faina-cli` work on PC.
 
 Faina is an open-source homebrew app for the Nintendo Switch (Atmosphère): a pocket
 lab for learning network security. It examines **your** network and explains every
@@ -29,8 +30,8 @@ but the jokes never replace the technical explanation.
   </tr>
 </table>
 
-These are design mock-ups, not screenshots: the Switch interface is not built yet, and
-they show sample data and planned sections.
+These are design mock-ups, not screenshots: they show sample data. Screenshots of the
+real interface on PC come from CI (job "App (PC)", artifact `app-screenshots`).
 
 Faina is not affiliated with Nintendo. It contains no Nintendo code, keys, firmware or
 assets, and it will not help with piracy.
@@ -54,7 +55,10 @@ Internet only when you ask it to.
 | TLS checks | accepted versions (SSL 3.0 - TLS 1.3, via a hand-built ClientHello), certificate expiry, name, chain, key and signature strength; no verdict on expiry if the clock is implausible |
 | Offline toolbox | hashes, Base64, hex, URL encoding, JWT decoding (decoding is not verifying), subnet calculator |
 | Export | versioned JSON report (`docs/schema/report-v1.schema.json`) |
-| Languages | English and Italian; community translations welcome |
+| Academy | 13 lessons, each with a short quiz with sources; progress saved on the SD card |
+| Challenges | 5 offline capture-the-flag puzzles solved with the toolbox |
+| Diagnostics | manual tests of what the console allows: network, TCP, ping, mDNS/SSDP, TLS and clock, raw sockets, NFC, Bluetooth LE, USB, system |
+| Languages | English and Italian (follows the console, or chosen in Settings); community translations welcome |
 
 ## Build and test on PC
 
@@ -91,6 +95,18 @@ $B lesson --list
 $B --lang it scan 192.168.1.10           # Italian
 ```
 
+## Run the app on PC
+
+The app has the same interface on PC, for development and screenshots. On Linux it
+needs the X11 and OpenGL development packages (Debian/Ubuntu: `libx11-dev libxrandr-dev
+libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev libxkbcommon-dev libdbus-1-dev`).
+
+```sh
+cmake --preset app && cmake --build --preset app
+build/app/app/faina          # Enter = A, Esc = B, arrows; data in ~/.local/share/faina
+python3 tools/app_shots.py build/app/app/faina shots   # every screen, EN and IT (needs Xvfb)
+```
+
 ## Build the Switch app
 
 With Docker, using the official devkitPro image:
@@ -101,8 +117,9 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" -w /src d
 ```
 
 The result is `build/switch/faina.nro`. Copy it to `sd:/switch/faina/faina.nro` and
-start it from the Homebrew Menu. CI builds it on every pull request (artifact
-`faina-nro`).
+start it from the Homebrew Menu; starting it from a game (hold R) gives it more memory
+and network sessions than starting it from the album. It writes only to
+`sd:/switch/faina/`. CI builds it on every pull request (artifact `faina-nro`).
 
 ## Deploy / releases
 
@@ -116,14 +133,15 @@ Checklist: [docs/RELEASING.md](docs/RELEASING.md).
 ```
 core/            engine in C++17, no libnx or UI dependency
 cli/             faina-cli, to use and test the engine on PC
-app/             Switch app: for now a minimal .nro that links core and shows the version
+app/             the app (borealis UI, Switch and PC); app/logic/ has no UI dependency
 data/signatures/ service signatures, written by us
-content/lessons/ lessons in Markdown, one folder per language
+content/         lessons (Markdown) and quizzes per language, offline challenges
+data/ca/         Mozilla's CA list (curl extract), pinned by date and SHA-256
 resources/i18n/  interface strings, one folder per language (borealis layout)
 brand/           visual identity: logo, mascot, icons, fonts, colours (see brand/BRAND.md)
 tests/           unit, integration (loopback only) and fuzz tests
 docs/            design notes, decisions, translation and signature guides
-tools/           checkers for translations and colour tokens, .nro asset reader
+tools/           checkers (translations, colours, fonts, CA list, link map), .nro reader, screenshots
 ```
 
 ## Contributing

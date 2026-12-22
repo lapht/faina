@@ -84,6 +84,30 @@ jobs:
             echo "::endgroup::"
           done
 
+  # The app with its borealis interface on PC: builds it and opens every screen in
+  # English and Italian against loopback test servers (tools/app_shots.py).
+  app:
+    name: App (PC)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev \
+            libgl1-mesa-dev libgl1-mesa-dri libxkbcommon-dev libdbus-1-dev dbus xvfb fonts-dejavu-core
+      - run: cmake --preset app
+      - run: cmake --build --preset app
+      - name: Open every screen (English, Italian)
+        run: python3 tools/app_shots.py build/app/app/faina screenshots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-screenshots
+          path: screenshots/
+          if-no-files-found: error
+
   checks:
     name: Translations and signatures
     runs-on: ubuntu-24.04
@@ -99,6 +123,8 @@ jobs:
         run: python3 tools/check_tokens.py
       - name: CA list matches its pinned SHA-256
         run: python3 tools/update_ca_bundle.py --verify
+      - name: No fonts but Faina's own in the repository
+        run: python3 tools/check_fonts.py --repo
       - name: Tool tests
         run: python3 -m unittest discover -s tests/tools -v
       - name: Signature check
@@ -123,6 +149,8 @@ jobs:
           cmake --build build/switch
       - name: Check that only the pinned mbedTLS 3.6 is linked
         run: python3 tools/check_link_map.py build/switch/faina.map
+      - name: No fonts but Faina's own in the romfs
+        run: python3 tools/check_fonts.py --nro build/switch/faina.nro
       - name: Check icon and romfs
         run: |
           python3 tools/nro_assets.py build/switch/faina.nro --icon build/switch/icon.jpg \
@@ -137,7 +165,8 @@ jobs:
               brand/fonts/OFL-JetBrainsMono.txt=brand/fonts/OFL-JetBrainsMono.txt \
               brand/LICENSE=brand/LICENSE \
               ca/cacert.pem=data/ca/cacert.pem ca/cacert.json=data/ca/cacert.json \
-              i18n/en-US/cli.json=resources/i18n/en-US/cli.json
+              i18n/en-US/app.json=resources/i18n/en-US/app.json i18n/it/app.json=resources/i18n/it/app.json \
+              quizzes/it/jwt.json=content/quizzes/it/jwt.json challenges/challenges.json=content/challenges/challenges.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: faina-nro
