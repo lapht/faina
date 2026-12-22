@@ -6,6 +6,11 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- Device kind: computers that announce AirPlay are no longer shown as "TV or speaker"
+  when they also share files or allow remote login, and a NAS that also serves RTSP is
+  no longer shown as a camera (#76).
+
 ## [0.1.0] - 2026-12-22
 
 First stable release. The app is the same as v0.1.0-alpha.3: only the version changes
