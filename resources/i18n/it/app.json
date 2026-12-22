@@ -18,7 +18,8 @@
     "new_scan": "Scansiona di nuovo",
     "use_tool": "Apri strumento",
     "enter_answer": "Rispondi",
-    "copy_to_tool": "Usa nello strumento"
+    "copy_to_tool": "Usa nello strumento",
+    "copy": "Copia"
   },
   "notice": {
     "title": "Solo le tue reti. O un permesso scritto.",
@@ -149,7 +150,9 @@
     "right": "Flag accettata. Ottimo fiuto.",
     "wrong": "Non è questa. Guarda il suggerimento.",
     "answer_header": "La tua risposta",
-    "progress": "{solved} su {total} risolte"
+    "progress": "{solved} su {total} risolte",
+    "copy_hint": "Suggerimento: nello strumento, X copia il risultato",
+    "pasted": "Copiato: {value}"
   },
   "toolbox": {
     "title": "Strumenti",
@@ -176,7 +179,21 @@
     },
     "subnet": "Rete {network}\nMaschera {mask}\nBroadcast {broadcast}\nHost {first} – {last} ({usable} utilizzabili)\nAmbito: {scope}",
     "jwt_result": "Algoritmo: {alg}\n\nIntestazione\n{header}\n\nPayload\n{payload}",
-    "binary": "(dati binari, mostrati in esadecimale)\n{hex}"
+    "binary": "(dati binari, mostrati in esadecimale)\n{hex}",
+    "copied": "Copiato: {value}\n\nIn una sfida scegli Rispondi: la tastiera si apre già con questo testo.",
+    "nothing_to_copy": "Ancora niente da copiare: prima inserisci un input.",
+    "copy_which": "Cosa vuoi copiare?",
+    "field": {
+      "payload": "payload intero",
+      "header": "header intero",
+      "network": "rete",
+      "mask": "netmask",
+      "broadcast": "broadcast",
+      "first": "primo host",
+      "last": "ultimo host"
+    },
+    "copy_row": "Copia il risultato",
+    "copy_row_sub": "Per incollarlo come risposta di una sfida"
   },
   "diag": {
     "title": "Diagnostica",

@@ -9,6 +9,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
@@ -209,6 +210,62 @@ TEST(AppContent, LessonMarkdownSubset) {
   EXPECT_EQ(l.blocks[1].text, "item one");
   EXPECT_EQ(l.blocks[2].kind, LessonBlock::Kind::Quote);
   EXPECT_EQ(loadLesson(kRoot + "/content/lessons", "de", "jwt").locale, "en-US");  // fallback
+}
+
+// #67: tables, numbered lists, code blocks and sub-headings are kept as such.
+TEST(AppContent, LessonTablesListsAndCode) {
+  Lesson l = parseLesson("x",
+                         "# T\n\nIntro.\n\n| Prefix | Netmask | Addresses |\n|---|:---:|---|\n| /24 | `255.255.255.0` | 256 |\n"
+                         "| /16 | 255.255.0.0 | 65536 |\n\n1. **First** step\n2. Second\n\n## Sub *head*\n\n```\n"
+                         "faina-cli scan 10.0.0.1   # **not** stripped\n\n  indented\n```\nAfter.\n");
+  ASSERT_EQ(l.blocks.size(), 7u);
+  EXPECT_EQ(l.blocks[0].kind, LessonBlock::Kind::Paragraph);
+  const LessonBlock& t = l.blocks[1];
+  ASSERT_EQ(t.kind, LessonBlock::Kind::Table);
+  ASSERT_EQ(t.rows.size(), 3u);  // header + 2, separator dropped
+  EXPECT_EQ(t.rows[0], (std::vector<std::string>{"Prefix", "Netmask", "Addresses"}));
+  EXPECT_EQ(t.rows[1], (std::vector<std::string>{"/24", "255.255.255.0", "256"}));
+  EXPECT_EQ(l.blocks[2].kind, LessonBlock::Kind::Numbered);
+  EXPECT_EQ(l.blocks[2].number, "1.");
+  EXPECT_EQ(l.blocks[2].text, "First step");
+  EXPECT_EQ(l.blocks[3].number, "2.");
+  EXPECT_EQ(l.blocks[4].kind, LessonBlock::Kind::Heading);
+  EXPECT_EQ(l.blocks[4].level, 2);
+  EXPECT_EQ(l.blocks[4].text, "Sub head");
+  EXPECT_EQ(l.blocks[5].kind, LessonBlock::Kind::Code);
+  EXPECT_EQ(l.blocks[5].text, "faina-cli scan 10.0.0.1   # **not** stripped\n\n  indented");
+  EXPECT_EQ(l.blocks[6].text, "After.");
+  // An unclosed fence keeps the rest as code; "3.14 is pi" is not a list item.
+  Lesson u = parseLesson("x", "# T\n\n3.14 is pi\n\n```\nx\n");
+  ASSERT_EQ(u.blocks.size(), 2u);
+  EXPECT_EQ(u.blocks[0].kind, LessonBlock::Kind::Paragraph);
+  EXPECT_EQ(u.blocks[1].kind, LessonBlock::Kind::Code);
+}
+
+// Every lesson that has a table, a numbered list or code keeps it after parsing.
+TEST(AppContent, EveryLessonKeepsItsStructure) {
+  for (const std::string loc : {"en-US", "it"})
+    for (const auto& id : lessonOrder()) {
+      std::string md = *readFile(kRoot + "/content/lessons/" + loc + "/" + id + ".md", 1 << 20);
+      Lesson l = parseLesson(id, md);
+      auto count = [&](LessonBlock::Kind k) {
+        return std::count_if(l.blocks.begin(), l.blocks.end(), [k](const LessonBlock& b) { return b.kind == k; });
+      };
+      if (md.find("\n|---") != std::string::npos) {
+        EXPECT_GE(count(LessonBlock::Kind::Table), 1) << loc << "/" << id;
+      }
+      if (md.find("\n```") != std::string::npos) {
+        EXPECT_GE(count(LessonBlock::Kind::Code), 1) << loc << "/" << id;
+      }
+      if (md.find("\n1. ") != std::string::npos) {
+        EXPECT_GE(count(LessonBlock::Kind::Numbered), 2) << loc << "/" << id;
+      }
+      for (const auto& b : l.blocks) {
+        EXPECT_EQ(b.text.find('|') != std::string::npos && b.kind != LessonBlock::Kind::Code, false) << loc << "/" << id << ": " << b.text;
+        if (b.kind == LessonBlock::Kind::Table)
+          for (const auto& r : b.rows) EXPECT_EQ(r.size(), b.rows[0].size()) << loc << "/" << id;
+      }
+    }
 }
 
 TEST(AppContent, QuizValidationAndRun) {

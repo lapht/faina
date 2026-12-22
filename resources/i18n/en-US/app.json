@@ -18,7 +18,8 @@
     "new_scan": "Scan again",
     "use_tool": "Open tool",
     "enter_answer": "Answer",
-    "copy_to_tool": "Use in tool"
+    "copy_to_tool": "Use in tool",
+    "copy": "Copy"
   },
   "notice": {
     "title": "Your networks only. Or written permission.",
@@ -149,7 +150,9 @@
     "right": "Flag accepted. Well sniffed.",
     "wrong": "That is not it. Check the hint.",
     "answer_header": "Your answer",
-    "progress": "{solved} of {total} solved"
+    "progress": "{solved} of {total} solved",
+    "copy_hint": "Tip: in the tool, X copies the result",
+    "pasted": "Copied: {value}"
   },
   "toolbox": {
     "title": "Toolbox",
@@ -176,7 +179,21 @@
     },
     "subnet": "Network {network}\nMask {mask}\nBroadcast {broadcast}\nHosts {first} – {last} ({usable} usable)\nScope: {scope}",
     "jwt_result": "Algorithm: {alg}\n\nHeader\n{header}\n\nPayload\n{payload}",
-    "binary": "(binary data, shown as hex)\n{hex}"
+    "binary": "(binary data, shown as hex)\n{hex}",
+    "copied": "Copied: {value}\n\nIn a challenge, choose Answer: the keyboard opens with it.",
+    "nothing_to_copy": "Nothing to copy yet: enter an input first.",
+    "copy_which": "What do you want to copy?",
+    "field": {
+      "payload": "whole payload",
+      "header": "whole header",
+      "network": "network",
+      "mask": "netmask",
+      "broadcast": "broadcast",
+      "first": "first host",
+      "last": "last host"
+    },
+    "copy_row": "Copy the result",
+    "copy_row_sub": "To paste it as a challenge answer"
   },
   "diag": {
     "title": "Diagnostics",

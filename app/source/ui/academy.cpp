@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Academy: the lessons, each with a short quiz.
+#include <algorithm>
+
 #include "faina/app/lesson.hpp"
 #include "faina/app/quiz.hpp"
 #include "ui/app_state.hpp"
@@ -24,6 +26,70 @@ std::string lessonStatus(const std::string& id, int minutes) {
   else
     s += "  ·  " + tr("app.academy.quiz_none");
   return s;
+}
+
+// Lesson text column: 1280 - side panel (340) - gutter - right padding.
+constexpr float kLessonWidth = 1280 - 340 - size::gutter - 24;
+
+// Hanging indent: "•" or "2." in a fixed column, the text wrapping beside it. Widths are
+// explicit: a Label that grows and shrinks in a row can be measured as one line and cut.
+brls::Box* listItem(const std::string& marker, const std::string& text) {
+  auto* row = new brls::Box(brls::Axis::ROW);
+  row->setMarginLeft(8);
+  auto* m = new Text(marker, size::body, col::amber(), Face::SemiBold);
+  m->setWidth(40);
+  row->addView(m);
+  auto* t = new Text(text, size::body, col::cream());
+  t->setWidth(kLessonWidth - 8 - 40);
+  row->addView(t);
+  return row;
+}
+
+brls::Box* codeBlock(const std::string& text) {
+  auto* box = new brls::Box(brls::Axis::COLUMN);
+  box->setBackgroundColor(col::surface());
+  box->setPadding(12, 16, 12, 16);
+  box->setMarginTop(4);
+  auto* t = new Text(text, size::small - 2, col::cream(), Face::Mono);
+  t->setWidth(kLessonWidth - 32);
+  box->addView(t);
+  return box;
+}
+
+// Columns get width in proportion to their longest cell (clamped), cells wrap.
+brls::Box* tableView(const std::vector<std::vector<std::string>>& rows) {
+  std::size_t cols = 0;
+  for (const auto& r : rows) cols = std::max(cols, r.size());
+  std::vector<float> weight(cols, 6.f);
+  for (const auto& r : rows)
+    for (std::size_t c = 0; c < r.size(); ++c)
+      weight[c] = std::max(weight[c], std::min(36.f, static_cast<float>(r[c].size())));
+  float total = 0;
+  for (float w : weight) total += w;
+  const float width = kLessonWidth - 16;
+  auto* table = new brls::Box(brls::Axis::COLUMN);
+  table->setWidth(width);
+  table->setMarginTop(4);
+  for (std::size_t i = 0; i < rows.size(); ++i) {
+    bool header = i == 0;
+    auto* row = new brls::Box(brls::Axis::ROW);
+    // Header raised, then rows alternating (brand tokens only).
+    row->setBackgroundColor(header ? col::raised() : (i % 2 ? col::night() : col::surface()));
+    for (std::size_t c = 0; c < cols; ++c) {
+      const std::string& cell = c < rows[i].size() ? rows[i][c] : std::string();
+      auto* box = new brls::Box(brls::Axis::COLUMN);
+      box->setWidth(width * weight[c] / total);
+      box->setPadding(8, 12, 8, 12);
+      auto* t = new Text(cell, size::small + 2, header ? col::amber() : col::cream(), header ? Face::ExtraBold : Face::Regular);
+      t->setWidth(width * weight[c] / total - 24);
+      box->addView(t);
+      row->addView(box);
+    }
+    table->addView(row);
+  }
+  table->setBorderColor(col::line());
+  table->setBorderThickness(2);
+  return table;
 }
 
 class AcademyScreen : public Screen {
@@ -79,32 +145,32 @@ class LessonScreen : public Screen {
     text->setPadding(8, 24, 24, size::gutter);
     bool first = true;
     for (const auto& b : lesson_.blocks) {
-      Text* t = nullptr;
+      brls::View* v = nullptr;
       switch (b.kind) {
-        case app::LessonBlock::Kind::Heading:
-          t = new Text(b.text, size::subheading, col::amber(), Face::ExtraBold);
-          t->setMarginTop(12);
+        case app::LessonBlock::Kind::Heading: {
+          bool sub = b.level >= 3;
+          v = new Text(b.text, sub ? size::body : size::subheading, col::amber(), sub ? Face::SemiBold : Face::ExtraBold);
+          v->setMarginTop(sub ? 6 : 12);
           break;
-        case app::LessonBlock::Kind::Bullet:
-          t = new Text("•  " + b.text, size::body, col::cream());
-          t->setMarginLeft(16);
-          break;
+        }
+        case app::LessonBlock::Kind::Bullet: v = listItem("•", b.text); break;
+        case app::LessonBlock::Kind::Numbered: v = listItem(b.number, b.text); break;
+        case app::LessonBlock::Kind::Code: v = codeBlock(b.text); break;
+        case app::LessonBlock::Kind::Table: v = tableView(b.rows); break;
         case app::LessonBlock::Kind::Quote:
-          t = new Text(b.text, size::body, col::muted(), Face::SemiBold);
-          t->setMarginTop(8);
+          v = new Text(b.text, size::body, col::muted(), Face::SemiBold);
+          v->setMarginTop(8);
           break;
-        default:
-          t = new Text(b.text, size::body, col::cream());
-          break;
+        default: v = new Text(b.text, size::body, col::cream()); break;
       }
-      t->setMarginBottom(10);
+      v->setMarginBottom(b.kind == app::LessonBlock::Kind::Table || b.kind == app::LessonBlock::Kind::Code ? 16 : 10);
       if (first) {
         // NATURAL scrolling needs a focusable view at the top of the frame.
-        t->setFocusable(true);
-        t->setHideHighlight(true);
+        v->setFocusable(true);
+        v->setHideHighlight(true);
         first = false;
       }
-      text->addView(t);
+      text->addView(v);
     }
     auto* scroll = scroller(text);
     main->addView(scroll);

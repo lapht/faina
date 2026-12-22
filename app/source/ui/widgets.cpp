@@ -361,8 +361,9 @@ namespace {
 
 class Modal : public brls::Activity {
  public:
-  Modal(std::string title, std::string body, std::vector<std::pair<std::string, std::function<void()>>> buttons)
-      : title_(std::move(title)), body_(std::move(body)), buttons_(std::move(buttons)) {}
+  Modal(std::string title, std::string body, std::vector<std::pair<std::string, std::function<void()>>> buttons,
+        bool column = false)
+      : title_(std::move(title)), body_(std::move(body)), buttons_(std::move(buttons)), column_(column) {}
   bool isTranslucent() override { return true; }
   brls::View* createContentView() override {
     auto* root = new brls::Box(brls::Axis::COLUMN);
@@ -384,12 +385,14 @@ class Modal : public brls::Activity {
       b->setMarginBottom(28);
       panel->addView(b);
     }
-    auto* row = new brls::Box(brls::Axis::ROW);
+    auto* row = new brls::Box(column_ ? brls::Axis::COLUMN : brls::Axis::ROW);
     for (auto& btn : buttons_) {
       auto fn = btn.second;
       auto* r = new Row("", btn.first, "", nullptr, 64);
-      r->setGrow(1);
-      r->setMarginRight(12);
+      if (!column_) {
+        r->setGrow(1);
+        r->setMarginRight(12);
+      }
       r->setOnActivate([fn] {
         brls::Application::popActivity(brls::TransitionAnimation::NONE, [fn] {
           if (fn) fn();
@@ -409,6 +412,7 @@ class Modal : public brls::Activity {
  private:
   std::string title_, body_;
   std::vector<std::pair<std::string, std::function<void()>>> buttons_;
+  bool column_ = false;
 };
 
 }  // namespace
@@ -416,6 +420,11 @@ class Modal : public brls::Activity {
 void confirm(const std::string& title, const std::string& body, const std::string& yes, const std::string& no,
              std::function<void()> onYes) {
   brls::Application::pushActivity(new Modal(title, body, {{yes, std::move(onYes)}, {no, nullptr}}), brls::TransitionAnimation::NONE);
+}
+
+void choose(const std::string& title, std::vector<std::pair<std::string, std::function<void()>>> options) {
+  options.push_back({tr("hints.cancel"), nullptr});
+  brls::Application::pushActivity(new Modal(title, "", std::move(options), true), brls::TransitionAnimation::NONE);
 }
 
 void message(const std::string& text) {
