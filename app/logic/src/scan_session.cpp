@@ -86,15 +86,28 @@ int severityRank(Severity s) { return static_cast<int>(s); }
 
 }  // namespace
 
+// Rules in order, first match wins. File sharing and remote login are checked before
+// the media signals, because AirPlay and RTSP are also announced by computers and NAS
+// (#76): AirPlay alone is a TV or speaker, AirPlay next to a file share or a remote
+// login is a computer; RTSP next to a file share is a NAS.
 std::string guessHostKind(const HostResult& h, const std::optional<Ipv4>& gateway) {
   if (gateway && h.host.address == *gateway) return "router";
   if (hasService(h, {"_ipp", "_printer", "_pdl-datastream", "Printer"}) || hasPort(h, {631, 9100, 515})) return "printer";
-  if (hasService(h, {"_googlecast", "_airplay", "MediaRenderer", "_raop"})) return "tv";
+  const bool airplay = hasService(h, {"_airplay", "_raop"});
+  const bool media = airplay || hasService(h, {"_googlecast", "MediaRenderer"});
+  // 5000 is also the AirPlay receiver port of recent Macs, so 445 + 5000 is a NAS only
+  // without AirPlay.
+  const bool nasPorts = hasPort(h, {445}) && hasPort(h, {5000, 5001}) && !airplay;
+  const bool fileShare = hasService(h, {"_smb", "_afpovertcp", "_nfs"}) || hasPort(h, {445});
+  const bool remoteLogin = hasPort(h, {22, 3389, 5900}) || hasService(h, {"_ssh", "_sftp-ssh", "_rfb"});
+  if (nasPorts || hasService(h, {"_nfs"})) return "nas";
+  if (airplay && (fileShare || remoteLogin)) return "pc";
+  if (!media && hasService(h, {"_smb", "_afpovertcp"})) return "nas";
+  if (media) return "tv";
   if (hasPort(h, {554}) || hasService(h, {"_rtsp"})) return "camera";
-  if (hasService(h, {"_smb", "_afpovertcp", "_nfs"}) || (hasPort(h, {445}) && hasPort(h, {5000, 5001}))) return "nas";
   if (hasService(h, {"_companion-link", "_apple-mobdev"})) return "phone";
   if (hasPort(h, {1883, 8883}) || hasService(h, {"_hap", "_matter"})) return "iot";
-  if (hasPort(h, {22, 3389, 5900, 445})) return "pc";
+  if (remoteLogin || hasPort(h, {445})) return "pc";
   return "unknown";
 }
 

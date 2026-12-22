@@ -437,6 +437,40 @@ TEST(AppScan, HostKindAndFindingAddress) {
   EXPECT_EQ(findingAddress(f)->str(), "192.0.2.7");
 }
 
+namespace {
+// A host on a documentation address with the given mDNS service types and open ports.
+HostResult kindHost(std::initializer_list<const char*> services, std::initializer_list<std::uint16_t> ports) {
+  HostResult h;
+  h.host.address = *Ipv4::parse("192.0.2.20");
+  for (const char* s : services) h.host.services.insert(std::string(s) + "._tcp.local");
+  for (auto p : ports) h.openPorts.push_back({h.host.address, p, TcpState::Open, 1});
+  return h;
+}
+std::string kindOf(std::initializer_list<const char*> services, std::initializer_list<std::uint16_t> ports = {}) {
+  return guessHostKind(kindHost(services, ports), Ipv4::parse("192.0.2.1"));
+}
+}  // namespace
+
+// #76: AirPlay and RTSP alone do not win over file sharing or remote login.
+TEST(AppScan, HostKindMediaSignalsDoNotHideComputersAndNas) {
+  EXPECT_EQ(kindOf({"_airplay", "_raop"}), "tv");
+  EXPECT_EQ(kindOf({"_googlecast"}), "tv");
+  EXPECT_EQ(kindOf({"_airplay", "_raop", "_smb"}, {22}), "pc");  // a Mac with file sharing and SSH
+  EXPECT_EQ(kindOf({"_airplay"}, {3389}), "pc");
+  EXPECT_EQ(kindOf({"_airplay"}, {5900}), "pc");
+  EXPECT_EQ(kindOf({"_airplay", "_raop"}, {445, 5000}), "pc");  // 5000 is the Mac AirPlay receiver
+  EXPECT_EQ(kindOf({"_smb"}, {445, 5000, 554}), "nas");         // a NAS with RTSP
+  EXPECT_EQ(kindOf({}, {445, 5000, 554}), "nas");               // same, with mDNS not answered in time
+  EXPECT_EQ(kindOf({"_afpovertcp", "_rtsp"}), "nas");
+  EXPECT_EQ(kindOf({}, {554}), "camera");
+  EXPECT_EQ(kindOf({"_rtsp"}), "camera");
+  EXPECT_EQ(kindOf({"_companion-link"}), "phone");
+  EXPECT_EQ(kindOf({"_hap"}), "iot");
+  EXPECT_EQ(kindOf({}, {22}), "pc");
+  EXPECT_EQ(kindOf({}, {445}), "pc");
+  EXPECT_EQ(kindOf({}), "unknown");
+}
+
 // ---- diagnostics --------------------------------------------------------------------------
 
 TEST(AppDiagnostics, TcpTellsOpenClosedApart) {
