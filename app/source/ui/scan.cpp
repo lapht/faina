@@ -76,14 +76,11 @@ class ScanScreen : public Screen {
     list_->addView(placeholder_);
     body_->addView(scroller(list_));
 
-    action(brls::BUTTON_X, "X", tr("app.nav.stop"), [] {
-      if (ctx().scan) ctx().scan->stop(app::ScanSession::StopReason::User);
-    });
-    action(brls::BUTTON_Y, "Y", tr("app.nav.save_report"), [] { saveReport(); });
-    action(brls::BUTTON_B, "B", tr("app.nav.back"), [this] {
-      if (ctx().scan && ctx().scan->running()) ctx().scan->stop(app::ScanSession::StopReason::User);
-      back();
-    });
+    // Buttons stay registered; the hint bar only shows the ones that do something now
+    // (updateHints). The handlers check the state themselves.
+    action(brls::BUTTON_X, "X", tr("app.nav.stop"), [] { stopScan(); }, false);
+    action(brls::BUTTON_Y, "Y", tr("app.nav.save_report"), [] { saveReport(); }, false);
+    action(brls::BUTTON_B, "B", tr("app.nav.back"), [this] { leave(); }, false);
     hints_->setNote(tr("app.scan.footer", {{"pace", paceName()}}));
     timer_.setCallback([this] { refresh(); });
     timer_.start(200);
@@ -91,8 +88,30 @@ class ScanScreen : public Screen {
   }
 
  private:
+  // A report is worth saving once the scan has ended with something to show.
+  static bool canSave(const app::ScanSnapshot& s) {
+    return s.state != app::ScanState::Running && (s.state == app::ScanState::Done || !s.hosts.empty());
+  }
+  static void stopScan() {
+    if (ctx().scan && ctx().scan->running()) ctx().scan->stop(app::ScanSession::StopReason::User);
+  }
+  void leave() {
+    stopScan();
+    back();
+  }
+  void updateHints(bool running, bool save) {
+    int mode = (running ? 1 : 0) | (save ? 2 : 0);
+    if (mode == hintMode_) return;
+    hintMode_ = mode;
+    hints_->clear();
+    if (running) hints_->add("X", tr("app.nav.stop"), [] { stopScan(); });
+    if (save) hints_->add("Y", tr("app.nav.save_report"), [] { saveReport(); });
+    hints_->add("B", tr("app.nav.back"), [this] { leave(); });
+  }
+
   static void saveReport() {
-    if (!ctx().scan || ctx().scan->running()) return;
+    if (!ctx().scan) return;
+    if (!canSave(ctx().scan->snapshot())) return;
     char name[64];
     std::time_t t = std::time(nullptr);
     std::strftime(name, sizeof name, "reports/scan-%Y%m%d-%H%M%S.json", std::gmtime(&t));
@@ -102,9 +121,13 @@ class ScanScreen : public Screen {
   }
 
   void refresh() {
-    if (!ctx().scan) return;
+    if (!ctx().scan) {
+      updateHints(false, false);
+      return;
+    }
     app::ScanSnapshot s = ctx().scan->snapshot();
     bool finished = s.state != app::ScanState::Running;
+    updateHints(!finished, canSave(s));
     count_->setText(tr("app.scan.addresses", {{"done", std::to_string(s.done)}, {"total", std::to_string(s.total)}}));
     step_->setText(tr(std::string("app.scan.step.") + app::scanStepId(s.step)));
     devices_->setText(tr("app.scan.devices", {{"count", std::to_string(s.hosts.size())}}));
@@ -168,6 +191,7 @@ class ScanScreen : public Screen {
   std::vector<std::string> tones_;
   brls::RepeatingTimer timer_;
   bool announced_ = false;
+  int hintMode_ = -1;
 };
 
 // ---- host detail ----------------------------------------------------------------------------

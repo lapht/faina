@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "faina/discovery.hpp"
+#include "faina/engine.hpp"
 #include "faina/ipv4.hpp"
 #include "faina/message.hpp"
 #include "faina/platform.hpp"
@@ -54,7 +55,11 @@ std::string resultCodeHex(std::uint32_t rc);  // "0x0000D401"
 // TCP: can the engine tell open, closed and silent apart? Probes common ports on the
 // target (one should be open), ports 1 and 9 (almost always closed) and
 // 192.0.2.1:80 (TEST-NET-1, RFC 5737: never answers). Reports SO_ERROR for each.
-// Failed if closed ports look open (the scan would report everything as open).
+// Failed if every closed probe looks open (the scan would report everything as open),
+// whatever the silent address does. Inconclusive if only some do, or if nothing is
+// refused. For every probe that looks open, a separate connection checks
+// getpeername() as an independent hint ("tcp_peer" lines); it does not change the
+// verdict.
 struct TcpProbePlan {
   Ipv4 target;
   std::vector<std::uint16_t> openCandidates{80, 443, 53, 22, 8080, 8443, 445, 5000};
@@ -64,6 +69,9 @@ struct TcpProbePlan {
   int timeoutMs = 2000;
 };
 DiagResult diagTcp(Platform& platform, const TcpProbePlan& plan, DiagLog& log, const CancelToken* cancel);
+// The verdict of diagTcp from the engine outcomes (in plan order: open, closed, silent).
+// Sets status, code and the explanation lines.
+void decideTcp(const TcpProbePlan& plan, const std::vector<TcpOutcome>& outcomes, DiagResult& r);
 
 // ICMP echo to the gateway through the platform's ICMP socket (bsd:u raw ICMP on Switch).
 DiagResult diagPing(Platform& platform, Ipv4 gateway, DiagLog& log, const CancelToken* cancel);

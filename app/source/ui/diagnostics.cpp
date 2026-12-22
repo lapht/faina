@@ -42,7 +42,6 @@ bool needsConfirmation(const std::string& id) { return id == "raw" || id == "blu
 class DiagnosticsScreen : public Screen {
  public:
   DiagnosticsScreen() : Screen("diagnostics", tr("app.diag.title")), alive_(std::make_shared<std::atomic<bool>>(true)) {
-    for (const auto& id : app::diagnosticIds()) results_[id] = {};
     NetStatus n = ctx().svc->network();
     Ipv4 t = n.gateway.value ? n.gateway : n.address;
     tcpTarget_ = t.str();
@@ -164,8 +163,8 @@ class DiagnosticsScreen : public Screen {
       app::DiagResult r = runTest(id, p, log, tcpTarget, tlsTarget, cancel.get());
       log.step(id, std::string("end: ") + app::diagStatusId(r.status));
       brls::sync([this, id, r, alive] {
+        ctx().diagResults[id] = r;  // not results_: the screen may be gone
         if (!*alive) return;
-        results_[id] = r;
         running_ = false;
         ctx().diagnosticRunning = false;
         updateRow(id);
@@ -238,7 +237,8 @@ class DiagnosticsScreen : public Screen {
   }
 
   std::shared_ptr<std::atomic<bool>> alive_;
-  std::map<std::string, app::DiagResult> results_;
+  // Results live in the app context until Faina closes, so leaving the screen keeps them.
+  std::map<std::string, app::DiagResult>& results_ = ctx().diagResults;
   std::map<std::string, Row*> rows_;
   std::string current_, tcpTarget_, tlsTarget_;
   brls::Box* detail_ = nullptr;
