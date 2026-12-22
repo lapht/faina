@@ -6,14 +6,42 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
-### Added
-- Draft release notes for 0.1.0 in `docs/releases/v0.1.0.md`.
+## [0.1.0-alpha.3] - 2026-12-22
+
+Fixes from the first console test (v0.1.0-alpha.2 on a Switch Lite, firmware 20.0.1,
+Atmosphère 1.9.0; results in #12). The network scan could not run on that test, so it
+is still unverified on hardware: this is the version to test next (`docs/CONSOLE_TEST.md`).
 
 ### Fixed
+- Scan: "Not enough memory" every time, so no scan could start (#63). Free memory was
+  measured at process level, where libnx/hbloader give almost everything to the heap at
+  start-up; it is now the free space inside the heap. The message gives free and needed
+  MB; Diagnostics → System shows heap size, allocated and free.
+- First-run notice: holding A (or the bar) filled the bar but the home screen did not
+  open until the next start (#64).
+- Challenge, Academy and home screens did not refresh when coming back to them
+  ("Solved", lesson read, quiz score, level/XP) (#65).
+- Diagnostics → System showed the launch mode as a raw id (#66).
+- TLS diagnostic: with a wrong console clock it now says to correct date and time in the
+  console's settings (#70).
 - Diagnostics: the status of the selected test was amber on amber and could not be
   read; statuses now sit in a dark chip.
 - Quiz: answers are marked "Right" and "Wrong" instead of the severity words "OK" and
   "At risk".
+
+### Added
+- Lessons show tables, numbered lists, code blocks and sub-headings (#67).
+- Toolbox: Copy for every tool result (X, the hint bar or the row under the result;
+  choose the value when there are several). In a challenge the answer keyboard opens with
+  what was copied (#69).
+- `tools/app_shots.py --lessons`: screenshots of every lesson, page by page.
+- Draft release notes for 0.1.0 in `docs/releases/v0.1.0.md`.
+
+### Changed
+- Quiz: after an answer, A goes to the next question (R still works) and the hint bar
+  says so (#68).
+- `docs/CONSOLE_TEST.md`: version alpha.3; the scan section still to test; targeted
+  checks for the fixes.
 
 ## [0.1.0-alpha.2] - 2026-12-22
 

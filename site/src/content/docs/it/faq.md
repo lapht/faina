@@ -59,7 +59,8 @@ per nascondersi. Non contiene software, chiavi o firmware di Nintendo e non vi r
 - Una scansione genera traffico che altri dispositivi e i loro proprietari possono notare.
 - I report delle scansioni salvati contengono gli indirizzi dei tuoi dispositivi: non
   pubblicarli.
-- Faina è un'alpha e non è ancora provata su console.
+- Faina è un'alpha: su console finora ne è stata provata solo una parte, e la scansione
+  della rete non ancora.
 
 ## È fatta da Nintendo?
 

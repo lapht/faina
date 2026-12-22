@@ -1,9 +1,18 @@
 # Console test
 
-**Version to test: [v0.1.0-alpha.2](https://github.com/lapht/faina/releases/tag/v0.1.0-alpha.2).**
+**Version to test: [v0.1.0-alpha.3](https://github.com/lapht/faina/releases/tag/v0.1.0-alpha.3).**
 Results of an older alpha are not comparable: download this one.
 
-About 30 minutes, in this order (the times per section add up to it). Test console:
+**What is still to test.** v0.1.0-alpha.2 was tested on 2026-12-22 (Switch Lite,
+firmware 20.0.1, Atmosphère 1.9.0; results in
+[#12](https://github.com/lapht/faina/issues/12)). The scan never started there
+("Not enough memory", #63), so **section 3 is entirely untested** and 5.2 (scan from
+the album) too. If time is short, run in this order: 1.1–1.3 (with a clean start),
+[section 9](#9-checks-for-the-alpha3-fixes-5-min) (the fixes), section 3, 5.2 and 6.5.
+The rest passed on alpha.2 and is worth a quick repeat only if something looks
+different.
+
+About 35 minutes (the times per section add up to it). Test console:
 Switch Lite, firmware 20.0.1, Atmosphère 1.9.0. Nothing here needs a firmware or
 Atmosphère update.
 
@@ -35,7 +44,7 @@ devices: keep it for yourself, it is not published.
 |---|---|---|---|
 | 1.1 | Start Faina from hbmenu (holding R on a game) | Faina icon in hbmenu; first-run notice with the mascot, in the console's language | [ ] |
 | 1.2 | Tap A briefly | Nothing happens (it needs a hold) | [ ] |
-| 1.3 | Hold A about 1 s; then repeat with a finger on the bar | Bar fills, home screen opens. (Touch: try on the second start after "delete my data") | [ ] |
+| 1.3 | Hold A about 1 s; then repeat with a finger on the bar | Bar fills, home screen opens **at once** (it did not on alpha.2, #64). B on home does not go back to the notice. (Touch: try on the second start after "delete my data") | [ ] |
 | 1.4 | Move with D-pad and left stick; tap a menu row with the finger | Amber selection follows; tapping opens the screen | [ ] |
 | 1.5 | B to go back, + on home | Back works everywhere; + exits to hbmenu cleanly | [ ] |
 | 1.6 | Start again; home bottom bar | Shows your address/prefix and gateway, "Level 1" | [ ] |
@@ -53,7 +62,7 @@ you leave it.
 | 2.2 | TCP connections (target: gateway) | **Works** needs at least one *open* port (80 or 443 on most routers), at least one of ports 1 and 9 *closed* (refused, SO_ERROR 111 = ECONNREFUSED) and none of them open, and 192.0.2.1 *filtered* (timeout). Each open port also gets a "getpeername()" line: note what it says. If the router drops ports 1 and 9 instead of refusing them, the result is **Inconclusive**: press X, choose a PC or NAS on your network as target, run it again | [ ] |
 | 2.3 | Ping | **Works** (reply in a few ms) or **Inconclusive** if the router ignores ping. *Failed* with an errno means the ICMP socket did not open: note the code | [ ] |
 | 2.4 | mDNS and SSDP | **Works**: "sent 1" for both. Answers are a bonus (0 is not an error) | [ ] |
-| 2.5 | TLS and clock (gateway:443; X to choose another device with HTTPS) | **Works**: Mbed TLS 3.6.8, clock plausible, handshake OK with version and cipher. Self-signed is normal at home. Many routers have no HTTPS: a connection error on 443 is not a fault. Press X and choose a device that answers on 443 (NAS, printer, a PC with a web server) | [ ] |
+| 2.5 | TLS and clock (gateway:443; X to choose another device with HTTPS) | **Works**: Mbed TLS 3.6.8, clock plausible, handshake OK with version and cipher. With a wrong console date it is **Inconclusive** and a line says to correct date and time in the console's settings (#70). Self-signed is normal at home. Many routers have no HTTPS: a connection error on 443 is not a fault. Press X and choose a device that answers on 443 (NAS, printer, a PC with a web server) | [ ] |
 | 2.6 | Y: save report | Message with the path `sdmc:/switch/faina/diagnostics/report-....json` | [ ] |
 
 > **If 2.2 says "Failed" (closed ports look open, or an error code): press Y to save
@@ -95,8 +104,8 @@ numbers and generic kinds of device: no names, addresses or brands.
 | # | Do | Expected | OK |
 |---|---|---|---|
 | 4.1 | Academy → a lesson; scroll with D-pad and finger | Text readable at arm's length (Lite screen), scrolls | [ ] |
-| 4.2 | Y → quiz; answer one right, one wrong | Green/red feedback with explanation and source; final score; level/XP updated on home | [ ] |
-| 4.3 | Challenges → "The postcard" → Use in tool → copy the result → Answer | Flag accepted, "Solved" saved; still solved after restart | [ ] |
+| 4.2 | Y → quiz; answer one right, one wrong | Green/red feedback with explanation and source; A goes to the next question; final score; level/XP updated on home | [ ] |
+| 4.3 | Challenges → "The postcard" → Open tool → Copy the result (X) → B → Answer | The keyboard opens with the flag; flag accepted; B: the list says "Solved" at once; still solved after restart | [ ] |
 | 4.4 | Toolbox → Hash → A, type "faina" with the console keyboard | SHA-256 `1126371e49d03a87…eeb12f34` (64 hex characters) | [ ] |
 
 ## 5. Started from the album (2 min)
@@ -104,7 +113,7 @@ numbers and generic kinds of device: no names, addresses or brands.
 | # | Do | Expected | OK |
 |---|---|---|---|
 | 5.1 | Close, start hbmenu from the album, start Faina | Starts; Settings → About says "applet mode" | [ ] |
-| 5.2 | Diagnostics → Network | 2 BSD sessions; scan still works (slower) or a clear "not enough memory" message, never a crash | [ ] |
+| 5.2 | Diagnostics → Network; then Diagnostics → System; then Scan the network | 2 BSD sessions; System shows the heap (free of size). The scan starts (slower) or says "not enough memory" with free and needed MB that match System; never a crash. **Not tried on alpha.2** | [ ] |
 
 ## 6. Last: NFC, Bluetooth, USB, raw sockets (3 min)
 
@@ -116,7 +125,7 @@ Each asks for confirmation first. They are read-only.
 | 6.2 | NFC: run, hold an amiibo or NFC card on the right stick area within 10 s | Tag type and protocol; "NDEF not read" note. Without a tag: Inconclusive | [ ] |
 | 6.3 | Bluetooth LE | "Not implemented" with the reason; service result ok or a code | [ ] |
 | 6.4 | USB | Service ok/code, number of interfaces | [ ] |
-| 6.5 | System | Firmware 20.0.1, Atmosphère 1.9.0, memory | [ ] |
+| 6.5 | System | Firmware 20.0.1, Atmosphère 1.9.0; launch mode in words ("full memory", not "application", #66); process memory and a "Heap: N MB free of M MB" line (#63): note the numbers | [ ] |
 | 6.6 | Y: save the report again | New report file | [ ] |
 
 ## 7. Copy the files (3 min)
@@ -138,6 +147,21 @@ Check that they open on the computer before going on: the next step deletes them
 When done: send the files you copied in section 7 (not `reports/scan-*.json`, which has
 your addresses), the table of 3.4 and anything that looked wrong (a photo of the screen
 helps).
+
+## 9. Checks for the alpha.3 fixes (5 min)
+
+It is at the end so the other step numbers stay those of #12: run it right after
+section 1 (see the top), before collecting files. Each row checks one fix; note anything
+that differs.
+
+| # | Do | Expected | OK |
+|---|---|---|---|
+| 9.1 | (#64) Settings → Delete my data → restart; hold A on the notice; then restart and accept with a finger on the bar | Home screen opens each time without restarting; B on home stays on home | [ ] |
+| 9.2 | (#65) Academy → a lesson you have not read → B | The list says "Read" at once; Y quiz → finish → B twice: score in the list, XP on home without leaving and coming back | [ ] |
+| 9.3 | (#67) Academy → "Subnets and CIDR", "TLS versions", "HTTP security headers"; "Port scanning" and "Service identification" | Tables with header and columns; code lines in a monospaced box, one command per line; numbered steps 1, 2, 3. Nothing cut at the right edge. Also in the other language | [ ] |
+| 9.4 | (#68) A quiz: answer with A, then A again; hold A on a new question | The second A shows the next question, not answered; holding A answers once and does not skip | [ ] |
+| 9.5 | (#69) Toolbox → each tool: type something, then X; also tap "Copy" in the bottom bar and the "Copy the result" row | A message says what was copied; JWT and Subnet ask which value | [ ] |
+| 9.6 | (#69) Challenges → "The guest token" → Open tool → Copy → choose "flag" → B → Answer | The keyboard opens with the flag; accepted | [ ] |
 
 ## Copying without an SD reader
 

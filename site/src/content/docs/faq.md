@@ -57,7 +57,8 @@ or evasion. It contains no Nintendo software, keys or firmware, and links to non
   is guaranteed safe.
 - A scan generates traffic that other devices and their owners may notice.
 - Saved scan reports contain the addresses of your devices: do not publish them.
-- Faina is an alpha and is not yet tested on a console.
+- Faina is an alpha: on a console only part of it is tested so far, and the network scan
+  not yet.
 
 ## Is it made by Nintendo?
 
