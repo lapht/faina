@@ -6,6 +6,9 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Draft release notes for 0.1.0 in `docs/releases/v0.1.0.md`.
+
 ### Fixed
 - Diagnostics: the status of the selected test was amber on amber and could not be
   read; statuses now sit in a dark chip.
@@ -16,6 +19,14 @@ All notable changes are listed here. The format follows
 
 Second alpha, the one to test on a console (`docs/CONSOLE_TEST.md`). Builds for Switch
 and tested on PC; not yet verified on hardware.
+
+### Added
+- Website in English and Italian at https://lapht.github.io/faina/ (`site/`): home,
+  download with checksums of the newest release, installation guide, the app's lessons,
+  contributing with translation status, FAQ. CI builds it and checks links, HTML and
+  accessibility on every pull request. (Not part of the app.)
+- `tools/check_i18n.py --json` writes the completion of each language.
+- `docs/publishing/`: Homebrew App Store package draft (not submitted).
 
 ### Fixed
 - TCP diagnostics: if every control port (1 and 9) looks open, the result is "failed"
