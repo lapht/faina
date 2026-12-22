@@ -86,6 +86,8 @@ class NoticeScreen : public Screen {
     bar_ = new HoldBar([] {
       ctx().settings.acceptedNotice = app::kNoticeVersion;
       persistSettings();
+      // The notice sits on RootActivity, so it can be popped; the home screen replaces it
+      // and B on home has nowhere to go back to.
       brls::Application::popActivity(brls::TransitionAnimation::FADE, [] { pushHome(); });
     });
     bar_->setMarginTop(8);
@@ -130,6 +132,20 @@ class NoticeScreen : public Screen {
 };
 
 }  // namespace
+
+namespace {
+class RootActivity : public brls::Activity {
+ public:
+  brls::View* createContentView() override {
+    auto* b = new brls::Box(brls::Axis::COLUMN);
+    b->setDimensions(1280, 720);
+    b->setBackgroundColor(col::night());
+    return b;
+  }
+};
+}  // namespace
+
+void pushRoot() { brls::Application::pushActivity(new RootActivity(), brls::TransitionAnimation::NONE); }
 
 void pushNotice() { brls::Application::pushActivity(new NoticeScreen()); }
 

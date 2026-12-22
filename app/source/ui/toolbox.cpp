@@ -228,6 +228,7 @@ class ChallengesScreen : public Screen {
     action(brls::BUTTON_B, "B", tr("app.nav.back"), [this] { back(); });
     refresh();
   }
+  void resumed() override { refresh(); }  // "Solved" as soon as you come back
 
  private:
   void refresh() {

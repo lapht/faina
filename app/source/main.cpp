@@ -69,6 +69,7 @@ int main(int argc, char* argv[]) {
     if (ctx().scan && ctx().scan->running()) ctx().scan->stop(app::ScanSession::StopReason::Suspended);
   });
 
+  pushRoot();
   if (c.settings.accepted()) pushHome();
   else pushNotice();
   for (const auto& n : c.startupNotes) message(n);

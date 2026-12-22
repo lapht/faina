@@ -31,7 +31,7 @@ class AcademyScreen : public Screen {
   AcademyScreen() : Screen("learn", tr("app.academy.title")) {}
   void willAppear(bool reset) override {
     Screen::willAppear(reset);
-    for (std::size_t i = 0; i < rows_.size(); ++i) rows_[i]->setSubtitle(lessonStatus(ids_[i], minutes_[i]));
+    refresh();
   }
 
  protected:
@@ -50,10 +50,16 @@ class AcademyScreen : public Screen {
     body_->addView(scroller(list));
     action(brls::BUTTON_A, "A", tr("app.nav.open"), nullptr);
     action(brls::BUTTON_B, "B", tr("app.nav.back"), [this] { back(); });
-    hints_->setNote(tr("app.home.level", {{"level", std::to_string(ctx().progress.level())}, {"xp", std::to_string(ctx().progress.xp())}}));
+    refresh();
   }
+  void resumed() override { refresh(); }  // "read" and the best quiz score after a lesson
 
  private:
+  void refresh() {
+    for (std::size_t i = 0; i < rows_.size(); ++i) rows_[i]->setSubtitle(lessonStatus(ids_[i], minutes_[i]));
+    if (hints_)
+      hints_->setNote(tr("app.home.level", {{"level", std::to_string(ctx().progress.level())}, {"xp", std::to_string(ctx().progress.xp())}}));
+  }
   std::vector<Row*> rows_;
   std::vector<std::string> ids_;
   std::vector<int> minutes_;
@@ -142,13 +148,26 @@ class QuizScreen : public Screen {
     choices_->setGrow(1);
     main->addView(choices_);
     body_->addView(main);
-    action(brls::BUTTON_RB, "R", tr("app.nav.next"), [this] { next(); });
-    action(brls::BUTTON_B, "B", tr("app.nav.back"), [this] { back(); });
+    // After an answer A (on the focused choice, or the root when focus is elsewhere) and
+    // R both go on (#68). The hint bar is rebuilt by updateHints().
+    action(brls::BUTTON_A, "A", "", [this] { advance(); }, false);
+    action(brls::BUTTON_RB, "R", tr("app.nav.next"), [this] { advance(); }, false);
+    action(brls::BUTTON_B, "B", tr("app.nav.back"), [this] { back(); }, false);
     show();
   }
 
  private:
+  void updateHints() {
+    hints_->clear();
+    bool answered = !run_.finished() && run_.answered(run_.current()) >= 0;
+    if (run_.finished()) hints_->add("A", tr("app.nav.back"), [this] { back(); });
+    else if (answered) hints_->add("A", tr("app.nav.next"), [this] { advance(); });
+    else hints_->add("A", tr("app.nav.answer"), nullptr);
+    hints_->add("B", tr("app.nav.back"), [this] { back(); });
+  }
+
   void show() {
+    shownAtUs_ = static_cast<long long>(brls::getCPUTimeUsec());
     left_->clearViews();
     choices_->clearViews();
     const auto& qs = run_.quiz().questions;
@@ -169,6 +188,7 @@ class QuizScreen : public Screen {
       again->setOnActivate([this] { back(); });
       choices_->addView(again);
       brls::Application::giveFocus(again);
+      updateHints();
       return;
     }
     const app::Question& q = qs[run_.current()];
@@ -187,13 +207,18 @@ class QuizScreen : public Screen {
       rows_.push_back(r);
     }
     if (firstRow) brls::Application::giveFocus(firstRow);
+    updateHints();
   }
 
   void answer(int choice) {
+    if (run_.finished()) return;
     if (run_.answered(run_.current()) >= 0) {
-      next();
+      advance();
       return;
     }
+    // The press that showed this question must not also answer it (borealis does not
+    // repeat A on rows, this also covers a tap that lands during the change).
+    if (static_cast<long long>(brls::getCPUTimeUsec()) - shownAtUs_ < 300'000) return;
     const app::Question& q = run_.quiz().questions[run_.current()];
     bool right = run_.answer(choice);
     feedback_->clearViews();
@@ -209,18 +234,28 @@ class QuizScreen : public Screen {
       if (static_cast<int>(i) == q.answer) rows_[i]->setRight(toneChip("ok", true, tr("app.quiz.chip_right")));
       else if (static_cast<int>(i) == choice) rows_[i]->setRight(toneChip("risk", true, tr("app.quiz.chip_wrong")));
     }
+    updateHints();
   }
 
-  void next() {
-    if (run_.finished() || run_.answered(run_.current()) < 0) return;
-    run_.next();
-    rows_.clear();
-    show();
+  // Next question, once the current one is answered. Deferred to the next frame: the
+  // press runs inside the focused row's action, and show() deletes that row.
+  void advance() {
+    if (run_.finished() || run_.answered(run_.current()) < 0 || advancing_) return;
+    advancing_ = true;
+    brls::sync([this] {
+      advancing_ = false;
+      if (run_.finished() || run_.answered(run_.current()) < 0) return;
+      run_.next();
+      rows_.clear();
+      show();
+    });
   }
 
   app::QuizRun run_;
   brls::Box *left_ = nullptr, *choices_ = nullptr, *feedback_ = nullptr;
   std::vector<Row*> rows_;
+  long long shownAtUs_ = 0;
+  bool advancing_ = false;
 };
 
 }  // namespace
