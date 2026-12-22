@@ -66,6 +66,9 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" -w /src d
 - Work on branches, small PRs, merge when CI is green. No force push to `main`, never
   disable tests to make CI pass. Use the GitHub noreply email in commits.
 - Record non-obvious choices in `docs/decisions/`.
+- macOS CI is manual (`macos.yml`, `workflow_dispatch`): start it on the commit to
+  release before every tag; retry at most twice if no runner arrives, then note
+  "macOS not verified" in the release (decision 0020).
 - Never add Nintendo fonts: borealis' `resources/font/` is deleted at download;
   `tools/check_fonts.py` checks the repo, romfs and zip (decision 0017).
 - The UI never blocks on the network: engine calls run on `app::Worker` threads; UI
