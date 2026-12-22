@@ -1,0 +1,41 @@
+{
+  "lesson": "tls-versions",
+  "questions": [
+    {
+      "id": "deprecated",
+      "question": "Quali versioni di TLS ha deprecato la RFC 8996 nel 2021?",
+      "choices": [
+        "1.2 e 1.3",
+        "1.0 e 1.1",
+        "Solo SSL 3.0"
+      ],
+      "answer": 1,
+      "explain": "La RFC 8996 depreca TLS 1.0 e 1.1. SSL 3.0 era già stato deprecato dalla RFC 7568.",
+      "source": "RFC 8996 (Deprecating TLS 1.0 and TLS 1.1)"
+    },
+    {
+      "id": "handmade",
+      "question": "Perché Faina costruisce da sé il ClientHello per provare le versioni vecchie?",
+      "choices": [
+        "Le librerie TLS moderne si rifiutano proprio di offrirle",
+        "È più veloce",
+        "Per non inviare lo SNI"
+      ],
+      "answer": 0,
+      "explain": "Le librerie attuali hanno tolto SSL 3.0 e spesso TLS 1.0/1.1, quindi non possono nemmeno chiederle. Un ClientHello fatto a mano sì.",
+      "source": "RFC 8446, section 4.1.2 (ClientHello)"
+    },
+    {
+      "id": "config",
+      "question": "Una buona impostazione per un server oggi è:",
+      "choices": [
+        "Permettere SSL 3.0 per i client vecchi",
+        "Da TLS 1.0 a 1.3",
+        "Solo TLS 1.2 e 1.3"
+      ],
+      "answer": 2,
+      "explain": "Il profilo intermediate di Mozilla permette TLS 1.2 e 1.3; i client vecchi vanno aggiornati, non serve un server più debole.",
+      "source": "Mozilla Server Side TLS guidelines (intermediate configuration)"
+    }
+  ]
+}

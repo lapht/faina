@@ -1,0 +1,41 @@
+{
+  "lesson": "http-security-headers",
+  "questions": [
+    {
+      "id": "clickjacking",
+      "question": "Which header blocks clickjacking?",
+      "choices": [
+        "Referrer-Policy",
+        "X-Content-Type-Options",
+        "CSP frame-ancestors (or X-Frame-Options)"
+      ],
+      "answer": 2,
+      "explain": "frame-ancestors (or the older X-Frame-Options) controls who may embed the page in a frame.",
+      "source": "CSP Level 3 (W3C), frame-ancestors; RFC 7034 (X-Frame-Options)"
+    },
+    {
+      "id": "httponly",
+      "question": "A session cookie has HttpOnly. What does that prevent?",
+      "choices": [
+        "Scripts on the page reading it",
+        "Sending it over HTTP",
+        "Sending it to other sites"
+      ],
+      "answer": 0,
+      "explain": "HttpOnly hides the cookie from JavaScript. Secure limits it to HTTPS; SameSite limits cross-site sending.",
+      "source": "RFC 6265, section 4.1.2.6 (HttpOnly)"
+    },
+    {
+      "id": "nosniff",
+      "question": "What does X-Content-Type-Options: nosniff do?",
+      "choices": [
+        "Forces HTTPS",
+        "Stops the browser from guessing a file's type",
+        "Hides the server version"
+      ],
+      "answer": 1,
+      "explain": "With nosniff the browser trusts the declared Content-Type instead of guessing, which blocks some script injection tricks.",
+      "source": "WHATWG Fetch Standard, X-Content-Type-Options"
+    }
+  ]
+}

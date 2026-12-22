@@ -1,0 +1,41 @@
+{
+  "lesson": "exposed-services",
+  "questions": [
+    {
+      "id": "docker",
+      "question": "Perché un'API Docker aperta sulla porta 2375 è così grave?",
+      "choices": [
+        "Rivela la versione di Docker",
+        "Dà il controllo dei container e, in pratica, dell'host",
+        "Rallenta i container"
+      ],
+      "answer": 1,
+      "explain": "La documentazione di Docker avverte che l'accesso al demone non protetto equivale all'accesso root sull'host.",
+      "source": "Docker documentation, \"Protect the Docker daemon socket\""
+    },
+    {
+      "id": "remote_home",
+      "question": "Vuoi raggiungere il NAS di casa da fuori. La scelta più sicura è:",
+      "choices": [
+        "Inoltrare la porta 445 sul router",
+        "Inoltrare la porta 3389",
+        "Collegarti alla rete di casa con una VPN"
+      ],
+      "answer": 2,
+      "explain": "Servizi come SMB e RDP non andrebbero mai esposti direttamente; una VPN li rende raggiungibili solo dopo l'autenticazione.",
+      "source": "NIST SP 800-46 Rev. 2 (enterprise telework and remote access security)"
+    },
+    {
+      "id": "bind_localhost",
+      "question": "Un database è usato solo da un'app sulla stessa macchina. Dove dovrebbe ascoltare?",
+      "choices": [
+        "Su localhost (127.0.0.1)",
+        "Su tutte le interfacce",
+        "Sul router"
+      ],
+      "answer": 0,
+      "explain": "Ascoltare su localhost rende il database irraggiungibile dalla rete: elimina il problema invece di sorvegliarlo.",
+      "source": "Redis documentation, \"Security\" (protected mode, bind)"
+    }
+  ]
+}

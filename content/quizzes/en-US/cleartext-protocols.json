@@ -1,0 +1,41 @@
+{
+  "lesson": "cleartext-protocols",
+  "questions": [
+    {
+      "id": "telnet_replacement",
+      "question": "What should replace Telnet for remote login?",
+      "choices": [
+        "FTP",
+        "SSH",
+        "HTTP"
+      ],
+      "answer": 1,
+      "explain": "SSH provides the same remote shell over an encrypted, authenticated channel.",
+      "source": "RFC 4251 (SSH architecture)"
+    },
+    {
+      "id": "iac",
+      "question": "How does Faina recognise a Telnet server?",
+      "choices": [
+        "It opens with option negotiation bytes (IAC DO / IAC WILL)",
+        "It sends \"220\"",
+        "It asks for a certificate"
+      ],
+      "answer": 0,
+      "explain": "RFC 854 defines IAC (0xFF) commands such as DO (0xFD) and WILL (0xFB); Telnet servers usually start with them. \"220\" is the FTP greeting.",
+      "source": "RFC 854 (Telnet protocol specification)"
+    },
+    {
+      "id": "ftp_password",
+      "question": "On plain FTP, how does the password travel?",
+      "choices": [
+        "Hashed with MD5",
+        "Encrypted with TLS",
+        "As typed, in a PASS command"
+      ],
+      "answer": 2,
+      "explain": "RFC 959 sends USER and PASS as plain text commands; anyone who can see the traffic can read them.",
+      "source": "RFC 959 (FTP), USER and PASS commands"
+    }
+  ]
+}

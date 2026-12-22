@@ -1,0 +1,41 @@
+{
+  "lesson": "jwt",
+  "questions": [
+    {
+      "id": "readable",
+      "question": "Chi può leggere il payload di un JWT firmato?",
+      "choices": [
+        "Chiunque abbia il token",
+        "Solo il server con la chiave",
+        "Nessuno, è cifrato"
+      ],
+      "answer": 0,
+      "explain": "Un JWT firmato (JWS) è JSON codificato in Base64url: firmato, non cifrato.",
+      "source": "RFC 7519 (JWT); RFC 7515 (JWS)"
+    },
+    {
+      "id": "alg_none",
+      "question": "Un servizio accetta token con \"alg\": \"none\". Cosa c'è di sbagliato?",
+      "choices": [
+        "Niente, è più veloce",
+        "Chiunque può falsificare un token, perché non c'è firma",
+        "Il token scade troppo presto"
+      ],
+      "answer": 1,
+      "explain": "La RFC 8725 dice di fissare l'algoritmo atteso; accettare \"none\" significa accettare token non firmati.",
+      "source": "RFC 8725, section 3.1 (JWT Best Current Practices)"
+    },
+    {
+      "id": "decode_verify",
+      "question": "Faina decodifica un JWT e mostra \"admin\": true. Cosa dimostra?",
+      "choices": [
+        "Che l'utente è amministratore",
+        "Che la firma è valida",
+        "Niente su chi ha creato il token"
+      ],
+      "answer": 2,
+      "explain": "Decodificare legge solo il contenuto. Solo verificare la firma con la chiave giusta dimostra che il token è autentico.",
+      "source": "RFC 7515, section 5.2 (validating a JWS)"
+    }
+  ]
+}

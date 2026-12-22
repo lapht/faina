@@ -1,0 +1,41 @@
+{
+  "lesson": "service-identification",
+  "questions": [
+    {
+      "id": "port_guess",
+      "question": "La porta 22 è aperta. È SSH?",
+      "choices": [
+        "Sì, la porta 22 è sempre SSH",
+        "Probabilmente, ma solo la risposta del servizio lo dimostra",
+        "No, SSH usa la porta 23"
+      ],
+      "answer": 1,
+      "explain": "I numeri di porta sono convenzioni del registro IANA. Qualsiasi programma può ascoltare su qualsiasi porta; la prova è il banner o la risposta.",
+      "source": "IANA Service Name and Transport Protocol Port Number Registry"
+    },
+    {
+      "id": "banner_first",
+      "question": "Quale servizio si presenta per primo, prima che il client invii qualcosa?",
+      "choices": [
+        "SSH",
+        "HTTP",
+        "TLS"
+      ],
+      "answer": 0,
+      "explain": "Un server SSH invia la sua stringa di identificazione (\"SSH-2.0-...\") appena la connessione si apre. HTTP e TLS aspettano il client.",
+      "source": "RFC 4253, section 4.2 (SSH identification string)"
+    },
+    {
+      "id": "confidence_low",
+      "question": "Faina mostra un servizio con affidabilità \"bassa\". Cosa significa?",
+      "choices": [
+        "Il servizio è pericoloso",
+        "La firma è vecchia",
+        "Solo il numero di porta suggerisce il servizio"
+      ],
+      "answer": 2,
+      "explain": "Affidabilità bassa significa che nessuna firma ha riconosciuto la risposta: il nome viene solo dal numero di porta.",
+      "source": "Faina, docs/SIGNATURES.md"
+    }
+  ]
+}

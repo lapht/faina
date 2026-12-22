@@ -1,0 +1,41 @@
+{
+  "lesson": "https-redirect",
+  "questions": [
+    {
+      "id": "status",
+      "question": "Quale codice di stato è un reindirizzamento permanente?",
+      "choices": [
+        "302",
+        "301",
+        "404"
+      ],
+      "answer": 1,
+      "explain": "301 (e 308) sono permanenti; 302 è temporaneo, quindi i client continuano a provare il vecchio indirizzo.",
+      "source": "RFC 9110, sections 15.4.2 (301) and 15.4.9 (308)"
+    },
+    {
+      "id": "why",
+      "question": "Cosa può fare qualcuno sullo stesso Wi-Fi a una pagina HTTP in chiaro?",
+      "choices": [
+        "Leggerla e modificarla, e rubare i cookie di sessione",
+        "Niente, il Wi-Fi è cifrato",
+        "Vedere solo il nome del dominio"
+      ],
+      "answer": 0,
+      "explain": "Senza TLS il contenuto è leggibile e modificabile da chiunque sia sul percorso, cookie compresi.",
+      "source": "RFC 6797, section 2.3 (threat model)"
+    },
+    {
+      "id": "hsts_next",
+      "question": "Dopo il reindirizzamento, cosa impedisce ai browser di provare HTTP?",
+      "choices": [
+        "Un'intestazione CSP",
+        "Una pagina 404",
+        "HSTS (Strict-Transport-Security)"
+      ],
+      "answer": 2,
+      "explain": "HSTS dice al browser di usare solo HTTPS per quel sito per il max-age indicato.",
+      "source": "RFC 6797 (HTTP Strict Transport Security)"
+    }
+  ]
+}

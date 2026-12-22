@@ -1,0 +1,52 @@
+{
+  "challenges": [
+    {
+      "id": "postcard",
+      "tool": "base64",
+      "lesson": "encoding-and-hashing",
+      "inputs": [
+        "RkFJTkF7YmFzZTY0X2lzX25vdF9lbmNyeXB0aW9ufQ=="
+      ],
+      "answer_sha256": "99cf3b88cc91df8a41d45414245be4f89add2c957f8fb71803720645fac19003"
+    },
+    {
+      "id": "layers",
+      "tool": "url",
+      "lesson": "encoding-and-hashing",
+      "inputs": [
+        "FAINA%257Bdouble_encoded%257D"
+      ],
+      "answer_sha256": "2f6b5180dc6a10e6c6231318902f79c19e05d599d87fa406c915c4f5e1bedf76"
+    },
+    {
+      "id": "token",
+      "tool": "jwt",
+      "lesson": "jwt",
+      "inputs": [
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJndWVzdCIsInJvbGUiOiJ2aWV3ZXIiLCJmbGFnIjoiRkFJTkF7ZGVjb2RlZF9ub3RfdmVyaWZpZWR9In0.EisK82HH2fW0Q2diI_xDiEZitSlkbp7Gn7eigBV60kY"
+      ],
+      "answer_sha256": "76aaae2729ce5bb5a40234e073681e0824ff3a0c57d8fdb26952bfee532cdb96"
+    },
+    {
+      "id": "checksum",
+      "tool": "hash",
+      "lesson": "encoding-and-hashing",
+      "inputs": [
+        "faina-firmware-1.0.3-a",
+        "faina-firmware-1.0.3-b",
+        "faina-firmware-1.0.3-c",
+        "1e204082104281e86cc452a87290a651d6d64c50d90ca321f9c86005220bd3e1"
+      ],
+      "answer_sha256": "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d"
+    },
+    {
+      "id": "broadcast",
+      "tool": "subnet",
+      "lesson": "subnets",
+      "inputs": [
+        "192.168.10.77/26"
+      ],
+      "answer_sha256": "4ea2b4bb795686529c5e64a216e8b6b18bbd7fc03adefbe2170b69a3292b605c"
+    }
+  ]
+}
