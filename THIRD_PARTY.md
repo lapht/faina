@@ -10,7 +10,19 @@ with the GPL v3. Versions are pinned (with SHA-256) in `cmake/Dependencies.cmake
 | [GoogleTest](https://github.com/google/googletest) | 1.18.0 | BSD-3-Clause | unit tests | tests only |
 | [libnx](https://github.com/switchbrew/libnx) | 4.12.0 (devkitPro image 20260219) | ISC | Switch runtime | `.nro` |
 | devkitA64 / newlib | devkitPro image 20260219 | GPL with runtime exceptions / BSD-style | Switch toolchain and C library | `.nro` |
+| [Sofia Sans](https://github.com/lettersoup/Sofia-Sans) | Regular, SemiBold, ExtraBold | SIL OFL 1.1 (`brand/fonts/OFL-SofiaSans.txt`) | interface font | `.nro` romfs, repository |
+| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | Regular, Bold | SIL OFL 1.1 (`brand/fonts/OFL-JetBrainsMono.txt`) | addresses, ports, code | `.nro` romfs, repository |
 | [Contributor Covenant](https://www.contributor-covenant.org) | 2.1 | CC BY 4.0 | `CODE_OF_CONDUCT.md` | repository |
+
+## Licenses inside this repository
+
+- Code, including `brand/source/` and `tools/`: GPL-3.0-or-later (`LICENSE`).
+- Faina artwork in `brand/` (logo, mascot, icons, scenes, mock-ups, social preview):
+  CC BY-SA 4.0 (`brand/LICENSE`). Attribution: "Faina contributors, CC BY-SA 4.0,
+  https://github.com/lapht/faina". The `.nro` ships `brand/LICENSE` in its romfs next
+  to the atlases and scenes.
+- Fonts in `brand/fonts/`: SIL Open Font License 1.1, each with its `OFL-*.txt`, which
+  also travels in the `.nro` romfs. The fonts are not covered by CC BY-SA or the GPL.
 
 The borealis UI library (`xfangfang/borealis`, Apache-2.0) is not used yet; its i18n
 layout is followed so the app can adopt it.

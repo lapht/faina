@@ -1,0 +1,9 @@
+{
+  "name": "faina-brand-source",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "description": "Renders the Faina screen mock-ups and social preview with Playwright.",
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}

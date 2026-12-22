@@ -1,0 +1,2 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+const {chromium}=require('playwright');(async()=>{const [,,f,o,w,h,sel]=process.argv;const b=await chromium.launch();const p=await b.newPage({viewport:{width:+w,height:+h}});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file://'+f);await p.evaluate(()=>document.fonts.ready);if(sel){for(const e of await p.$$(sel))await e.screenshot({path:o+'/'+await e.getAttribute('id')+'.png'})}else await p.screenshot({path:o,fullPage:true});await b.close()})()

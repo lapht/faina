@@ -1,0 +1,76 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Faina, app screens</title>
+<style>
+@font-face{font-family:S;src:url(../fonts/SofiaSans-Regular.ttf);font-weight:400}@font-face{font-family:S;src:url(../fonts/SofiaSans-SemiBold.ttf);font-weight:600}@font-face{font-family:S;src:url(../fonts/SofiaSans-ExtraBold.ttf);font-weight:800}
+@font-face{font-family:M;src:url(../fonts/JetBrainsMono-Regular.ttf);font-weight:400}@font-face{font-family:M;src:url(../fonts/JetBrainsMono-Bold.ttf);font-weight:700}
+*{box-sizing:border-box;margin:0}body{background:#000}
+section{width:1280px;height:720px;position:relative;overflow:hidden;background:#12101C;color:#F4E9D8;font:400 24px/1.3 S;margin-bottom:20px}
+img{image-rendering:pixelated;display:block}.mono{font-family:M;font-size:21px}
+h2{font:800 40px/1.1 S}h3{font:800 28px/1.15 S}.mu{color:#B3AAD0}.sm{font-size:21px}
+header{position:absolute;inset:0 0 auto;height:76px;padding:0 40px;display:flex;align-items:center;justify-content:space-between}header .r{display:flex;gap:12px;align-items:center;font-size:21px;color:#B3AAD0}
+footer{position:absolute;inset:auto 0 0;height:64px;padding:0 40px;display:flex;gap:32px;align-items:center;background:#1D1930;font-size:21px}footer span{display:flex;gap:10px;align-items:center}footer .e{margin-left:auto;color:#B3AAD0}
+b.k{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 9px;background:#F4E9D8;color:#12101C;font:800 19px/1 S;clip-path:var(--n)}
+:root{--n:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px),0 4px,4px 4px)}
+.say{background:#F4E9D8;color:#12101C;padding:16px 22px;clip-path:var(--n);font:600 25px/1.25 S;position:relative}
+.box{background:#1D1930;clip-path:var(--n)}.sel{background:#FFB020!important;color:#12101C}.sel .mu{color:#3a2a08}
+.row{display:grid;align-items:center;gap:20px;padding:0 22px;clip-path:var(--n)}
+.tag{display:inline-flex;gap:10px;align-items:center;font-weight:600;white-space:nowrap}.ok{color:#3DDC97}.wa{color:#FFB020}.ri{color:#FF5C5C}
+.bar{height:16px;background:#2A2540}.bar i{display:block;height:100%;background:#FFB020}
+</style><body><script>
+const L=new URLSearchParams(location.search).get('l')||'it',T=(i,e)=>L=='it'?i:e;
+const S=(n,k=4,w=64,x='')=>`<img src="../mascot/png/${n}.png" style="width:${w*k}px;${x}">`;
+// icons recoloured inline: d = dark variant for selected rows
+const IC=__ICONS__;
+const I=(n,s=48,c='#F4E9D8',a='#FFB020')=>`<span style="width:${s}px;height:${s}px;color:${c};--faina-accent:${a};flex:none;display:block">${IC[n].replace('<svg','<svg style="display:block"')}</span>`;
+const D=(n,s=48)=>I(n,s,'#12101C','#8a4b00');
+const F=(l,e='')=>`<footer>${l.map(([k,t])=>`<span><b class="k">${k}</b>${t}</span>`).join('')}<span class="e">${e}</span></footer>`;
+const H=(ic,t,r)=>`<header><div style="display:flex;gap:16px;align-items:center">${I(ic,32)}<h3>${t}</h3></div><div class="r">${r}</div></header>`;
+const net=`${I('discover',32,'#B3AAD0')}casa-mia · 192.168.1.0/24`;
+const s={};
+s.notice=`<img src="../scenes/rooftops-empty.png" style="position:absolute;width:1280px;inset:0">
+<div style="position:absolute;left:120px;top:384px">${S('idle')}</div>
+<div class="box" style="position:absolute;left:470px;top:60px;width:750px;padding:36px 42px;background:#1D1930">
+<h2>${T('Solo reti tue. O con permesso scritto.','Your networks only. Or written permission.')}</h2>
+<p style="margin-top:18px">${T('Faina serve a studiare e a difendersi. Entrare in sistemi altrui senza autorizzazione è reato in molti Paesi, Italia compresa. Anche una scansione può metterti nei guai.','Faina is for learning and defending. Breaking into systems without permission is a crime in many countries. Even a scan can get you in trouble.')}</p>
+<p class="mu" style="margin-top:14px">${T('Niente telemetria. I risultati restano sulla tua SD.','No telemetry. Results stay on your SD card.')}</p>
+<div style="margin-top:28px;display:flex;gap:18px;align-items:center"><b class="k" style="min-width:48px;height:48px;font-size:26px">A</b><div style="flex:1"><div style="font-weight:600;margin-bottom:8px">${T('Tieni premuto: ho capito','Hold: I understand')}</div><div class="bar"><i style="width:62%"></i></div></div></div></div>
+<div class="say" style="position:absolute;left:400px;top:530px">${T('“Curiosa sì. Pregiudicata no.”','“Curious, yes. Convicted, no.”')}</div>`;
+const M=[['discover',T('Scansiona la rete','Scan the network'),T('Chi c’è, cosa espone','Who is there, what they expose')],['web',T('Controlla un sito','Check a website'),T('Header, certificato, TLS','Headers, certificate, TLS')],['learn',T('Accademia','Academy'),T('Lezioni brevi e quiz','Short lessons and quizzes')],['ctf',T('Sfide CTF','CTF challenges'),T('Funzionano offline','They work offline')],['toolbox','Toolbox',T('Hash, codifiche, JWT','Hashes, encodings, JWT')],['diagnostics',T('Diagnostica','Diagnostics'),T('Cosa sa fare la tua console','What your console can do')]];
+s.home=`<img src="../scenes/rooftops-home.png" style="position:absolute;left:0;top:0;width:656px;height:656px;object-fit:cover;object-position:12% 50%">
+<div style="position:absolute;left:40px;top:32px;width:210px">__WORD__</div>
+<div class="say" style="position:absolute;left:40px;top:124px;max-width:330px">${T('“Rete nuova, vecchi vizi.”','“New network, old habits.”')}</div>
+<div style="position:absolute;left:696px;top:32px;right:40px;display:grid;gap:10px">${M.map((m,i)=>`<div class="row ${i?'box':'sel'}" style="grid-template-columns:48px 1fr;height:88px;clip-path:var(--n)">${i?I(m[0]):D(m[0])}<div><div style="font:800 28px/1.1 S">${m[1]}</div><div class="mu sm">${m[2]}</div></div></div>`).join('')}</div>`
++F([['A',T('Apri','Open')],['+',T('Impostazioni','Settings')]],`${I('level',32,'#B3AAD0')}${T('Livello 3 · Topo di biblioteca','Level 3 · Bookworm')}`);
+const hs=[['router',T('Router','Router'),'192.168.1.1',4,'wa',T('Da rivedere','Review')],['camera',T('Telecamera ingresso','Front door camera'),'192.168.1.23',3,'ri',T('A rischio','At risk')],['nas','NAS','192.168.1.40',6,'ok','OK'],['pc',T('Portatile','Laptop'),'192.168.1.57',1,'ok','OK'],['printer',T('Stampante','Printer'),'192.168.1.80',5,'wa',T('Da rivedere','Review')]];
+const sv={ok:'ok',wa:'warning',ri:'risk'},cl={ok:'#3DDC97',wa:'#FFB020',ri:'#FF5C5C'};
+s.scan=H('discover',T('Scansione della rete','Network scan'),net)+`
+<div style="position:absolute;left:40px;right:40px;top:84px;height:112px;border-bottom:8px solid #4B4470">${S('run-0',2,116,'position:absolute;bottom:-10px;left:560px')}<div style="position:absolute;left:0;bottom:-8px;height:8px;width:760px;background:#FFB020"></div>
+<div style="position:absolute;left:0;top:14px;font:800 40px/1 S">163<span class="mu" style="font:400 24px S"> / 254 ${T('indirizzi','addresses')}</span></div><div class="mu" style="position:absolute;right:0;top:20px">${T('5 dispositivi trovati','5 devices found')}</div></div>
+<div style="position:absolute;left:40px;right:40px;top:220px;display:grid;gap:8px">${hs.map((h,i)=>`<div class="row ${i==1?'sel':'box'}" style="grid-template-columns:48px 1fr 210px 150px 190px;height:78px">${i==1?D('host-'+h[0]):I('host-'+h[0])}<b style="font:800 26px S">${h[1]}</b><span class="mono">${h[2]}</span><span class="${i==1?'':'mu'}">${h[3]} ${T(h[3]==1?'porta':'porte',h[3]==1?'port':'ports')}</span><span class="tag ${h[4]}" ${i==1?'style="background:#12101C;padding:8px 12px;margin-left:-12px;justify-self:start;clip-path:var(--n)"':''}>${I(sv[h[4]],32,cl[h[4]],cl[h[4]])}${h[5]}</span></div>`).join('')}</div>`
++F([['A',T('Dettagli','Details')],['X',T('Ferma','Stop')],['B',T('Indietro','Back')]],T('Solo TCP connect, ritmo gentile','TCP connect only, gentle pace'));
+const ps=[[23,'telnet',T('Accesso remoto in chiaro','Remote login in cleartext'),'ri'],[80,'http',T('Pannello web senza TLS','Web panel without TLS'),'wa'],[554,'rtsp',T('Video, chiede password','Video, asks for a password'),'ok']];
+s.host=H('host-camera',T('Telecamera ingresso','Front door camera'),'<span class="mono">192.168.1.23</span>')+`
+<div style="position:absolute;left:40px;top:92px;width:540px;display:grid;gap:8px">${ps.map((p,i)=>`<div class="row ${i?'box':'sel'}" style="grid-template-columns:62px 1fr 32px;height:96px"><b class="mono" style="font-size:26px">${p[0]}</b><div><b style="font:800 26px/1.1 S">${p[1]}</b><div class="mu sm">${p[2]}</div></div>${i?I(sv[p[3]],32,cl[p[3]],cl[p[3]]):`<span style="background:#12101C;padding:6px;margin:-6px;width:44px;clip-path:var(--n)">${I('risk',32,cl.ri,cl.ri)}</span>`}</div>`).join('')}</div>
+<div style="position:absolute;left:40px;top:442px">${S('critical',3,64,'margin-top:22px')}</div>
+<div class="say" style="position:absolute;left:246px;top:474px;width:334px">${T('“Telnet aperto. Nel 2026. Coraggioso.”','“Open Telnet. In 2026. Brave.”')}</div>
+<div style="position:absolute;left:628px;top:92px;right:40px;display:grid;gap:22px"><h2>${T('Password in chiaro sulla rete','Passwords in the clear')}</h2>
+${[[T('Cosa abbiamo visto','What we saw'),T('La porta 23 risponde e chiede utente e password.','Port 23 answers and asks for a login.')],[T('Perché conta','Why it matters'),T('Telnet non cifra nulla. Chi è sulla stessa rete può leggere ciò che digiti.','Telnet encrypts nothing. Anyone on the same network can read what you type.')],[T('Come rimediare','How to fix it'),T('Disattivalo dal pannello del dispositivo. Se non si può, isola la telecamera in una rete ospiti.','Turn it off in the device panel. If you can’t, move the camera to a guest network.')]].map(x=>`<div><h3 style="font-size:25px;color:#FFB020;margin-bottom:4px">${x[0]}</h3><p>${x[1]}</p></div>`).join('')}
+<div class="box row" style="grid-template-columns:32px 1fr auto;height:72px">${I('learn',32)}<b style="font-weight:600">${T('Lezione: perché Telnet è morto','Lesson: why Telnet is dead')}</b><span class="mu">3 min</span></div></div>`
++F([['A',T('Apri la lezione','Open lesson')],['Y',T('Salva report','Save report')],['B',T('Indietro','Back')]]);
+s.lesson=H('learn',T('Perché Telnet è morto','Why Telnet is dead'),T('Passo 2 di 4','Step 2 of 4'))+`
+<div style="position:absolute;left:0;right:0;top:76px;height:300px;background:#2A2540"><div style="position:absolute;left:180px;right:180px;top:120px;height:8px;background:repeating-linear-gradient(90deg,#FFB020 0 12px,#0000 12px 20px)"></div>
+<div style="position:absolute;left:90px;top:62px;background:#2A2540;padding:12px;text-align:center">${I('host-pc',96)}<div style="margin-top:10px">${T('Tu','You')}</div></div>
+<div style="position:absolute;right:90px;top:62px;background:#2A2540;padding:12px;text-align:center">${I('host-camera',96)}<div style="margin-top:10px">${T('Telecamera','Camera')}</div></div>
+<div class="mono" style="position:absolute;left:262px;top:104px;background:#F4E9D8;color:#12101C;padding:6px 12px;font-weight:700">login: admin</div>
+<div class="mono" style="position:absolute;right:252px;top:104px;background:#FF5C5C;color:#12101C;padding:6px 12px;font-weight:700">pass: 12345</div>
+${S('study',4,64,'position:absolute;left:512px;bottom:0')}</div>
+<div style="position:absolute;left:40px;top:404px;width:560px"><h3>${T('Io sto nel mezzo. E leggo tutto.','I sit in the middle. I read it all.')}</h3><p style="margin-top:12px">${T('Con Telnet ogni tasto viaggia così com’è. Non serve essere geni: basta essere sulla stessa rete e ascoltare.','With Telnet every keystroke travels as is. No genius needed: just be on the same network and listen.')}</p></div>
+<div style="position:absolute;left:648px;top:404px;right:40px"><h3 style="margin-bottom:12px">${T('Cosa lo sostituisce?','What replaces it?')}</h3><div style="display:grid;gap:8px">${['FTP','SSH','HTTP'].map((q,i)=>`<div class="row ${i==1?'sel':'box'}" style="grid-template-columns:1fr auto;height:52px"><b>${q}</b>${i==1?D('ok',32):''}</div>`).join('')}</div></div>`
++F([['A',T('Rispondi','Answer')],['R',T('Avanti','Next')],['B',T('Esci','Leave')]],'+20 XP');
+const dg=[['web',T('Rete e socket TCP','Network and TCP sockets'),'ok',T('Funziona','Works')],['ports',T('Raw socket (ICMP)','Raw sockets (ICMP)'),'run',T('In prova…','Testing…')],['nfc','NFC','no',T('Da provare','Not tested')],['bluetooth','Bluetooth LE','no',T('Da provare','Not tested')],['usb',T('USB come tastiera','USB as keyboard'),'no',T('Da provare','Not tested')]];
+s.diagnostics=H('diagnostics',T('Diagnostica','Diagnostics'),T('Nessun dato lascia la console','No data leaves the console'))+`
+<div style="position:absolute;left:40px;top:92px;width:760px;display:grid;gap:10px">${dg.map(d=>`<div class="row box" style="grid-template-columns:48px 1fr 200px;height:98px;${d[2]=='run'?'background:#2A2540':''}">${I(d[0])}<div><b style="font:800 27px S">${d[1]}</b>${d[2]=='run'?'<div class="bar" style="margin-top:8px;background:#4B4470"><i style="width:45%"></i></div>':''}</div><span class="tag ${d[2]=='ok'?'ok':d[2]=='run'?'wa':'mu'}">${I(d[2]=='ok'?'ok':d[2]=='run'?'scan-start':'host-unknown',32,d[2]=='ok'?'#3DDC97':d[2]=='run'?'#FFB020':'#B3AAD0',d[2]=='ok'?'#3DDC97':d[2]=='run'?'#FFB020':'#B3AAD0')}${d[3]}</span></div>`).join('')}</div>
+<div class="say" style="position:absolute;left:850px;top:120px;width:390px">${T('“Vediamo cosa ti hanno lasciato acceso.”','“Let’s see what they left switched on.”')}</div>
+<div style="position:absolute;left:890px;bottom:64px">${S('scan',5)}</div>`
++F([['A',T('Avvia tutto','Run all')],['Y',T('Salva log','Save log')],['B',T('Indietro','Back')]]);
+document.body.innerHTML=Object.entries(s).map(([k,v])=>`<section id="${k}">${v}</section>`).join('');
+</script>

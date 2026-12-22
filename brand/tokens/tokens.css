@@ -1,0 +1,15 @@
+:root{
+  --faina-night: #12101C;
+  --faina-surface: #1D1930;
+  --faina-raised: #2A2540;
+  --faina-line: #4B4470;
+  --faina-cream: #F4E9D8;
+  --faina-muted: #B3AAD0;
+  --faina-amber: #FFB020;
+  --faina-amber-deep: #C9781A;
+  --faina-mint: #3DDC97;
+  --faina-coral: #FF5C5C;
+  --faina-font-ui: "Sofia Sans", system-ui, sans-serif;
+  --faina-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --faina-pixel: 4px;
+}

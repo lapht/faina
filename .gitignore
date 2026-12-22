@@ -28,3 +28,10 @@ crash-*
 leak-*
 timeout-*
 oom-*
+
+# Brand sources: local tools and previews
+/brand/source/node_modules/
+/brand/source/package-lock.json
+/brand/source/.venv/
+/brand/source/faces.png
+/brand/source/body.png
