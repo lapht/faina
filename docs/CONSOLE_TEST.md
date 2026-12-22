@@ -70,7 +70,7 @@ status and the code.
 | 4.1 | Academy → a lesson; scroll with D-pad and finger | Text readable at arm's length (Lite screen), scrolls | [ ] |
 | 4.2 | Y → quiz; answer one right, one wrong | Green/red feedback with explanation and source; final score; level/XP updated on home | [ ] |
 | 4.3 | Challenges → "The postcard" → Use in tool → copy the result → Answer | Flag accepted, "Solved" saved; still solved after restart | [ ] |
-| 4.4 | Toolbox → Hash → A, type "faina" with the console keyboard | SHA-256 shown (`7b4b...` not needed: any hex string of 64 characters) | [ ] |
+| 4.4 | Toolbox → Hash → A, type "faina" with the console keyboard | SHA-256 `1126371e49d03a87…eeb12f34` (64 hex characters) | [ ] |
 
 ## 5. Started from the album (2 min)
 
