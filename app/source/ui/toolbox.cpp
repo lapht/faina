@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Toolbox (the engine's offline tools) and the CTF-style challenges solved with it.
+#include <nlohmann/json.hpp>
+
 #include "faina/app/challenges.hpp"
 #include "faina/text.hpp"
 #include "faina/toolbox.hpp"
@@ -35,42 +37,78 @@ std::string displayable(const std::string& s) {
 
 bool printable(const std::string& s) { return sanitizeForDisplay(s, s.size() + 1) == s || s.find('\n') != std::string::npos; }
 
-std::string run(const std::string& tool, const std::string& input, std::size_t mode) {
-  if (input.empty()) return tr("app.toolbox.empty");
-  auto decoded = [](const Result<std::string>& r) {
-    if (!r) return tr(r.error());
-    if (printable(r.value())) return displayable(r.value());
-    return tr("app.toolbox.binary", {{"hex", toolbox::hexEncode(r.value())}});
+// What a tool shows, and the values the Copy action offers (label, value). Copied
+// values are sanitized like everything shown: they end up in the answer keyboard.
+struct ToolOutput {
+  std::string text;
+  std::vector<std::pair<std::string, std::string>> copies;
+};
+
+std::string copyable(const std::string& s) { return sanitizeForDisplay(s, 1024); }
+
+ToolOutput run(const std::string& tool, const std::string& input, std::size_t mode) {
+  if (input.empty()) return {tr("app.toolbox.empty"), {}};
+  auto result = [](const std::string& s) { return ToolOutput{s, {{"", copyable(s)}}}; };
+  auto decoded = [&](const Result<std::string>& r) {
+    if (!r) return ToolOutput{tr(r.error()), {}};
+    if (printable(r.value())) return ToolOutput{displayable(r.value()), {{"", copyable(r.value())}}};
+    std::string hex = toolbox::hexEncode(r.value());
+    return ToolOutput{tr("app.toolbox.binary", {{"hex", hex}}), {{"", hex}}};
   };
   if (tool == "hash") {
     auto h = toolbox::hash(toolbox::hashAlgorithms()[mode % toolbox::hashAlgorithms().size()], input);
-    return h ? h.value() : tr(h.error());
+    return h ? result(h.value()) : ToolOutput{tr(h.error()), {}};
   }
-  if (tool == "base64") return mode % 2 == 0 ? toolbox::base64Encode(input) : decoded(toolbox::base64Decode(input));
-  if (tool == "hex") return mode % 2 == 0 ? toolbox::hexEncode(input) : decoded(toolbox::hexDecode(input));
-  if (tool == "url") return mode % 2 == 0 ? toolbox::urlEncode(input) : decoded(toolbox::urlDecode(input));
+  if (tool == "base64") return mode % 2 == 0 ? result(toolbox::base64Encode(input)) : decoded(toolbox::base64Decode(input));
+  if (tool == "hex") return mode % 2 == 0 ? result(toolbox::hexEncode(input)) : decoded(toolbox::hexDecode(input));
+  if (tool == "url") return mode % 2 == 0 ? result(toolbox::urlEncode(input)) : decoded(toolbox::urlDecode(input));
   if (tool == "jwt") {
     auto j = toolbox::decodeJwt(input);
-    if (!j) return tr(j.error());
-    std::string out = tr("app.toolbox.jwt_result", {{"alg", j.value().algorithm},
-                                                    {"header", displayable(j.value().headerJson)},
-                                                    {"payload", displayable(j.value().payloadJson)}});
-    for (const auto& n : j.value().notes) out += "\n\n" + tr(n);
-    return out;
+    if (!j) return {tr(j.error()), {}};
+    ToolOutput o;
+    o.text = tr("app.toolbox.jwt_result", {{"alg", j.value().algorithm},
+                                           {"header", displayable(j.value().headerJson)},
+                                           {"payload", displayable(j.value().payloadJson)}});
+    for (const auto& n : j.value().notes) o.text += "\n\n" + tr(n);
+    // Each claim of the payload on its own, then the whole header and payload.
+    // Whole parts as compact one-line JSON (the keyboard takes one line).
+    auto compact = [](const std::string& s) {
+      auto v = nlohmann::json::parse(s, nullptr, false);
+      return v.is_discarded() ? s : v.dump();
+    };
+    auto payload = nlohmann::json::parse(j.value().payloadJson, nullptr, false);
+    if (payload.is_object())
+      for (auto it = payload.begin(); it != payload.end(); ++it)
+        o.copies.push_back({copyable(it.key()), copyable(it.value().is_string() ? it.value().get<std::string>() : it.value().dump())});
+    o.copies.push_back({tr("app.toolbox.field.payload"), copyable(compact(j.value().payloadJson))});
+    o.copies.push_back({tr("app.toolbox.field.header"), copyable(compact(j.value().headerJson))});
+    return o;
   }
   if (tool == "subnet") {
     auto s = subnetInfo(input);
-    if (!s) return tr(s.error());
+    if (!s) return {tr(s.error()), {}};
     const SubnetInfo& i = s.value();
-    return tr("app.toolbox.subnet", {{"network", i.cidr.str()},
-                                     {"mask", i.mask.str()},
-                                     {"broadcast", i.broadcast.str()},
-                                     {"first", i.firstHost ? i.firstHost->str() : "-"},
-                                     {"last", i.lastHost ? i.lastHost->str() : "-"},
-                                     {"usable", std::to_string(i.usableHosts)},
-                                     {"scope", tr(std::string("common.scope.") + scopeId(i.scope))}});
+    ToolOutput o;
+    o.text = tr("app.toolbox.subnet", {{"network", i.cidr.str()},
+                                       {"mask", i.mask.str()},
+                                       {"broadcast", i.broadcast.str()},
+                                       {"first", i.firstHost ? i.firstHost->str() : "-"},
+                                       {"last", i.lastHost ? i.lastHost->str() : "-"},
+                                       {"usable", std::to_string(i.usableHosts)},
+                                       {"scope", tr(std::string("common.scope.") + scopeId(i.scope))}});
+    o.copies = {{tr("app.toolbox.field.network"), i.cidr.str()}, {tr("app.toolbox.field.mask"), i.mask.str()},
+                {tr("app.toolbox.field.broadcast"), i.broadcast.str()}};
+    if (i.firstHost) o.copies.push_back({tr("app.toolbox.field.first"), i.firstHost->str()});
+    if (i.lastHost) o.copies.push_back({tr("app.toolbox.field.last"), i.lastHost->str()});
+    return o;
   }
   return {};
+}
+
+// Copies into Faina's own clipboard (the console keyboard has none) and says how to use it.
+void copyValue(const std::string& value) {
+  ctx().clipboard = value;
+  message(tr("app.toolbox.copied", {{"value", value}}));
 }
 
 bool hasModes(const std::string& t) { return t != "jwt" && t != "subnet"; }
@@ -141,8 +179,13 @@ class ToolScreen : public Screen {
     output_ = new Text("", size::body, col::cream(), Face::Mono);
     output_->setMarginTop(6);
     box->addView(output_);
+    copyRow_ = new Row("report", tr("app.toolbox.copy_row"), tr("app.toolbox.copy_row_sub"), new KeyCap("X"), 70);
+    copyRow_->setMarginTop(16);
+    copyRow_->setOnActivate([this] { copy(); });
+    box->addView(copyRow_);
     body_->addView(scroller(box));
     action(brls::BUTTON_A, "A", tr("app.nav.edit"), nullptr);
+    action(brls::BUTTON_X, "X", tr("app.nav.copy"), [this] { copy(); });
     action(brls::BUTTON_B, "B", tr("app.nav.back"), [this] { back(); });
     update();
   }
@@ -157,17 +200,39 @@ class ToolScreen : public Screen {
         tr("app.toolbox.input"), tr("app.toolbox.tool." + tool_ + "_sub"), 4096, input_);
   }
 
+  void copy() {
+    if (out_.copies.empty()) {
+      message(tr("app.toolbox.nothing_to_copy"));
+      return;
+    }
+    if (out_.copies.size() == 1) {
+      copyValue(out_.copies.front().second);
+      return;
+    }
+    std::vector<std::pair<std::string, std::function<void()>>> options;
+    for (const auto& c : out_.copies) {
+      std::string v = c.second;
+      std::string shown = v.size() > 48 ? v.substr(0, 45) + "..." : v;
+      options.push_back({c.first + ": " + shown, [v] { copyValue(v); }});
+    }
+    choose(tr("app.toolbox.copy_which"), std::move(options));
+  }
+
   void update() {
     inputRow_->setSubtitle(input_.empty() ? tr("app.toolbox.empty") : sanitizeForDisplay(input_, 160));
     if (modeRow_) modeRow_->setTitle(tool_ == "hash" ? tr("app.toolbox.algorithm", {{"name", modeName(tool_, mode_)}})
                                                      : tr("app.toolbox.mode", {{"mode", modeName(tool_, mode_)}}));
-    output_->setText(run(tool_, input_, mode_));
+    out_ = run(tool_, input_, mode_);
+    output_->setText(out_.text);
+    copyRow_->setVisibility(out_.copies.empty() ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
   }
 
   std::string tool_, input_;
   std::size_t mode_ = 0;
   Row *inputRow_ = nullptr, *modeRow_ = nullptr;
   Text* output_ = nullptr;
+  Row* copyRow_ = nullptr;
+  ToolOutput out_;
 };
 
 // ---- challenges -------------------------------------------------------------------------
@@ -279,9 +344,10 @@ class ChallengeScreen : public Screen {
     auto* tool = new Row(toolIcon(c_.tool), tr("app.nav.use_tool"), tr("app.toolbox.tool." + c_.tool), nullptr, 76);
     tool->setOnActivate([this] { pushTool(c_.tool, c_.inputs.empty() ? std::string() : c_.inputs.front()); });
     side->addView(tool);
-    auto* answer = new Row("ctf", tr("app.nav.enter_answer"), "", nullptr, 76);
-    answer->setOnActivate([this] { ask(); });
-    side->addView(answer);
+    answer_ = new Row("ctf", tr("app.nav.enter_answer"), "", nullptr, 76);
+    answer_->setOnActivate([this] { ask(); });
+    side->addView(answer_);
+    showClipboard();
     result_ = new brls::Box(brls::Axis::COLUMN);
     result_->setMarginTop(12);
     side->addView(result_);
@@ -294,9 +360,18 @@ class ChallengeScreen : public Screen {
   }
 
  private:
+  void resumed() override { showClipboard(); }  // back from the tool, maybe with a copied value
+
+  // The answer keyboard opens with what was copied in a tool, ready to confirm or edit.
+  void showClipboard() {
+    const std::string& c = ctx().clipboard;
+    answer_->setSubtitle(c.empty() ? tr("app.challenges.copy_hint")
+                                   : tr("app.challenges.pasted", {{"value", c.size() > 24 ? c.substr(0, 21) + "..." : c}}));
+  }
   void ask() {
     brls::Application::getImeManager()->openForText([this](std::string text) { check(text); }, tr("app.challenges.answer_header"),
-                                                     tr("challenge." + c_.id + ".title"), 128, "");
+                                                     tr("challenge." + c_.id + ".title"), 128,
+                                                     ctx().clipboard.size() <= 128 ? ctx().clipboard : std::string());
   }
   void check(const std::string& text) {
     bool ok = app::checkAnswer(c_, text);
@@ -308,6 +383,7 @@ class ChallengeScreen : public Screen {
   }
   app::Challenge c_;
   brls::Box* result_ = nullptr;
+  Row* answer_ = nullptr;
 };
 
 }  // namespace

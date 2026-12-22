@@ -29,6 +29,7 @@ struct AppContext {
   app::ScanConfig scanConfig;
   bool diagnosticRunning = false;
   std::map<std::string, app::DiagResult> diagResults;  // last result of each test, until the app closes
+  std::string clipboard;  // a tool result copied inside Faina, until the app closes (#69)
   std::vector<std::string> startupNotes;  // translated messages to show once (recovered files)
 };
 

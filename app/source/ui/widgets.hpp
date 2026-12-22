@@ -154,6 +154,8 @@ class Screen : public brls::Activity {
 // Modal confirmation drawn as a panel over a dimmed screen.
 void confirm(const std::string& title, const std::string& body, const std::string& yes, const std::string& no,
              std::function<void()> onYes);
+// A list of choices in a panel, one per row, plus Cancel (B also cancels).
+void choose(const std::string& title, std::vector<std::pair<std::string, std::function<void()>>> options);
 // Short message in a panel with one OK button.
 void message(const std::string& text);
 
