@@ -40,7 +40,7 @@ another host.
 
 ## Current state (keep this section true)
 
-- Works and is tested on PC (Linux in CI as a required check, macOS in CI as a non-blocking check): discovery, port scan, service
+- Works and is tested on PC (Linux in CI on every change; macOS by hand before each release): discovery, port scan, service
   identification, HTTP and TLS checks, toolbox, JSON export, English and Italian.
 - App (borealis): builds for Switch and for PC in CI; on PC every screen is opened in
   English and Italian against loopback test servers (job "App (PC)"). Nothing has been
@@ -54,9 +54,10 @@ another host.
 - Small, focused PRs. Conventional commit messages in English
   (`feat(core): ...`, `fix(cli): ...`, `docs: ...`).
 - CI must be green: build and tests on Linux, ASan/UBSan, the app on PC, translation
-  and signature checks, fuzz smoke run, `.nro` build. The macOS job also runs on every
-  PR but is not required, because its runners can queue for a long time
-  (`docs/decisions/0012-macos-ci-non-blocking.md`); check its result when it arrives.
+  and signature checks, fuzz smoke run, `.nro` build. macOS is not part of this CI: its hosted
+  runners can stay queued until GitHub cancels the job. The maintainer starts
+  `.github/workflows/macos.yml` by hand before each release
+  (`docs/decisions/0020-macos-manual.md`).
 - Add tests for parsers and anything that reads network data. Do not disable tests.
 - New findings: add the id to `core/src/findings.cpp`, English strings
   (`title`, `explain`, `fix`, optional `quip`) in `resources/i18n/en-US/finding.json`,

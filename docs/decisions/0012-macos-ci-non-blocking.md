@@ -1,5 +1,7 @@
 # 0012 macOS CI is non-blocking
 
+**Superseded by 0020** (macOS started by hand).
+
 **Context.** Hosted macOS runners (`macos-15`) stayed queued for more than 30 minutes
 several times and were then cancelled without starting, blocking every merge.
 

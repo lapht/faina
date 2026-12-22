@@ -126,7 +126,9 @@ and network sessions than starting it from the album. It writes only to
 Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`: build, tests, then a GitHub
 release with `faina.nro`, `faina-sd.zip` (contains `switch/faina/faina.nro`) and
 `SHA256SUMS`. Tags with a suffix such as `v0.1.0-alpha.1` become pre-releases.
-Checklist: [docs/RELEASING.md](docs/RELEASING.md).
+Checklist: [docs/RELEASING.md](docs/RELEASING.md). CI runs on Linux (and the Switch
+toolchain) for every change; the macOS build and tests are started by hand before
+each release (`.github/workflows/macos.yml`).
 
 ## Repository layout
 

@@ -24,7 +24,8 @@ All notable changes are listed here. The format follows
 - The `.nro` uses the Faina icon and carries the atlases, scenes and fonts in its romfs.
 - CI checks that the colour files match `brand/tokens.json` and that the built `.nro`
   contains the icon and the brand assets.
-- CI on Linux and macOS, sanitizers, fuzzing, `.nro` build; release workflow for `v*` tags.
+- CI on Linux, sanitizers, fuzzing, `.nro` build; macOS build and tests started by hand
+  before releases; release workflow for `v*` tags.
 
 - Mozilla's CA list (curl extract, pinned by date and SHA-256) in the `.nro` romfs, so
   the console can check certificate chains; `tools/update_ca_bundle.py` refreshes it.

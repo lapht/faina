@@ -1,0 +1,26 @@
+name: macOS
+
+# Started by hand only (Actions > macOS > Run workflow), on the commit to check:
+# hosted macOS runners can stay queued until GitHub cancels the job, so this is not
+# part of the CI on pushes and pull requests. Run it before every release tag
+# (docs/RELEASING.md, docs/decisions/0020-macos-manual.md).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: macOS (clang)
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install tools
+        run: brew list ninja >/dev/null 2>&1 || brew install ninja
+      - run: cmake --preset dev
+      - run: cmake --build --preset dev
+      - run: ctest --preset dev
