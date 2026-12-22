@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "faina/app/lesson.hpp"
 #include "ui/app_state.hpp"
 #include "ui/screens.hpp"
 #include "ui/widgets.hpp"
@@ -80,9 +81,48 @@ void tick() {
 
 bool scanFinished() { return ctx().scan && !ctx().scan->running(); }
 
+brls::ScrollingFrame* findScroller(brls::View* v) {
+  if (auto* s = dynamic_cast<brls::ScrollingFrame*>(v)) return s;
+  if (auto* b = dynamic_cast<brls::Box*>(v))
+    for (auto* c : b->getChildren())
+      if (auto* s = findScroller(c)) return s;
+  return nullptr;
+}
+
+// Scrolls the top screen's first scrolling frame (borealis clamps to the end).
+void scrollTo(float y) {
+  auto stack = brls::Application::getActivitiesStack();
+  if (stack.empty()) return;
+  if (auto* s = findScroller(stack.back()->getContentView())) s->setContentOffsetY(y, false);
+}
+
+// FAINA_SHOTS_LESSONS: every lesson, top to bottom, for checking the layout (#67).
+std::vector<Step> lessonSteps() {
+  std::vector<Step> steps = {
+      {"", [] {
+         ctx().settings.acceptedNotice = app::kNoticeVersion;
+         pop();
+         pushHome();
+       }, 600, nullptr}};
+  for (const auto& id : app::lessonOrder()) {
+    steps.push_back({"lesson-" + id + "-1", [id] { pushLesson(id); }, 900, nullptr});
+    for (int page = 2; page <= 4; ++page)
+      steps.push_back({"lesson-" + id + "-" + std::to_string(page), [page] { scrollTo(470.f * static_cast<float>(page - 1)); }, 500, nullptr});
+    steps.push_back({"", [] { pop(); }, 400, nullptr});
+  }
+  return steps;
+}
+
 }  // namespace
 
 void startScreenshotTour() {
+  if (std::getenv("FAINA_SHOTS_LESSONS")) {
+    g_steps = lessonSteps();
+    g_timer = new brls::RepeatingTimer();
+    g_timer->setCallback(tick);
+    g_timer->start(50);
+    return;
+  }
   g_steps = {
       {"notice", nullptr, 1500, nullptr},
       {"", [] {

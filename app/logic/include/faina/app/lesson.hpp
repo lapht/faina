@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 // Lessons are Markdown files (content/lessons/<locale>/<id>.md). The app shows a small
-// subset: "# heading", paragraphs, "- " bullets, "> " quotes; inline **bold**, *italic*
-// and `code` markers are removed. See docs/TRANSLATING.md.
+// subset: "# heading" (and deeper levels), paragraphs, "- " bullets, "1. " numbered
+// items, "> " quotes, ``` fenced code blocks and pipe tables (| a | b |, header row
+// and |---| separator). Inline **bold**, *italic* and `code` markers are removed,
+// except inside code blocks, which keep their lines as written. See docs/TRANSLATING.md.
 
 #include <string>
 #include <vector>
@@ -10,8 +12,11 @@
 namespace faina::app {
 
 struct LessonBlock {
-  enum class Kind { Heading, Paragraph, Bullet, Quote } kind = Kind::Paragraph;
-  std::string text;
+  enum class Kind { Heading, Paragraph, Bullet, Numbered, Quote, Code, Table } kind = Kind::Paragraph;
+  std::string text;    // Code: the lines joined with '\n'; Table: empty
+  int level = 0;       // Heading: number of '#' (the first "# " line is the title)
+  std::string number;  // Numbered: "1.", "2."...
+  std::vector<std::vector<std::string>> rows;  // Table: rows[0] is the header; cells already stripped
 };
 
 struct Lesson {

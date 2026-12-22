@@ -6,7 +6,7 @@ Starts fake services on 127.0.0.1 (Telnet, FTP, SSH, HTTP), runs the app under a
 virtual X server with FAINA_SHOTS set, so the app's own tour (app/source/ui/shots.cpp)
 scans them and visits each screen, then converts the frames to PNG.
 
-Usage: tools/app_shots.py build/app/app/faina OUT_DIR [--locale en-US|it ...]
+Usage: tools/app_shots.py build/app/app/faina OUT_DIR [--locale en-US|it ...] [--lessons]
 Needs: Xvfb and Mesa (software OpenGL). Talks only to 127.0.0.1.
 """
 import argparse
@@ -75,6 +75,7 @@ def main():
     ap.add_argument("app")
     ap.add_argument("out")
     ap.add_argument("--locale", action="append", default=None)
+    ap.add_argument("--lessons", action="store_true", help="every lesson, scrolled page by page, instead of the tour")
     args = ap.parse_args()
     locales = args.locale or ["en-US", "it"]
     servers = [
@@ -96,6 +97,8 @@ def main():
             env = dict(os.environ, DISPLAY=display, LIBGL_ALWAYS_SOFTWARE="1", FAINA_SHOTS=work, FAINA_DATA_DIR=data,
                        FAINA_LOCALE=loc, FAINA_SCAN_TARGET="127.0.0.1/32", FAINA_GATEWAY="127.0.0.1",
                        FAINA_SCAN_PORTS=ports)
+            if args.lessons:
+                env["FAINA_SHOTS_LESSONS"] = "1"
             cmd = [os.path.abspath(args.app)]
             if shutil.which("dbus-run-session"):  # borealis asks the session bus for a screensaver inhibitor
                 cmd = ["dbus-run-session", "--"] + cmd
