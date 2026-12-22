@@ -60,8 +60,8 @@ per nascondersi. Non contiene software, chiavi o firmware di Nintendo e non vi r
 - I report delle scansioni salvati contengono gli indirizzi dei tuoi dispositivi: non
   pubblicarli.
 - Faina 0.1.0 è provata su una sola console (una Switch Lite con firmware 20.0.1 e
-  Atmosphère 1.9.0). I tipi di dispositivo sono ipotesi e possono essere sbagliati, e
-  una scansione non si ferma da sola se la console va in standby.
+  Atmosphère 1.9.0); le due correzioni della 0.1.1 sono provate solo su PC. I tipi di
+  dispositivo sono ipotesi e possono essere sbagliati.
 
 ## È fatta da Nintendo?
 

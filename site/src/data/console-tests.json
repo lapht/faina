@@ -4,5 +4,5 @@
     { "console": "Switch Lite", "firmware": "20.0.1", "atmosphere": "1.9.0", "faina": "v0.1.0-alpha.2", "result": "partial_no_scan" },
     { "console": "Switch Lite", "firmware": "20.0.1", "atmosphere": "1.9.0", "faina": "v0.1.0-alpha.3", "result": "passed_known_limits" }
   ],
-  "planned": null
+  "planned": { "console": "Switch Lite", "firmware": "20.0.1", "atmosphere": "1.9.0", "faina": "v0.1.1" }
 }

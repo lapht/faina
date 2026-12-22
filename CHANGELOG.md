@@ -6,6 +6,11 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-22
+
+Fixes the two known limits of 0.1.0. Builds for Switch and is tested on PC; the console
+test of these fixes is #80.
+
 ### Fixed
 - Device kind: computers that announce AirPlay are no longer shown as "TV or speaker"
   when they also share files or allow remote login, and a NAS that also serves RTSP is
@@ -14,6 +19,9 @@ All notable changes are listed here. The format follows
   watches the clocks, so a scan stops as *Interrupted* ("The console went to sleep")
   after wake-up instead of carrying on. The scan screen and the saved notes say which
   of the two noticed it (#75, decision 0023).
+
+### Changed
+- `docs/CONSOLE_TEST.md` section 10 checks the 0.1.1 fixes.
 
 ## [0.1.0] - 2026-12-22
 

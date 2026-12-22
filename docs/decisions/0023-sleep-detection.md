@@ -23,8 +23,10 @@ The saved notes say which signal stopped the scan (`note.sleep_resume`,
 `note.sleep_clock`), and the scan screen shows it, so a console test tells which one
 works.
 
-**Accepted risks.** The HOME menu does not stop a scan: the app runs with
-`AppletFocusHandlingMode_NoSuspend` (borealis), so its threads keep running. A wall
+**Accepted risks.** borealis sets `AppletFocusHandlingMode_NoSuspend`, so the HOME
+menu should not pause the app and a scan should go on behind it; this is not checked on
+a console. If HOME does pause it for more than 10 s, the scan stops as *Interrupted*,
+which is right: its connections were frozen too. A wall
 clock corrected forward by more than 10 s during a scan (a network time sync on a
 console with a wrong clock) also stops it as *Interrupted*; the scan can be started
 again. A PC that suspends behaves like a console that sleeps.
