@@ -69,8 +69,8 @@ cmake --build --preset dev
 ctest --preset dev
 ```
 
-Other presets: `release`, `asan` (AddressSanitizer + UBSan), `mbedtls2` (tests against
-mbedTLS 2.28, the version the Switch build uses), `fuzz` (clang + libFuzzer).
+Other presets: `release`, `asan` (AddressSanitizer + UBSan, with mbedTLS built in the
+Switch configuration), `fuzz` (clang + libFuzzer).
 
 On Linux, ICMP without root needs `net.ipv4.ping_group_range` to include your group
 (most distributions allow it by default). Without it, discovery uses the other methods.

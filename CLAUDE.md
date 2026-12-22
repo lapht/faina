@@ -9,12 +9,12 @@ lessons and translations. The borealis UI and the website come later.
 
 ```sh
 cmake --preset dev && cmake --build --preset dev && ctest --preset dev    # gcc/clang, Debug, -Werror
-cmake --preset asan && cmake --build --preset asan && ctest --preset asan # ASan + UBSan
-cmake --preset mbedtls2 && cmake --build --preset mbedtls2 && ctest --preset mbedtls2  # mbedTLS 2.28 like Switch
+cmake --preset asan && cmake --build --preset asan && ctest --preset asan # ASan + UBSan, Switch mbedTLS config
 cmake --preset fuzz && cmake --build --preset fuzz                        # clang + libFuzzer, targets in build/fuzz/tests/fuzz
 python3 tools/check_i18n.py                                               # translations
 python3 tools/check_tokens.py                                             # brand colours
 python3 tools/nro_assets.py build/switch/faina.nro --list                 # .nro icon and romfs
+python3 tools/check_link_map.py build/switch/faina.map                    # one mbedTLS (3.6) in the .nro
 build/dev/cli/faina-cli signatures check                                  # signatures
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" -w /src devkitpro/devkita64:20260219 \
   sh -c 'cmake -S . -B build/switch -G Ninja -DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/Switch.cmake -DCMAKE_BUILD_TYPE=Release && cmake --build build/switch'
@@ -46,7 +46,9 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" -w /src d
 - Switch constraints: `bsd:u` allows `SOCK_RAW` only for IPv4 ICMP; libnx defaults to 3
   BSD sessions, so never block in socket calls; `fcntl` only as `F_SETFL, O_NONBLOCK`;
   no `socketpair`. Verify libnx APIs in its headers/sources, not from memory.
-- mbedTLS: code must build with 3.6 (PC) and 2.28 (devkitPro portlibs).
+- mbedTLS 3.6 LTS everywhere, built from the pinned tarball; on Switch with
+  `cmake/mbedtls/switch_config.h`. Never link the portlibs mbedTLS 2.28 (or portlibs
+  libraries that pull it in, such as curl). See decision 0014.
 - Never claim something "works on Switch": say it builds for Switch / is tested on PC.
   The maintainer tests on hardware.
 - Tests only use servers on 127.0.0.1 that they start. No real network data in the repo

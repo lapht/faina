@@ -1,5 +1,7 @@
 # 0002 mbedTLS versions
 
+**Superseded by 0014** (mbedTLS 3.6 on Switch too).
+
 **Context.** The devkitPro portlibs (`devkitpro/devkita64:20260219`) ship
 `switch-mbedtls 2.28.10`. The 2.28 branch reached end of life (last release 2.28.10).
 Current LTS is 3.6 (3.6.8 at the time of writing); 4.x removes the legacy APIs.

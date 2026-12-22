@@ -104,6 +104,8 @@ std::vector<CertInfo> parseCertificateChain(const std::string& pemOrDer);
 // True if `now` lies in a window that a correctly set clock could show:
 // not before this build was made, not absurdly far after it.
 bool isClockPlausible(std::int64_t now);
+// The linked mbedTLS, e.g. "3.6.8" (shown by the app's diagnostics).
+std::string tlsLibraryVersion();
 std::int64_t buildEpoch();
 
 // RFC 6125 host name check against a certificate (SAN first; CN only when there are no DNS SANs).

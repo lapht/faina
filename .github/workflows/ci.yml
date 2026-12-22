@@ -49,6 +49,7 @@ jobs:
       - run: cmake --build --preset dev
       - run: ctest --preset dev
 
+  # Also builds mbedTLS with the Switch configuration (cmake/mbedtls/switch_config.h).
   sanitizers:
     name: ASan + UBSan
     runs-on: ubuntu-24.04
@@ -61,18 +62,6 @@ jobs:
       - run: cmake --preset asan
       - run: cmake --build --preset asan
       - run: ctest --preset asan
-
-  mbedtls2:
-    name: mbedTLS 2.28 (Switch version)
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: sudo apt-get update && sudo apt-get install -y ninja-build
-      - run: cmake --preset mbedtls2
-      - run: cmake --build --preset mbedtls2
-      - run: ctest --preset mbedtls2
 
   fuzz:
     name: Fuzz (smoke)
@@ -130,6 +119,8 @@ jobs:
         run: |
           cmake -S . -B build/switch -G Ninja -DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/Switch.cmake -DCMAKE_BUILD_TYPE=Release
           cmake --build build/switch
+      - name: Check that only the pinned mbedTLS 3.6 is linked
+        run: python3 tools/check_link_map.py build/switch/faina.map
       - name: Check icon and romfs
         run: |
           python3 tools/nro_assets.py build/switch/faina.nro --icon build/switch/icon.jpg \

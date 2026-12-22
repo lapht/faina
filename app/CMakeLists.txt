@@ -4,6 +4,9 @@
 add_executable(faina_app source/main.cpp source/platform_switch.cpp)
 target_link_libraries(faina_app PRIVATE faina_core)
 target_compile_options(faina_app PRIVATE -Wall -Wextra)
+# Link map: CI checks with tools/check_link_map.py that no library comes from the
+# devkitPro portlibs mbedTLS 2.28 (docs/decisions/0014-mbedtls-36-on-switch.md).
+target_link_options(faina_app PRIVATE "LINKER:-Map=${CMAKE_BINARY_DIR}/faina.map")
 set_target_properties(faina_app PROPERTIES OUTPUT_NAME faina)
 
 # romfs: translation files (borealis layout), lessons, signatures and the artwork the

@@ -85,9 +85,11 @@ def http_reply(headers):
     return fn
 
 
-def tls_context(name):
+def tls_context(name, only13=False):
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.load_cert_chain(os.path.join(CERTS, name + ".crt"), os.path.join(CERTS, name + ".key"))
+    if only13:
+        ctx.minimum_version = ssl.TLSVersion.TLSv1_3
     return ctx
 
 
@@ -136,6 +138,7 @@ def setUpModule():
     SERVERS["https"] = tcp_server(http_reply(hardened), tls_context("good"))
     SERVERS["expired"] = tcp_server(http_reply("200 OK"), tls_context("expired"))
     SERVERS["wrongname"] = tcp_server(http_reply("200 OK"), tls_context("wrongname"))
+    SERVERS["tls13"] = tcp_server(http_reply("200 OK"), tls_context("good", only13=True))
     SERVERS["tls10"] = tcp_server(tls10_only)
     SERVERS["mdns"] = udp_server(mdns_reply)
     SERVERS["ssdp"] = udp_server(ssdp_reply)
@@ -217,6 +220,19 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("127.0.0.1", c["chain"][0]["ip_addresses"])
         self.assertFalse({"tls_cert_expired", "tls_cert_name_mismatch", "tls_chain_untrusted", "tls_cert_self_signed",
                           "tls_ssl3_accepted", "tls_legacy_accepted"} & ids(rep), ids(rep))
+
+    def test_tls13_only_server(self):
+        # mbedTLS 3.6 with PSA (also in the Switch configuration, asan preset) must
+        # read the certificate of a server that refuses TLS 1.2.
+        _, rep = cli("tls", f"localhost:{port('tls13')}", "--ca-file", os.path.join(CERTS, "ca.crt"))
+        t = rep["tls"][0]
+        versions = {v["version"]: v["support"] for v in t["versions"]}
+        self.assertEqual(versions["tls1.3"], "accepted")
+        self.assertNotEqual(versions["tls1.2"], "accepted")
+        c = t["certificate"]
+        self.assertTrue(c["handshake_ok"], c)
+        self.assertEqual(c["negotiated_version"], "TLSv1.3")
+        self.assertEqual(c["trust"], "trusted")
 
     def test_tls_expired_self_signed(self):
         out, rep = cli("tls", f"localhost:{port('expired')}", "--ca-file", os.path.join(CERTS, "ca.crt"), "--no-versions")

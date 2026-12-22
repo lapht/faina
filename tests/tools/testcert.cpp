@@ -13,11 +13,7 @@
 #include <mbedtls/pk.h>
 #include <mbedtls/version.h>
 #include <mbedtls/x509_crt.h>
-#if MBEDTLS_VERSION_MAJOR >= 3
 #include <psa/crypto.h>
-#else
-#include <mbedtls/bignum.h>
-#endif
 
 #include <cstdio>
 #include <fstream>
@@ -79,16 +75,8 @@ std::string makeCert(const Spec& s, mbedtls_pk_context& subjectKey, mbedtls_pk_c
   mbedtls_x509write_crt_set_subject_name(&crt, s.subject.c_str());
   mbedtls_x509write_crt_set_issuer_name(&crt, s.issuer.c_str());
   mbedtls_x509write_crt_set_validity(&crt, s.notBefore.c_str(), s.notAfter.c_str());
-#if MBEDTLS_VERSION_MAJOR >= 3
   unsigned char serial[1] = {static_cast<unsigned char>(s.serial)};
   mbedtls_x509write_crt_set_serial_raw(&crt, serial, 1);
-#else
-  mbedtls_mpi serial;
-  mbedtls_mpi_init(&serial);
-  mbedtls_mpi_lset(&serial, s.serial);
-  mbedtls_x509write_crt_set_serial(&crt, &serial);
-  mbedtls_mpi_free(&serial);
-#endif
   mbedtls_x509write_crt_set_basic_constraints(&crt, s.isCa ? 1 : 0, s.isCa ? 0 : -1);
   if (s.isCa) {
     mbedtls_x509write_crt_set_key_usage(&crt, MBEDTLS_X509_KU_KEY_CERT_SIGN | MBEDTLS_X509_KU_CRL_SIGN);
@@ -113,9 +101,7 @@ int main(int argc, char** argv) {
     return 2;
   }
   std::string dir = argv[1];
-#if MBEDTLS_VERSION_MAJOR >= 3
   psa_crypto_init();
-#endif
   mbedtls_entropy_init(&g_entropy);
   mbedtls_ctr_drbg_init(&g_drbg);
   const char pers[] = "faina-testcert";
