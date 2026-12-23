@@ -292,6 +292,8 @@ class CaseScreen : public PaneScreen {
     addSection(tr("case.section.case"));
     addRow("report", tr("case.export"), tr("case.export_sub"), [this] { exportCase(); }, [this] { showText(tr("case.export_about")); }, 70);
     addRow("language", tr("case.rename"), caseTitle(case_), [this] { rename(); }, [this] { showText(tr("case.privacy_notice")); }, 70);
+    addRow("info", tr(case_.revealValues ? "case.values_kept" : "case.values_masked"), tr("case.values_sub"),
+           [this] { toggleReveal(); }, [this] { showText(tr("case.values_about")); }, 70);
     addRow("risk", tr("case.delete"), tr("case.delete_sub"), [this] { deleteCase(); }, [this] { showText(tr("case.privacy_notice")); }, 70);
     focusRow(focus);
   }
@@ -418,6 +420,18 @@ class CaseScreen : public PaneScreen {
           rebuild(focused_);
         },
         tr("case.rename"), tr("case.title_hint"), static_cast<int>(app::kMaxCaseTitleBytes), case_.title);
+  }
+
+  void toggleReveal() {
+    auto apply = [this] {
+      case_.revealValues = !case_.revealValues;
+      case_.updatedAt = caseNow();
+      persist();
+      rebuild(focused_);
+    };
+    // Keeping values is a choice the user confirms; masking again needs no confirmation.
+    if (case_.revealValues) apply();
+    else confirm(tr("case.values_kept"), tr("case.values_confirm"), tr("case.values_keep"), tr("hints.cancel"), apply);
   }
 
   void exportCase() {
@@ -609,6 +623,27 @@ std::string addReportToCase(const std::string& id, const std::string& reportJson
   }
   if (!saveCase(c, from)) return {};
   return c.id;
+}
+
+void saveInspection(const std::string& tool, const std::function<app::ojson(bool reveal)>& build, const std::string& newTitle) {
+  chooseCaseFor(tr("case.save_result"), [tool, build, newTitle](const std::string& id) {
+    app::Case c;
+    int from = app::kCaseSchemaVersion;
+    if (id.empty()) {
+      c = newCaseNow(newTitle);
+    } else {
+      app::CaseLoad l = caseStore().load(id);
+      if (!l.value) {
+        message(tr(l.error));
+        return;
+      }
+      c = *l.value;
+      from = l.fromVersion;
+    }
+    // Personal values follow the case's choice (masked unless the user keeps them, #28).
+    c.addInspection(tool, build(c.revealValues), caseNow());
+    if (saveCase(c, from)) message(tr("case.result_saved", {{"title", caseTitle(c)}}));
+  });
 }
 
 void chooseCaseFor(const std::string& what, std::function<void(const std::string& id)> then) {

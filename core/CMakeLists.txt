@@ -46,6 +46,7 @@ add_library(faina_core STATIC
   src/tls_cert.cpp
   src/tls_hello.cpp
   src/toolbox.cpp
+  src/upnp.cpp
   ${CMAKE_CURRENT_BINARY_DIR}/version.cpp)
 
 if(FAINA_SWITCH)

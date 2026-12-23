@@ -1,0 +1,53 @@
+{
+  "lesson": "upnp-port-mapping",
+  "questions": [
+    {
+      "id": "who",
+      "question": "With UPnP IGD, who can usually ask the router to forward a port?",
+      "choices": [
+        "Only the router's administrator, with a password",
+        "Any program on any device of the local network",
+        "Only devices on the guest network"
+      ],
+      "answer": 1,
+      "explain": "IGD has no authentication by default: any local device can add mappings, which is why the list is worth reading.",
+      "source": "UPnP Forum, WANIPConnection:2 Service Template (security considerations)"
+    },
+    {
+      "id": "reachable",
+      "question": "The router lists a mapping for port 8080. What does that prove?",
+      "choices": [
+        "The service is reachable from the Internet",
+        "The router would forward traffic on 8080 to that device, if it reached the router",
+        "Someone attacked the router"
+      ],
+      "answer": 1,
+      "explain": "A mapping is the router's intent. CGNAT, a sleeping device or a firewall can still stop the traffic; only a test from outside proves reachability.",
+      "source": "RFC 6598 (shared address space for CGNAT); UPnP IGD WANIPConnection AddPortMapping semantics"
+    },
+    {
+      "id": "end",
+      "question": "How does Faina know it has read the whole list?",
+      "choices": [
+        "It asks for the next index until the router answers with error 713 (SpecifiedArrayIndexInvalid)",
+        "It reads a total count first",
+        "It stops after 10 entries"
+      ],
+      "answer": 0,
+      "explain": "GetGenericPortMappingEntry has no count: clients walk the indexes until error 713. Faina also stops at a limit, in case a router never ends.",
+      "source": "UPnP Forum, WANIPConnection:1 Service, GetGenericPortMappingEntry, error 713"
+    },
+    {
+      "id": "defend",
+      "question": "Nothing at home needs automatic port forwarding. What is the simplest defence?",
+      "choices": [
+        "Turn off UPnP port mapping on the router",
+        "Change the Wi-Fi password",
+        "Restart the router every day"
+      ],
+      "answer": 0,
+      "explain": "Without IGD, devices cannot open ports by themselves; forward by hand the few you really need.",
+      "source": "UPnP Forum, WANIPConnection:2 Service Template (security considerations)"
+    }
+  ]
+}

@@ -156,5 +156,13 @@
     "notes": "Note",
     "none": "Nessuna.",
     "inspections": "Risultati degli strumenti"
-  }
+  },
+  "save_result": "Salva in un caso",
+  "result_saved": "Salvato in \"{title}\".",
+  "values_masked": "Valori personali: nascosti",
+  "values_kept": "Valori personali: conservati",
+  "values_sub": "Nomi e numeri di serie dagli strumenti di rete",
+  "values_about": "Strumenti come \"Cosa rivelano i dispositivi\" trovano nomi, numeri di serie e descrizioni. Di base un caso ne conserva solo la lunghezza, non il valore, e le esportazioni fanno lo stesso. Puoi scegliere di conservarli in questo caso; i valori salvati prima restano come sono.",
+  "values_confirm": "Conservare in chiaro i valori personali (nomi, numeri di serie, descrizioni) in questo caso e nelle sue esportazioni? I casi non sono cifrati.",
+  "values_keep": "Conservali"
 }

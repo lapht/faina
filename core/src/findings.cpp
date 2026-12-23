@@ -17,6 +17,10 @@ const std::vector<FindingInfo>& findingCatalog() {
       // Discovery
       {"upnp_present", Severity::Info, "local-discovery", {"server"}},
       {"mdns_services", Severity::Info, "local-discovery", {"count"}},
+      // UPnP port mappings (#25)
+      {"upnp_mappings_readable", Severity::Info, "upnp-port-mapping", {"count"}},
+      {"upnp_mapping", Severity::Low, "upnp-port-mapping", {"protocol", "external", "client", "internal", "description"}},
+      {"upnp_mapping_sensitive", Severity::Medium, "upnp-port-mapping", {"protocol", "external", "client", "internal", "description"}},
       // HTTP
       {"http_no_https_redirect", Severity::Medium, "https-redirect", {"port"}},
       {"http_hsts_missing", Severity::Medium, "http-security-headers", {}},

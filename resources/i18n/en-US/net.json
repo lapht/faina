@@ -8,6 +8,12 @@
       "sub": "Notice when a certificate changes",
       "about": "Faina remembers the certificates of the services you choose and tells you when one changes, and exactly how: renewed, new key, new issuer, now self-signed.",
       "learn": "Trust on first use, fingerprints, certificate rotation, man-in-the-middle."
+    },
+    "upnp": {
+      "title": "UPnP port mappings",
+      "sub": "What the router forwards, and to whom",
+      "about": "Asks the router which ports it forwards from the Internet to devices at home, using the read-only UPnP listing. Nothing is added, changed or deleted.",
+      "learn": "NAT, port forwarding, UPnP, exposure of services."
     }
   }
 }

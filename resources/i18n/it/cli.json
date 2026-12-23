@@ -20,7 +20,9 @@
     "tcp": "TCP",
     "portscan": "Port scan",
     "identify": "Riconoscimento servizi",
-    "tls_versions": "Versioni TLS"
+    "tls_versions": "Versioni TLS",
+    "upnp_search": "Cerco il router (SSDP)",
+    "upnp_list": "Leggo gli inoltri"
   },
   "discover": {
     "start": "Cerco host in {network} ({count} indirizzi)...",

@@ -8,6 +8,12 @@
       "sub": "Accorgiti quando un certificato cambia",
       "about": "Faina ricorda i certificati dei servizi che scegli e ti dice quando uno cambia, e come: rinnovato, chiave nuova, emittente nuovo, ora autofirmato.",
       "learn": "Fiducia al primo uso, impronte, rotazione dei certificati, man-in-the-middle."
+    },
+    "upnp": {
+      "title": "Inoltri UPnP",
+      "sub": "Cosa inoltra il router, e a chi",
+      "about": "Chiede al router quali porte inoltra da Internet ai dispositivi di casa, con l'elenco UPnP in sola lettura. Non aggiunge, non cambia e non cancella nulla.",
+      "learn": "NAT, inoltro delle porte, UPnP, esposizione dei servizi."
     }
   }
 }

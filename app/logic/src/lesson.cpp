@@ -156,7 +156,7 @@ const std::vector<std::string>& lessonOrder() {
       "subnets",          "local-discovery",       "port-scanning",       "service-identification",
       "exposed-services", "cleartext-protocols",   "version-disclosure",  "https-redirect",
       "http-security-headers", "tls-versions",     "certificates",        "encoding-and-hashing",
-      "jwt"};
+      "jwt",              "upnp-port-mapping"};
   return order;
 }
 

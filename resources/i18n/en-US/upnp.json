@@ -1,0 +1,67 @@
+{
+  "title": "UPnP port mappings",
+  "read_only": "Read only: Faina asks the router for its list and never adds, changes or deletes a mapping.",
+  "start": "Ask the router",
+  "start_sub": "Find it with SSDP, then read its port mappings",
+  "stop": "Stop",
+  "searching": "Looking for the router...",
+  "reading": "Reading entry {count}",
+  "about_title": "What this does",
+  "about": "Faina looks for your router with SSDP, reads its description and asks for each port mapping with GetGenericPortMappingEntry until the router says the list ended. It only talks to the router your network gives you.",
+  "reachable_title": "Forwarded is not reachable",
+  "reachable": "A mapping says what the router would do with traffic on that port. Whether someone on the Internet really gets through also depends on your provider (many put customers behind their own NAT), on the device being on, and on firewalls. Faina sees the router from inside and cannot test from the Internet. None of this is visible to the Internet just because Faina read it.",
+  "reachable_short": "This is what the router says it would forward. It does not prove that the port is reachable from the Internet.",
+  "count": "{count} mapping(s)",
+  "truncated_short": "list cut short",
+  "section": {
+    "mappings": "Mappings"
+  },
+  "mapping_title": "{protocol} {external} → {client}:{internal}",
+  "mapping_about": "The router sends {protocol} traffic arriving on external port {external} to {client}, port {internal}.",
+  "description": "Description: {text}",
+  "no_description": "no description",
+  "permanent": "permanent",
+  "lease": "expires in about {minutes} min",
+  "disabled": "disabled",
+  "remote_only": "Only for traffic from {host}.",
+  "behind": "Behind it, in the last scan",
+  "link_no_scan": "No scan in this session: run one to see which device and service this is.",
+  "link_unknown_host": "The last scan did not see this device: it may be off, or not answer probes.",
+  "link_service": "{host}: {service} {product}",
+  "link_open": "{host}: port {port} open, service not identified.",
+  "link_closed": "{host}: port {port} was not open in the last scan.",
+  "router": "Router",
+  "router_line": "Address {address}",
+  "lesson": "Lesson: UPnP port mapping",
+  "lesson_sub": "NAT, forwarding and what \"reachable\" means",
+  "save_case": "Save to a case",
+  "save_case_sub": "Keep this list to compare later",
+  "save_case_about": "The list is saved in a case; descriptions are hidden unless the case keeps personal values.",
+  "status": {
+    "listed": {
+      "title": "Mappings listed",
+      "short": "listed",
+      "about": "The router gave its list. An empty list is a result too: nothing is forwarded by UPnP right now."
+    },
+    "refused": {
+      "title": "The router refused",
+      "short": "refused",
+      "about": "The router answers UPnP but does not let this device read the mappings. This is not the same as \"no open ports\": Faina cannot see them."
+    },
+    "not_supported": {
+      "title": "Not supported",
+      "short": "not supported",
+      "about": "The router does not offer UPnP port mapping, or not a way to list it. This is not the same as \"no open ports\": ports forwarded by hand in the router are not listed here."
+    },
+    "no_gateway": {
+      "title": "No UPnP router found",
+      "short": "no router",
+      "about": "Nobody answered the search for an Internet gateway. UPnP is probably off on the router. Ports forwarded by hand in the router's settings are not visible this way."
+    },
+    "failed": {
+      "title": "Could not read the list",
+      "short": "failed",
+      "about": "Something went wrong while talking to the router. See the details below."
+    }
+  }
+}
