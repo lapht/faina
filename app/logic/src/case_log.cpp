@@ -517,8 +517,18 @@ bool CaseStore::remove(const std::string& id) {
   return !readFile(path) && !readFile(path + ".bak") && !readFile(path + ".tmp");
 }
 
+// Every case and every export; the trust ledger kept in the same folder stays (it has
+// its own "stop following" and is removed by "Delete all data").
 bool CaseStore::removeAll() {
-  bool ok = removeTree(dir());
+  bool ok = true;
+  for (const auto& name : listFiles(dir())) {
+    std::string id;
+    std::string base = name.substr(0, std::min<std::size_t>(name.size(), 21));
+    if (caseFileName(base, id)) {
+      std::remove(joinPath(dir(), name).c_str());
+      ok = !readFile(joinPath(dir(), name)) && ok;
+    }
+  }
   return removeTree(joinPath(dataDir_, kExports)) && ok;
 }
 
