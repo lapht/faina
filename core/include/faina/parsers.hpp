@@ -41,13 +41,15 @@ std::optional<HttpHead> parseHttpHead(std::string_view data);
 // True once `data` contains the end of an HTTP head (or exceeds the limit).
 bool httpHeadComplete(std::string_view data);
 
-// ---- DNS (mDNS responses) --------------------------------------------------
+// ---- DNS (mDNS responses and unicast DNS answers) ---------------------------
 struct DnsRecord {
+  enum class Section { Answer, Authority, Additional };
+  Section section = Section::Answer;
   std::string name;
   std::uint16_t type = 0;   // 1=A, 12=PTR, 16=TXT, 33=SRV
   std::uint16_t rclass = 0;
   std::uint32_t ttl = 0;
-  std::string target;       // PTR/SRV target name
+  std::string target;       // PTR/SRV/CNAME target name
   std::optional<Ipv4> a;    // A record
   std::uint16_t port = 0;   // SRV
   // TXT: the character-strings as received (raw, untrusted), at most kMaxTxtStrings.
@@ -71,6 +73,12 @@ struct DnsMessage {
   std::uint16_t id = 0;
   std::uint16_t flags = 0;
   std::vector<std::string> questions;
+  std::vector<std::uint16_t> questionTypes;  // QTYPE of each question
+  bool response() const { return (flags & 0x8000) != 0; }
+  bool authoritative() const { return (flags & 0x0400) != 0; }
+  bool truncated() const { return (flags & 0x0200) != 0; }
+  bool recursionAvailable() const { return (flags & 0x0080) != 0; }
+  int rcode() const { return flags & 0x000F; }  // 0 NOERROR, 2 SERVFAIL, 3 NXDOMAIN, 5 REFUSED
   std::vector<DnsRecord> records;  // answers + authority + additional
 };
 
@@ -79,6 +87,8 @@ constexpr std::size_t kMaxDnsRecords = 64;
 std::optional<DnsMessage> parseDnsMessage(const std::uint8_t* data, std::size_t len);
 // Builds a query with the "unicast response" bit set (RFC 6762 section 5.4).
 std::string buildMdnsQuery(const std::string& name, std::uint16_t type);
+// A unicast DNS query (RFC 1035) with recursion desired; "" if the name is invalid.
+std::string buildDnsQuery(std::uint16_t id, const std::string& name, std::uint16_t type);
 
 // ---- TLS records -----------------------------------------------------------
 enum class TlsReplyKind { Incomplete, ServerHello, HelloRetryRequest, Alert, NotTls };

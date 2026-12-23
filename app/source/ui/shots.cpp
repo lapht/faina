@@ -197,6 +197,14 @@ void startScreenshotTour() {
       {"", [] { activateFocus(); }, 1500, [] { return !job("privacy").running(); }},
       {"privacy-listed", nullptr, 700, nullptr},
       {"", [] { pop(); }, 400, nullptr},
+      {"dns", [] {
+         setDnsTourNames({"nas.home.arpa", "www.example.com"});
+         if (const char* o = std::getenv("FAINA_DNS_OTHER")) setDnsTourOther(o);
+         pushDns();
+       }, 700, nullptr},
+      {"", [] { startDnsTour(); }, 1500, [] { return !job("dns").running(); }},
+      {"dns-results", nullptr, 700, nullptr},
+      {"", [] { pop(); }, 400, nullptr},
       {"trust", [] { writeTourLedger(); pushTrust(); }, 900, nullptr},
       {"", [] { pop(); }, 400, nullptr},
       {"trust-changed", [] { pushTrust(4); }, 900, nullptr},

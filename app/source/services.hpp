@@ -8,9 +8,11 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "faina/app/diagnostics.hpp"
 #include "faina/app/memory.hpp"
+#include "faina/discovery.hpp"
 #include "faina/platform.hpp"
 
 namespace faina::ui {
@@ -19,6 +21,10 @@ struct NetStatus {
   bool up = false;
   Ipv4 address, netmask, gateway;
   std::string code;  // system error when !up and the query itself failed
+  // Resolvers the network gives (Switch: nifm; PC: the system configuration). Empty
+  // when none is known: never replaced by a public resolver (#27).
+  std::vector<Endpoint> dns;
+  std::string dnsSource;  // "nifm", "resolv.conf", "systemd-resolved", "env", ""
 };
 
 struct LaunchMode {

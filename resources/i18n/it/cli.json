@@ -24,7 +24,8 @@
     "upnp_search": "Cerco il router (SSDP)",
     "upnp_list": "Leggo gli inoltri",
     "privacy_mdns": "Chiedo ai dispositivi i loro servizi (mDNS)",
-    "privacy_ssdp": "Leggo le descrizioni dei dispositivi (SSDP)"
+    "privacy_ssdp": "Leggo le descrizioni dei dispositivi (SSDP)",
+    "dns": "Interrogo i resolver"
   },
   "discover": {
     "start": "Cerco host in {network} ({count} indirizzi)...",

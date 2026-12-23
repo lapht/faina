@@ -1,0 +1,41 @@
+{
+  "lesson": "dns-split-horizon",
+  "questions": [
+    {
+      "id": "homearpa",
+      "question": "Quale suffisso è riservato ai nomi dentro una rete domestica?",
+      "choices": [
+        ".home.arpa",
+        ".lan",
+        ".com"
+      ],
+      "answer": 0,
+      "explain": "La RFC 8375 riserva home.arpa: non esiste mai nel DNS pubblico, a differenza di .lan o .home.",
+      "source": "RFC 8375, Special-Use Domain 'home.arpa.'"
+    },
+    {
+      "id": "nxdomain",
+      "question": "Cosa dovrebbe rispondere un resolver per un nome che non esiste?",
+      "choices": [
+        "NXDOMAIN (nome inesistente)",
+        "L'indirizzo di una pagina di ricerca",
+        "0.0.0.0"
+      ],
+      "answer": 0,
+      "explain": "L'RCODE 3, Name Error, dice che il nome non esiste; restituire un indirizzo nasconde l'errore ai programmi.",
+      "source": "RFC 1035, section 4.1.1 (RCODE 3, Name Error)"
+    },
+    {
+      "id": "ttl",
+      "question": "Due resolver danno gli stessi indirizzi con TTL diversi. Qual è il motivo più probabile?",
+      "choices": [
+        "Hanno messo in cache la risposta in momenti diversi",
+        "Uno dei due è sotto attacco",
+        "Il nome è stato cancellato"
+      ],
+      "answer": 0,
+      "explain": "Il TTL si conta alla rovescia in ogni cache da quando la risposta è stata ottenuta.",
+      "source": "RFC 1035, section 3.2.1 (TTL) and RFC 2181, section 8"
+    }
+  ]
+}

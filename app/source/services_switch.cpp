@@ -93,6 +93,10 @@ class SwitchServices final : public Services {
     s.address = Ipv4{ntohl(addr)};  // nifm returns in_addr.s_addr values
     s.netmask = Ipv4{ntohl(mask)};
     s.gateway = Ipv4{ntohl(gw)};
+    // The resolvers the network assigned (libnx nifm.h: struct in_addr values, #27).
+    for (u32 d : {dns1, dns2})
+      if (d != 0) s.dns.push_back(Endpoint{Ipv4{ntohl(d)}, 53});
+    if (!s.dns.empty()) s.dnsSource = "nifm";
     return s;
   }
 

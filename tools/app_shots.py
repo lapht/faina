@@ -156,6 +156,36 @@ def mdns_responder():
     return sock
 
 
+def resolver(table, rewrite_nx):
+    """A fake DNS resolver on loopback: answers A questions from `table`, NXDOMAIN (or a
+    rewritten address when `rewrite_nx`) for anything else."""
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.bind(("127.0.0.1", 0))
+
+    def loop():
+        while True:
+            try:
+                data, addr = sock.recvfrom(4096)
+            except OSError:
+                return
+            if len(data) < 17:
+                continue
+            labels, i = [], 12
+            while data[i]:
+                labels.append(data[i + 1:i + 1 + data[i]].decode(errors="replace"))
+                i += 1 + data[i]
+            question = data[12:i + 5]
+            name = ".".join(labels).lower()
+            ip = table.get(name) or ("198.51.100.77" if rewrite_nx else None)
+            flags = 0x8180 if ip else 0x8183
+            answer = b""
+            if ip:
+                answer = b"\xc0\x0c" + struct.pack(">HHIH", 1, 1, 300, 4) + bytes(int(x) for x in ip.split("."))
+            sock.sendto(data[:2] + struct.pack(">HHHHH", flags, 1, 1 if ip else 0, 0, 0) + question + answer, addr)
+    threading.Thread(target=loop, daemon=True).start()
+    return sock
+
+
 def ppm_to_png(src, dst):
     with open(src, "rb") as f:
         assert f.readline().strip() == b"P6"
@@ -190,6 +220,8 @@ def main():
     upnp = server(router)
     ssdp = ssdp_responder(upnp.server_address[1])
     mdns = mdns_responder()
+    dns_local = resolver({"nas.home.arpa": "10.0.0.20", "www.example.com": "192.0.2.80"}, True)
+    dns_other = resolver({"www.example.com": "192.0.2.81"}, False)
     display = ":%d" % (90 + os.getpid() % 9)
     xvfb = subprocess.Popen(["Xvfb", display, "-screen", "0", "1280x720x24", "-nolisten", "tcp"],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -202,7 +234,9 @@ def main():
             env = dict(os.environ, DISPLAY=display, LIBGL_ALWAYS_SOFTWARE="1", FAINA_SHOTS=work, FAINA_DATA_DIR=data,
                        FAINA_LOCALE=loc, FAINA_SCAN_TARGET="127.0.0.1/32", FAINA_GATEWAY="127.0.0.1",
                        FAINA_SCAN_PORTS=ports, FAINA_SSDP_ADDR="127.0.0.1:%d" % ssdp.getsockname()[1],
-                       FAINA_MDNS_ADDR="127.0.0.1:%d" % mdns.getsockname()[1])
+                       FAINA_MDNS_ADDR="127.0.0.1:%d" % mdns.getsockname()[1],
+                       FAINA_DNS="127.0.0.1:%d" % dns_local.getsockname()[1],
+                       FAINA_DNS_OTHER="127.0.0.1:%d" % dns_other.getsockname()[1])
             if args.lessons:
                 env["FAINA_SHOTS_LESSONS"] = "1"
             cmd = [os.path.abspath(args.app)]
@@ -227,6 +261,8 @@ def main():
             s.shutdown()
         ssdp.close()
         mdns.close()
+        dns_local.close()
+        dns_other.close()
     return 1 if failed else 0
 
 

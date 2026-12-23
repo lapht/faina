@@ -2,6 +2,7 @@
 #pragma once
 #include <functional>
 #include <string>
+#include <vector>
 
 #include "faina/app/case_log.hpp"
 
@@ -32,7 +33,11 @@ void pushCases();
 void pushNetwork();
 void pushTrust(std::size_t focus = 0);
 void pushUpnp();
-void pushPrivacy();  // focus: row to select (screenshots)
+void pushPrivacy();
+void pushDns();
+void setDnsTourNames(const std::vector<std::string>& names);
+void setDnsTourOther(const std::string& endpoint);
+void startDnsTour();  // screenshots: "Compare now" on the open DNS screen  // focus: row to select (screenshots)
 bool openCase(const std::string& id);
 void pushCompareLatest(const std::string& id);
 // Adds an exported report to case `id` (empty: a new case titled `newTitle`). Returns

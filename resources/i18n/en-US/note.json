@@ -23,5 +23,9 @@
   "upnp_truncated": "Stopped after {max} entries: the router kept answering. There may be more.",
   "upnp_repeating": "The router kept repeating the same entries: the list was read up to there.",
   "upnp_list_interrupted": "The router stopped answering after {count} entries: the list may be incomplete.",
-  "privacy_other_host": "{count} announcement(s) pointed to a description on another device: Faina did not fetch them."
+  "privacy_other_host": "{count} announcement(s) pointed to a description on another device: Faina did not fetch them.",
+  "dns_blocked_locally": "The network's resolver blocks this name (no address, or 0.0.0.0): an ad or tracker blocker does this on purpose.",
+  "dns_load_balancing": "Both resolvers give addresses, just different ones: large services spread users over many servers and give answers that depend on where you ask from.",
+  "dns_split_horizon": "Only the network's resolver knows this internal name: that is split-horizon DNS working as intended.",
+  "dns_ttl_cache": "Same addresses, different TTL: each resolver counts down from when it last asked, so the times differ."
 }

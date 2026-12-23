@@ -66,5 +66,8 @@
   "upnp_other_host": "Il router indicava una descrizione o un indirizzo di controllo su un altro dispositivo. Faina parla solo con il dispositivo che ha risposto, quindi si è fermato lì.",
   "upnp_soap": "Non è stato possibile leggere la risposta del router per la voce {index}.",
   "upnp_fault": "Il router ha risposto con l'errore {code} (HTTP {status}).",
-  "privacy_rules": "Non è stato possibile leggere le regole di classificazione incluse in Faina ({reason})."
+  "privacy_rules": "Non è stato possibile leggere le regole di classificazione incluse in Faina ({reason}).",
+  "dns_timeout": "Nessuna risposta dal resolver in tempo.",
+  "dns_socket": "Impossibile inviare la domanda DNS.",
+  "dns_bad_name": "Non è un nome valido da cercare."
 }

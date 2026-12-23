@@ -18,6 +18,7 @@ const std::vector<Tool>& tools() {
   static const std::vector<Tool> t = {
       {"upnp", "ports", [] { pushUpnp(); }},
       {"privacy", "services", [] { pushPrivacy(); }},
+      {"dns", "web", [] { pushDns(); }},
       {"trust", "tls", [] { pushTrust(); }},
   };
   return t;

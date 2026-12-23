@@ -24,7 +24,8 @@
     "upnp_search": "Looking for the router (SSDP)",
     "upnp_list": "Reading port mappings",
     "privacy_mdns": "Asking devices for their services (mDNS)",
-    "privacy_ssdp": "Reading device descriptions (SSDP)"
+    "privacy_ssdp": "Reading device descriptions (SSDP)",
+    "dns": "Asking the resolvers"
   },
   "discover": {
     "start": "Looking for hosts in {network} ({count} addresses)...",
