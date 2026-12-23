@@ -117,7 +117,15 @@
     "service": "Service: {service}",
     "product": "Software: {product} {version}",
     "confidence": "Confidence: {level}",
-    "open": "Open port, nothing worrying found"
+    "open": "Open port, nothing worrying found",
+    "cert_title": "Certificate",
+    "cert_read": "{subject}, issued by {issuer}",
+    "cert_missing": {
+      "limit": "Not checked: this scan found more than {max} web services and Faina checks the first {max}.",
+      "cancelled": "Not checked: the scan stopped before this service.",
+      "failed": "Certificate not read. {error} Details: {detail}. Attempts: {attempts}.",
+      "no_chain": "The handshake worked but the server sent no certificate."
+    }
   },
   "reliability": {
     "response": "the device's own reply showed it",

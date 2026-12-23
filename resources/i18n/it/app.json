@@ -117,7 +117,15 @@
     "service": "Servizio: {service}",
     "product": "Software: {product} {version}",
     "confidence": "Affidabilità: {level}",
-    "open": "Porta aperta, niente di preoccupante"
+    "open": "Porta aperta, niente di preoccupante",
+    "cert_title": "Certificato",
+    "cert_read": "{subject}, emesso da {issuer}",
+    "cert_missing": {
+      "limit": "Non controllato: questa scansione ha trovato più di {max} servizi web e Faina controlla i primi {max}.",
+      "cancelled": "Non controllato: la scansione si è fermata prima di questo servizio.",
+      "failed": "Certificato non letto. {error} Dettagli: {detail}. Tentativi: {attempts}.",
+      "no_chain": "L'handshake è riuscito ma il server non ha inviato un certificato."
+    }
   },
   "reliability": {
     "response": "lo ha mostrato la risposta del dispositivo",

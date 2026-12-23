@@ -6,7 +6,11 @@ Starts fake services on 127.0.0.1 (Telnet, FTP, SSH, HTTP), runs the app under a
 virtual X server with FAINA_SHOTS set, so the app's own tour (app/source/ui/shots.cpp)
 scans them and visits each screen, then converts the frames to PNG.
 
-Usage: tools/app_shots.py build/app/app/faina OUT_DIR [--locale en-US|it ...] [--lessons]
+Usage: tools/app_shots.py build/app/app/faina OUT_DIR [--locale en-US|it ...] [--lessons | --ui-check]
+
+--ui-check runs FAINA_UI_CHECK instead: back, modals and list rebuilds on the case
+log, trust ledger and guest test, checking the focus after each step (no screenshots).
+Use it with the app-asan preset: a dangling focus is a heap-use-after-free there.
 Needs: Xvfb and Mesa (software OpenGL). Talks only to 127.0.0.1.
 """
 import argparse
@@ -208,6 +212,8 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--locale", action="append", default=None)
     ap.add_argument("--lessons", action="store_true", help="every lesson, scrolled page by page, instead of the tour")
+    ap.add_argument("--ui-check", nargs="?", const="all", default=None, metavar="SECTIONS",
+                    help="focus checks after back, modals and rebuilds, instead of the tour (all, or cases,trust,guest)")
     args = ap.parse_args()
     locales = args.locale or ["en-US", "it"]
     servers = [
@@ -239,14 +245,19 @@ def main():
                        FAINA_DNS_OTHER="127.0.0.1:%d" % dns_other.getsockname()[1])
             if args.lessons:
                 env["FAINA_SHOTS_LESSONS"] = "1"
+            if args.ui_check:
+                env["FAINA_UI_CHECK"] = args.ui_check
+                env.setdefault("ASAN_OPTIONS", "detect_leaks=0")  # borealis and Mesa leak at exit
             cmd = [os.path.abspath(args.app)]
             if shutil.which("dbus-run-session"):  # borealis asks the session bus for a screensaver inhibitor
                 cmd = ["dbus-run-session", "--"] + cmd
             p = subprocess.run(cmd, env=env, cwd=os.path.dirname(os.path.abspath(args.app)),
                                capture_output=True, text=True, timeout=240)
-            if "TOUR DONE" not in p.stdout:
-                print(p.stdout[-3000:], p.stderr[-3000:], file=sys.stderr)
+            if "TOUR DONE" not in p.stdout or (args.ui_check and "UI CHECK PASSED" not in p.stdout):
+                print(p.stdout[-3000:], p.stderr[-20000:], file=sys.stderr)
                 failed = True
+            if args.ui_check:
+                print("\n".join(l for l in p.stdout.splitlines() if l.startswith("UI CHECK")))
             dest = os.path.join(args.out, loc)
             os.makedirs(dest, exist_ok=True)
             for n in sorted(os.listdir(work)):

@@ -15,11 +15,16 @@ namespace faina::ui {
 class PaneScreen : public Screen {
  public:
   PaneScreen(const std::string& icon, const std::string& title) : Screen(icon, title) {}
+  ~PaneScreen() override;
 
  protected:
   // Builds the two panes into body_; call from build().
   void buildPanes(float listWidth = 540);
-  // Removes every row; the detail stays until the next focus.
+  // Removes every row; the detail stays until the next focus. Safe at any moment (from
+  // resumed(), a modal's callback, a job's timer while a modal is open): the old rows
+  // are detached, not freed, while borealis may still point at one of them (the current
+  // focus, or the focus it saved when a modal was pushed). They are freed once the
+  // focus is on a new row and nothing is shown above this screen.
   void clearList();
   // Adds a row. `detail` fills the right pane when the row gets the focus.
   Row* addRow(const std::string& icon, const std::string& title, const std::string& subtitle, std::function<void()> activate,
@@ -28,7 +33,10 @@ class PaneScreen : public Screen {
   void addSection(const std::string& title);
   // A paragraph above the rows (not focusable), e.g. a privacy notice.
   void addListNote(const std::string& text, NVGcolor color);
+  // Remembers the row; moves the focus there unless something is shown above this
+  // screen (then settled() does it when the screen is uncovered).
   void focusRow(std::size_t index);
+  void settled() override;
   std::size_t focusedRow() const { return focused_; }
   std::size_t rowCount() const { return rows_.size(); }
 
@@ -44,6 +52,11 @@ class PaneScreen : public Screen {
   std::vector<Row*> rows_;
   std::size_t focused_ = 0;
   float listWidth_ = 540;
+
+ private:
+  bool inOldRows(brls::View* v) const;
+  void releaseOldRows();
+  std::vector<brls::View*> old_;  // detached list views not freed yet
 };
 
 // "2026-01-01T10:20:00Z" -> "2026-01-01 10:20 UTC"; "" -> the "no time" text.

@@ -78,6 +78,7 @@ struct TlsCertOptions {
 struct CertReport {
   bool handshakeOk = false;
   std::string error;             // error id when the handshake failed
+  std::string errorDetail;       // what failed, for reports (TlsClient::errorDetail)
   std::string negotiatedVersion; // as reported by mbedTLS, e.g. "TLSv1.3"
   std::string cipherSuite;
   std::vector<CertInfo> chain;   // leaf first, as sent by the server
@@ -142,6 +143,8 @@ class TlsClient {
   std::vector<std::string> peerChainDer() const;
   std::string version() const;
   std::string cipherSuite() const;
+  // After a failed connect(): "mbedtls -0x7780 step 2", "timeout step 1", "errno 111".
+  std::string errorDetail() const;
 
  private:
   struct Impl;

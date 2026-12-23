@@ -537,6 +537,33 @@ TEST(AppScan, HostKindMediaSignalsDoNotHideComputersAndNas) {
   EXPECT_EQ(kindOf({}), "unknown");
 }
 
+// #76 reopened: a MacBook that receives AirPlay announces model=MacBookAir10,1 but no
+// file sharing or remote login. The Apple model decides, before every other signal.
+TEST(AppScan, HostKindFromTheAppleModel) {
+  auto withModel = [](const char* model, std::initializer_list<const char*> services, std::initializer_list<std::uint16_t> ports = {}) {
+    HostResult h = kindHost(services, ports);
+    h.host.model = model;
+    return guessHostKind(h, Ipv4::parse("192.0.2.1"));
+  };
+  EXPECT_EQ(withModel("MacBookAir10,1", {"_airplay", "_raop"}), "pc");
+  EXPECT_EQ(withModel("MacBookPro18,3", {"_airplay"}, {5000, 7000}), "pc");
+  EXPECT_EQ(withModel("iMac21,1", {"_airplay", "_raop"}), "pc");
+  EXPECT_EQ(withModel("Macmini9,1", {"_airplay"}), "pc");
+  EXPECT_EQ(withModel("Mac14,3", {"_airplay"}), "pc");               // Mac Studio and newer Macs
+  EXPECT_EQ(withModel("MacBookAir10,1", {"_airplay", "_ipp"}), "pc"); // sharing a printer
+  EXPECT_EQ(withModel("AppleTV6,2", {"_airplay", "_raop"}), "tv");
+  EXPECT_EQ(withModel("AppleTV14,1", {"_airplay"}, {22}), "tv");      // not a computer because of a port
+  EXPECT_EQ(withModel("AudioAccessory5,1", {"_airplay", "_raop"}), "tv");
+  EXPECT_EQ(withModel("SomeVendorTV", {"_airplay"}), "tv");           // not Apple: the usual rules
+  EXPECT_EQ(withModel("", {"_airplay", "_raop"}), "tv");
+  // The gateway is still the router.
+  HostResult r = kindHost({"_airplay"}, {});
+  r.host.address = *Ipv4::parse("192.0.2.1");
+  r.host.model = "MacBookAir10,1";
+  EXPECT_EQ(guessHostKind(r, Ipv4::parse("192.0.2.1")), "router");
+  EXPECT_EQ(kindFromModel("macbook"), "");  // the prefixes are case-sensitive, as Apple writes them
+}
+
 // ---- diagnostics --------------------------------------------------------------------------
 
 TEST(AppDiagnostics, TcpTellsOpenClosedApart) {

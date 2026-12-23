@@ -65,6 +65,7 @@ struct ScanConfig {
   std::string caBundlePath;
   bool webChecks = true;
   std::size_t maxWebTargets = 24;
+  int tlsRetryPauseMs = 1500;  // before the second try at reading a certificate
   // Discovery tweaks (tests point mDNS/SSDP at local fake servers).
   bool useIcmp = true, useMdns = true, useSsdp = true;
   MdnsOptions mdns;
@@ -141,6 +142,8 @@ class ScanSession {
   Worker watch_;
 };
 
+// "pc" or "tv" from an Apple mDNS model ("MacBookAir10,1", "AppleTV6,2"); "" otherwise.
+std::string kindFromModel(const std::string& model);
 // Icon/category guess from what the host exposes (address == gateway: router).
 std::string guessHostKind(const HostResult& h, const std::optional<Ipv4>& gateway);
 

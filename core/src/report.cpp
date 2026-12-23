@@ -68,6 +68,7 @@ std::string exportJson(const Report& r) {
               {"names", h.names},
               {"services", h.services}};
       if (!h.ssdpServer.empty() || !h.ssdpType.empty()) o["ssdp"] = {{"server", h.ssdpServer}, {"type", h.ssdpType}};
+      if (!h.model.empty()) o["model"] = h.model;
       if (h.rttMs >= 0) o["rtt_ms"] = h.rttMs;
       hosts.push_back(std::move(o));
     }
@@ -128,12 +129,15 @@ std::string exportJson(const Report& r) {
         versions.push_back(std::move(o));
       }
       ojson o{{"target", t.target}, {"versions", versions}};
+      if (!t.skipped.empty()) o["skipped"] = t.skipped;
+      if (t.certificateAttempts > 1) o["certificate_attempts"] = t.certificateAttempts;
       if (t.certificate) {
         const CertReport& c = *t.certificate;
         ojson chain = ojson::array();
         for (const auto& ci : c.chain) chain.push_back(cert(ci));
         ojson co{{"handshake_ok", c.handshakeOk}};
         if (!c.error.empty()) co["error"] = c.error;
+        if (!c.errorDetail.empty()) co["error_detail"] = c.errorDetail;
         co["negotiated_version"] = c.negotiatedVersion;
         co["cipher_suite"] = c.cipherSuite;
         co["chain"] = chain;

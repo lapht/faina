@@ -93,6 +93,26 @@ jobs:
           path: screenshots/
           if-no-files-found: error
 
+  # The app under ASan + UBSan, driven with button presses: back, modals and list
+  # rebuilds on the case log, trust ledger and guest test, with a focus check after
+  # each step (#92). A dangling focus is a heap-use-after-free here.
+  app-ui-check:
+    name: App UI check (ASan)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev \
+            libgl1-mesa-dev libgl1-mesa-dri libxkbcommon-dev libdbus-1-dev dbus xvfb fonts-dejavu-core
+      - run: cmake --preset app-asan
+      - run: cmake --build --preset app-asan
+      - name: Back, modals and rebuilds (English, Italian)
+        run: python3 tools/app_shots.py build/app-asan/app/faina ui-check --ui-check
+
   checks:
     name: Translations and signatures
     runs-on: ubuntu-24.04

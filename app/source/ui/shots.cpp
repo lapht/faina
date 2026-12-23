@@ -5,6 +5,7 @@
 #ifndef __SWITCH__
 #include <borealis/extern/glad/glad.h>
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -177,9 +178,340 @@ std::vector<Step> lessonSteps() {
   return steps;
 }
 
+// ---- FAINA_UI_CHECK: back, modals and rebuilds on the screens that rebuild lists ----------
+// Regression check for #92: returning to a screen, or closing a modal over it, must
+// leave the focus on a live, attached view of the top activity. Run under ASan
+// (preset app-asan): a dangling focus is a heap-use-after-free there.
+
+int g_uiFailures = 0;
+
+// borealis keeps a scroller's content out of its children.
+struct ScrollerContent : brls::ScrollingFrame {
+  static brls::View* of(brls::ScrollingFrame* s) {
+    brls::View* brls::ScrollingFrame::*content = &ScrollerContent::contentView;
+    return s->*content;
+  }
+};
+
+void press(brls::ControllerButton b) { brls::Application::onControllerButtonPressed(b, false); }
+
+brls::Activity* topActivity() {
+  auto stack = brls::Application::getActivitiesStack();
+  return stack.empty() ? nullptr : stack.back();
+}
+
+bool topIsModal() { return topActivity() && !dynamic_cast<Screen*>(topActivity()); }
+
+void collectRows(brls::View* v, std::vector<Row*>& out) {
+  if (auto* r = dynamic_cast<Row*>(v)) {
+    out.push_back(r);
+    return;
+  }
+  if (auto* sf = dynamic_cast<brls::ScrollingFrame*>(v)) {
+    if (auto* c = ScrollerContent::of(sf)) collectRows(c, out);
+    return;
+  }
+  if (auto* b = dynamic_cast<brls::Box*>(v))
+    for (auto* c : b->getChildren()) collectRows(c, out);
+}
+
+std::vector<Row*> topRows() {
+  std::vector<Row*> out;
+  if (auto* a = topActivity()) collectRows(a->getContentView(), out);
+  return out;
+}
+
+void focusNth(std::size_t n) {
+  auto rows = topRows();
+  if (rows.empty()) return;
+  brls::Application::giveFocus(rows[std::min(n, rows.size() - 1)]);
+}
+
+// The focus is on a view of the top activity, reachable from its content view.
+enum class Top { Screen, Modal };
+
+// The focus is on a live view of the top activity, reachable from its content view;
+// the top activity is a modal or the screen titled `title` ("" for home).
+void checkFocus(const std::string& where, Top expected, const std::string& title) {
+  brls::View* f = brls::Application::getCurrentFocus();
+  std::string why;
+  brls::Activity* top = topActivity();
+  auto* screen = dynamic_cast<Screen*>(top);
+  if (topIsModal() != (expected == Top::Modal)) why = expected == Top::Modal ? "expected a modal on top" : "expected a screen on top";
+  else if (screen && screen->screenTitle() != title) why = "on the wrong screen: '" + screen->screenTitle() + "'";
+  else if (!f) why = "no focus";
+  else if (f->getParentActivity() != top) why = "focus outside the top activity";
+  else {
+    brls::View* v = f;
+    for (; v->getParent(); v = v->getParent()) {
+      brls::View* p = v->getParent();
+      if (auto* sf = dynamic_cast<brls::ScrollingFrame*>(p)) {
+        if (ScrollerContent::of(sf) != v) why = "focus detached from a scroller";
+      } else if (auto* b = dynamic_cast<brls::Box*>(p)) {
+        auto& ch = b->getChildren();
+        if (std::find(ch.begin(), ch.end(), v) == ch.end()) why = "focus on a detached view";
+      }
+      if (!why.empty()) break;
+    }
+    if (why.empty() && v != top->getContentView()) why = "focus not under the content view";
+  }
+  if (why.empty()) {
+    std::printf("UI CHECK ok %s\n", where.c_str());
+  } else {
+    ++g_uiFailures;
+    std::printf("UI CHECK FAIL %s: %s\n", where.c_str(), why.c_str());
+  }
+  std::fflush(stdout);
+}
+
+Step act(const std::string& what, std::function<void()> fn, int waitMs = 700) {
+  return {"", [what, fn] {
+            std::printf("UI STEP %s\n", what.c_str());
+            std::fflush(stdout);
+            fn();
+          }, waitMs, nullptr};
+}
+// `titleKey`: the i18n id of the screen expected on top ("" for home, ignored for a modal).
+Step check(const std::string& where, const std::string& titleKey, Top expected = Top::Screen) {
+  return {"", [where, titleKey, expected] { checkFocus(where, expected, titleKey.empty() ? "" : tr(titleKey)); }, 100, nullptr};
+}
+Step checkModal(const std::string& where) { return check(where, "", Top::Modal); }
+
+using B = brls::ControllerButton;
+
+// Close `count` modals with B, checking the focus after each; `titleKey` is the screen below.
+void closeModals(std::vector<Step>& s, const std::string& where, int count, const std::string& titleKey) {
+  for (int i = 1; i <= count; ++i) {
+    s.push_back(act(where + ": close modal " + std::to_string(i), [] { press(B::BUTTON_B); }, 500));
+    s.push_back(check(where + ": after closing modal " + std::to_string(i), titleKey, i < count ? Top::Modal : Top::Screen));
+  }
+}
+
+std::uint16_t localHttpPort() {
+  // app_shots.py lists the HTTP server last in FAINA_SCAN_PORTS.
+  const char* p = std::getenv("FAINA_SCAN_PORTS");
+  std::string s = p ? p : "";
+  auto comma = s.rfind(',');
+  return static_cast<std::uint16_t>(std::atoi(s.substr(comma == std::string::npos ? 0 : comma + 1).c_str()));
+}
+
+void writeCheckLedger() {
+  writeTourLedger();
+  app::LoadedLedger l = app::loadLedger(ctx().dataDir);
+  // A plain HTTP server on 127.0.0.1: the TLS check fails after the probe's timeout.
+  l.ledger.follow(*Ipv4::parse("127.0.0.1"), localHttpPort(), "");
+  app::saveLedger(ctx().dataDir, l.ledger);
+}
+
+void caseSteps(std::vector<Step>& s) {
+  const std::string list = "case.list_title";
+  s.push_back({"", [] {
+                 std::string after = exportJson(ctx().scan->report());
+                 g_caseId = addReportToCase("", after, "Check");
+                 addReportToCase(g_caseId, after, "");
+               }, 300, nullptr});
+  s.push_back(act("cases", [] { pushCases(); }, 900));
+  s.push_back(check("cases: opened", list));
+  // Rows: "new case", then the case. Back from a case: bug 1 of the alpha.1 console test.
+  s.push_back(act("cases: open the case", [] {
+    focusNth(1);
+    press(B::BUTTON_A);
+  }, 900));
+  s.push_back({"", [] { checkFocus("case: opened", Top::Screen, "Check"); }, 100, nullptr});  // titled after the case
+  s.push_back(act("case: back", [] { press(B::BUTTON_B); }, 900));
+  s.push_back(check("cases: back from a case", list));
+  s.push_back(act("cases: down/up", [] {
+    press(B::BUTTON_NAV_DOWN);
+    press(B::BUTTON_NAV_UP);
+  }, 300));
+  s.push_back(check("cases: after moving", list));
+  s.push_back(act("cases: open the case again", [] {
+    focusNth(1);
+    press(B::BUTTON_A);
+  }, 900));
+  // Case rows: report 1, report 2, "compare the last two", findings..., notes, case actions.
+  s.push_back(act("case: report menu", [] {
+    focusNth(0);
+    press(B::BUTTON_A);
+  }, 500));
+  s.push_back(checkModal("case: report menu"));
+  s.push_back(act("case: cancel the menu", [] { press(B::BUTTON_B); }, 500));
+  s.push_back(act("case: compare the last two", [] {
+    focusNth(2);
+    press(B::BUTTON_A);
+  }, 900));
+  s.push_back(check("compare: opened", "case.compare.title"));
+  s.push_back(act("compare: back", [] { press(B::BUTTON_B); }, 900));
+  s.push_back(act("case: finding status", [] {
+    focusNth(3);
+    press(B::BUTTON_A);
+  }, 500));
+  s.push_back(checkModal("case: status menu"));
+  s.push_back(act("case: choose a status", [] {
+    press(B::BUTTON_NAV_DOWN);
+    press(B::BUTTON_A);
+  }, 700));
+  s.push_back(act("case: back to the list", [] { press(B::BUTTON_B); }, 900));
+  s.push_back(check("cases: back again", list));
+  // Delete all, then the message on top: bug 2.
+  s.push_back(act("cases: delete all", [] { press(B::BUTTON_X); }, 500));
+  s.push_back(checkModal("cases: delete-all confirmation"));
+  s.push_back(act("cases: confirm", [] { press(B::BUTTON_A); }, 700));
+  s.push_back(checkModal("cases: deleted message"));
+  s.push_back(act("cases: close the message", [] { press(B::BUTTON_A); }, 700));
+  s.push_back(check("cases: after deleting all", list));
+  s.push_back(act("cases: down/up", [] {
+    press(B::BUTTON_NAV_DOWN);
+    press(B::BUTTON_NAV_UP);
+  }, 300));
+  s.push_back(check("cases: after moving", list));
+  s.push_back(act("cases: back home", [] { press(B::BUTTON_B); }, 900));
+  s.push_back(check("scan: back from cases", "app.scan.title"));
+}
+
+void trustSteps(std::vector<Step>& s) {
+  const std::string t = "trust.title";
+  // Rows: check all, from scan, add by address, then the followed services:
+  // nas (3), router with a pending identity (4), 127.0.0.1 (5).
+  s.push_back(act("trust", [] {
+    writeCheckLedger();
+    pushTrust();
+  }, 900));
+  s.push_back(check("trust: opened", t));
+  s.push_back(act("trust: follow from scan", [] {
+    focusNth(1);
+    press(B::BUTTON_A);
+  }, 500));
+  s.push_back(checkModal("trust: from scan (no TLS in this scan)"));
+  closeModals(s, "trust: from scan", 1, t);
+  s.push_back(act("trust: menu of the changed service", [] {
+    focusNth(4);
+    press(B::BUTTON_A);
+  }, 500));
+  s.push_back(checkModal("trust: service menu"));
+  s.push_back(act("trust: accept the new identity", [] { press(B::BUTTON_A); }, 700));
+  s.push_back(check("trust: accepted", t));
+  s.push_back(act("trust: menu of the first service", [] {
+    focusNth(3);
+    press(B::BUTTON_A);
+  }, 500));
+  s.push_back(act("trust: unfollow", [] {
+    press(B::BUTTON_NAV_DOWN);
+    press(B::BUTTON_NAV_DOWN);
+    press(B::BUTTON_A);
+  }, 700));
+  s.push_back(check("trust: unfollowed", t));
+  // 127.0.0.1 is now row 4: check it, then open a menu while the check runs. The check
+  // ends under that modal (rebuild under a modal) and adds its own message on top.
+  s.push_back(act("trust: menu of the local service", [] {
+    focusNth(4);
+    press(B::BUTTON_A);
+  }, 500));
+  s.push_back(act("trust: check it", [] { press(B::BUTTON_A); }, 400));
+  s.push_back(act("trust: a menu while the check runs", [] {
+    focusNth(4);
+    press(B::BUTTON_A);
+  }, 400));
+  s.push_back(checkModal("trust: busy message"));
+  s.push_back({"", nullptr, 1500, [] { return !job("trust").running(); }});
+  s.push_back(checkModal("trust: check ended under a modal"));
+  closeModals(s, "trust: after the check", 2, t);
+  s.push_back(act("trust: down/up", [] {
+    press(B::BUTTON_NAV_DOWN);
+    press(B::BUTTON_NAV_UP);
+  }, 300));
+  s.push_back(check("trust: after moving", t));
+  s.push_back(act("trust: back", [] { press(B::BUTTON_B); }, 900));
+  s.push_back(check("scan: back from trust", "app.scan.title"));
+}
+
+void guestSteps(std::vector<Step>& s) {
+  const std::string g = "guest.title";
+  // Choosing: references (the two router ones), from scan, add, save, lesson.
+  s.push_back(act("guest", [] {
+    app::deleteGuest(ctx().dataDir);
+    pushGuest();
+  }, 900));
+  s.push_back(check("guest: opened", g));
+  s.push_back(act("guest: from scan", [] {
+    focusNth(topRows().size() - 4);
+    press(B::BUTTON_A);
+  }, 500));
+  s.push_back(checkModal("guest: services of the scan"));
+  s.push_back(act("guest: pick a service", [] { press(B::BUTTON_A); }, 700));
+  s.push_back(check("guest: reference added", g));
+  s.push_back({"", [] {
+                 // The added reference must survive the modal (resumed() used to reload the file).
+                 if (topRows().size() != 7) {
+                   ++g_uiFailures;
+                   std::printf("UI CHECK FAIL guest: %zu rows after adding a reference, expected 7\n", topRows().size());
+                 } else {
+                   std::printf("UI CHECK ok guest: the added reference is kept\n");
+                 }
+               }, 100, nullptr});
+  s.push_back(act("guest: remove a reference", [] {
+    focusNth(0);
+    press(B::BUTTON_A);
+  }, 500));
+  s.push_back(check("guest: reference removed", g));
+  s.push_back(act("guest: lesson", [] {
+    focusNth(topRows().size() - 1);
+    press(B::BUTTON_A);
+  }, 900));
+  s.push_back(act("lesson: back", [] { press(B::BUTTON_B); }, 900));
+  s.push_back(check("guest: back from the lesson", g));
+  s.push_back(act("guest: back", [] { press(B::BUTTON_B); }, 900));
+  // A finished test: restart asks for confirmation, then rebuilds from its callback.
+  s.push_back(act("guest: finished test", [] {
+    writeTourGuest();
+    pushGuest();
+  }, 900));
+  s.push_back(check("guest: result", g));
+  s.push_back(act("guest: restart", [] {
+    focusNth(topRows().size() - 1);
+    press(B::BUTTON_A);
+  }, 500));
+  s.push_back(checkModal("guest: restart confirmation"));
+  s.push_back(act("guest: confirm restart", [] { press(B::BUTTON_A); }, 700));
+  s.push_back(check("guest: restarted", g));
+  s.push_back(act("guest: back", [] { press(B::BUTTON_B); }, 900));
+  s.push_back(check("scan: back from guest", "app.scan.title"));
+}
+
+// FAINA_UI_CHECK=all|cases|trust|guest (comma-separated).
+std::vector<Step> uiCheckSteps(const std::string& which) {
+  auto wants = [&](const char* name) { return which == "1" || which == "all" || which.find(name) != std::string::npos; };
+  std::vector<Step> s = {
+      {"", [] {
+         ctx().settings.acceptedNotice = app::kNoticeVersion;
+         persistSettings();
+         pop();
+         pushHome();
+       }, 800, nullptr},
+      {"", [] { startScan(); }, 800, nullptr},
+      {"", [] { activateFocus(); }, 1500, nullptr},
+      {"", nullptr, 800, scanFinished},
+  };
+  if (wants("cases")) caseSteps(s);
+  if (wants("trust")) trustSteps(s);
+  if (wants("guest")) guestSteps(s);
+  s.push_back({"", [] {
+                 std::printf(g_uiFailures ? "UI CHECK FAILED %d\n" : "UI CHECK PASSED\n", g_uiFailures);
+                 std::fflush(stdout);
+               }, 100, nullptr});
+  return s;
+}
+
 }  // namespace
 
 void startScreenshotTour() {
+  if (const char* which = std::getenv("FAINA_UI_CHECK")) {
+    g_steps = uiCheckSteps(which);
+    g_timer = new brls::RepeatingTimer();
+    g_timer->setCallback(tick);
+    g_timer->start(50);
+    return;
+  }
   if (std::getenv("FAINA_SHOTS_LESSONS")) {
     g_steps = lessonSteps();
     g_timer = new brls::RepeatingTimer();

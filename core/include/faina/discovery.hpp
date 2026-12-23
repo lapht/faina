@@ -29,6 +29,7 @@ struct DiscoveredHost {
   std::set<std::string> services;  // mDNS service types, e.g. "_ipp._tcp.local" (sanitized)
   std::string ssdpServer;          // SSDP SERVER header (sanitized)
   std::string ssdpType;            // SSDP ST header (sanitized)
+  std::string model;               // mDNS TXT "model" of AirPlay/_device-info, e.g. "MacBookAir10,1" (sanitized)
   int rttMs = -1;                  // ICMP round trip, if any
 };
 

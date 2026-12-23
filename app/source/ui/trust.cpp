@@ -237,15 +237,34 @@ class TrustScreen : public PaneScreen {
     }
     std::vector<std::pair<std::string, std::function<void()>>> opts;
     auto snap = ctx().scan->snapshot();
+    // Every TLS service of the scan. One whose certificate the scan could not read is
+    // listed too, with the reason, and checked now when followed (#93).
     for (const auto& h : snap.hosts)
       for (const auto& t : h.tls) {
-        if (!t.certificate || t.certificate->chain.empty()) continue;
+        if (opts.size() >= 6) break;
         Ipv4 addr = h.host.address;
         auto colon = t.target.rfind(':');
         unsigned long port = 443;
         if (colon != std::string::npos) parseUint(t.target.substr(colon + 1), 65535, port);
-        CertInfo leaf = t.certificate->chain.front();
         std::string label = (h.name.empty() ? addr.str() : h.name + " (" + addr.str() + ")") + ":" + std::to_string(port);
+        std::string missing = certificateMissing(t);
+        if (!missing.empty()) {
+          std::string target = t.target;
+          opts.push_back({label + "  ·  " + tr("trust.scan_no_cert"), [this, addr, port, target, missing] {
+                            confirm(tr("trust.scan_no_cert_title"), tr("trust.scan_no_cert_body", {{"target", target}, {"reason", missing}}),
+                                    tr("trust.follow_check"), tr("hints.cancel"), [this, addr, port] {
+                                      app::TrustEntry* e = ledger_.follow(addr, static_cast<std::uint16_t>(port), "");
+                                      if (!e) {
+                                        message(tr("trust.full", {{"max", std::to_string(app::kMaxTrustEntries)}}));
+                                        return;
+                                      }
+                                      persist();
+                                      check({e->key()});
+                                    });
+                          }});
+          continue;
+        }
+        CertInfo leaf = t.certificate->chain.front();
         opts.push_back({label, [this, addr, port, leaf] {
                           app::TrustEntry* e = ledger_.follow(addr, static_cast<std::uint16_t>(port), "");
                           if (!e) {
@@ -257,7 +276,6 @@ class TrustScreen : public PaneScreen {
                           persist();
                           rebuild(rowCount());
                         }});
-        if (opts.size() >= 5) break;
       }
     if (opts.empty()) {
       message(tr("trust.no_tls_in_scan"));

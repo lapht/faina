@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/panes.hpp"
 
+#include <algorithm>
+
 #include "ui/app_state.hpp"
 
 namespace faina::ui {
@@ -23,10 +25,41 @@ void PaneScreen::buildPanes(float listWidth) {
   body_->addView(main);
 }
 
+PaneScreen::~PaneScreen() {
+  for (auto* v : old_) delete v;
+}
+
 void PaneScreen::clearList() {
-  list_->clearViews();
+  releaseOldRows();
+  // A detached row that borealis gives the focus back to must do nothing: its index
+  // may not exist in the new list.
+  for (auto* r : rows_) {
+    r->setOnFocus(nullptr);
+    r->setOnActivate(nullptr);
+  }
+  std::vector<brls::View*> children = list_->getChildren();
+  old_.insert(old_.end(), children.begin(), children.end());
+  list_->clearViews(false);
   rows_.clear();
   focused_ = 0;
+}
+
+bool PaneScreen::inOldRows(brls::View* v) const {
+  for (; v; v = v->getParent())
+    if (std::find(old_.begin(), old_.end(), v) != old_.end()) return true;
+  return false;
+}
+
+void PaneScreen::releaseOldRows() {
+  if (old_.empty() || covered() || inOldRows(brls::Application::getCurrentFocus())) return;
+  for (auto* v : old_) v->freeView();  // deleted by borealis at the end of the frame
+  old_.clear();
+}
+
+void PaneScreen::settled() {
+  brls::View* f = brls::Application::getCurrentFocus();
+  if (!rows_.empty() && (!f || inOldRows(f))) focusRow(focused_);
+  releaseOldRows();
 }
 
 Row* PaneScreen::addRow(const std::string& icon, const std::string& title, const std::string& subtitle,
@@ -59,7 +92,10 @@ void PaneScreen::addListNote(const std::string& text, NVGcolor color) {
 void PaneScreen::focusRow(std::size_t index) {
   if (rows_.empty()) return;
   if (index >= rows_.size()) index = rows_.size() - 1;
+  focused_ = index;
+  if (covered()) return;  // never take the focus from a modal
   brls::Application::giveFocus(rows_[index]);
+  releaseOldRows();
 }
 
 void PaneScreen::clearDetail() { detail_->clearViews(); }
