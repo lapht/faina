@@ -1,0 +1,53 @@
+{
+  "lesson": "upnp-port-mapping",
+  "questions": [
+    {
+      "id": "who",
+      "question": "Con UPnP IGD, chi può di solito chiedere al router di inoltrare una porta?",
+      "choices": [
+        "Solo l'amministratore del router, con una password",
+        "Qualsiasi programma su qualsiasi dispositivo della rete locale",
+        "Solo i dispositivi della rete ospiti"
+      ],
+      "answer": 1,
+      "explain": "IGD di base non ha autenticazione: qualsiasi dispositivo locale può aggiungere inoltri, ed è per questo che conviene leggere l'elenco.",
+      "source": "UPnP Forum, WANIPConnection:2 Service Template (security considerations)"
+    },
+    {
+      "id": "reachable",
+      "question": "Il router elenca un inoltro per la porta 8080. Cosa dimostra?",
+      "choices": [
+        "Che il servizio è raggiungibile da Internet",
+        "Che il router inoltrerebbe a quel dispositivo il traffico sulla 8080, se arrivasse al router",
+        "Che qualcuno ha attaccato il router"
+      ],
+      "answer": 1,
+      "explain": "Un inoltro è l'intenzione del router. CGNAT, un dispositivo in standby o un firewall possono comunque fermare il traffico; solo una prova dall'esterno dimostra che è raggiungibile.",
+      "source": "RFC 6598 (shared address space for CGNAT); UPnP IGD WANIPConnection AddPortMapping semantics"
+    },
+    {
+      "id": "end",
+      "question": "Come fa Faina a sapere di aver letto tutto l'elenco?",
+      "choices": [
+        "Chiede l'indice successivo finché il router risponde con l'errore 713 (SpecifiedArrayIndexInvalid)",
+        "Legge prima il numero totale",
+        "Si ferma dopo 10 voci"
+      ],
+      "answer": 0,
+      "explain": "GetGenericPortMappingEntry non ha un totale: si scorrono gli indici fino all'errore 713. Faina si ferma comunque a un limite, nel caso un router non finisca mai.",
+      "source": "UPnP Forum, WANIPConnection:1 Service, GetGenericPortMappingEntry, error 713"
+    },
+    {
+      "id": "defend",
+      "question": "A casa niente ha bisogno dell'inoltro automatico delle porte. Qual è la difesa più semplice?",
+      "choices": [
+        "Disattivare l'inoltro UPnP sul router",
+        "Cambiare la password del Wi-Fi",
+        "Riavviare il router ogni giorno"
+      ],
+      "answer": 0,
+      "explain": "Senza IGD i dispositivi non possono aprirsi porte da soli; inoltra a mano le poche che ti servono davvero.",
+      "source": "UPnP Forum, WANIPConnection:2 Service Template (security considerations)"
+    }
+  ]
+}

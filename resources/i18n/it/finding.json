@@ -196,5 +196,23 @@
     "explain": "La data di questo dispositivo non è plausibile, quindi Faina non giudica la scadenza dei certificati: scaduto o valido, non può saperlo.",
     "fix": "Imposta data e ora corrette (o sincronizzale dalla rete) e ripeti il controllo.",
     "quip": "Non so che giorno è. A quanto pare nemmeno tu."
+  },
+  "upnp_mappings_readable": {
+    "title": "Qualsiasi dispositivo può leggere gli inoltri del router ({count})",
+    "explain": "Il router elenca i suoi inoltri UPnP a qualsiasi dispositivo della rete, senza password. I router che lo permettono quasi sempre lasciano anche aggiungere inoltri, quindi un programma può aprirsi una porta da Internet senza chiederti nulla.",
+    "fix": "Se a casa nulla ne ha bisogno, disattiva UPnP (IGD) sul router e inoltra a mano le poche porte che ti servono.",
+    "quip": "Il registro degli ospiti del router è aperto. Anche la penna."
+  },
+  "upnp_mapping": {
+    "title": "Il router inoltra la porta {protocol} {external} a {client}:{internal}",
+    "explain": "Il traffico che arriva al router sulla porta {protocol} {external} viene mandato a {client} porta {internal} (\"{description}\"). Se arriva davvero da Internet dipende anche dall'operatore, dal dispositivo e dal suo firewall.",
+    "fix": "Se non riconosci il dispositivo o il programma, togli l'inoltro dalla pagina di amministrazione del router e scopri chi l'ha creato.",
+    "quip": "Una porta che nessuno ricorda di aver montato."
+  },
+  "upnp_mapping_sensitive": {
+    "title": "Servizio delicato inoltrato: {protocol} {external} verso {client}:{internal}",
+    "explain": "La porta {internal} di solito appartiene ad accesso remoto, condivisione file o database. Inoltrata con UPnP (\"{description}\"), può essere offerta a Internet, dove questi servizi vengono cercati tutto il giorno.",
+    "fix": "Togli l'inoltro dal router e raggiungi il servizio con una VPN. Controlla cosa su {client} l'ha chiesto.",
+    "quip": "Accesso remoto aperto a tutta Internet. Coraggioso."
   }
 }

@@ -54,6 +54,73 @@ def http(sock):
     sock.sendall(b"HTTP/1.1 200 OK\r\nServer: nginx/1.18.0\r\nX-Powered-By: PHP/7.4.3\r\nContent-Length: 2\r\n\r\nok")
 
 
+ROUTER_DESC = (b'<?xml version="1.0"?><root xmlns="urn:schemas-upnp-org:device-1-0"><device>'
+               b'<deviceType>urn:schemas-upnp-org:device:InternetGatewayDevice:1</deviceType>'
+               b'<friendlyName>Test router</friendlyName><manufacturer>Faina tests</manufacturer><modelName>FR-1</modelName>'
+               b'<serviceList><service><serviceType>urn:schemas-upnp-org:service:WANIPConnection:1</serviceType>'
+               b'<controlURL>/ctl</controlURL></service></serviceList></device></root>')
+ROUTER_ENTRIES = [(8080, "TCP", "127.0.0.1", 80, "Web camera", 0), (3389, "TCP", "127.0.0.1", 3389, "Remote desktop", 0),
+                  (3074, "UDP", "127.0.0.1", 3074, "Game console", 3600)]
+
+
+def router(sock):
+    """A fake UPnP router: description and GetGenericPortMappingEntry, read only."""
+    data = b""
+    while b"\r\n\r\n" not in data:
+        chunk = sock.recv(4096)
+        if not chunk:
+            return
+        data += chunk
+    head, _, body = data.partition(b"\r\n\r\n")
+    length = 0
+    for line in head.split(b"\r\n"):
+        if line.lower().startswith(b"content-length:"):
+            length = int(line.split(b":")[1])
+    while len(body) < length:
+        chunk = sock.recv(4096)
+        if not chunk:
+            break
+        body += chunk
+    if head.startswith(b"GET"):
+        reply, status = ROUTER_DESC, b"200 OK"
+    else:
+        i = int(body.split(b"<NewPortMappingIndex>")[1].split(b"<")[0])
+        if i < len(ROUTER_ENTRIES):
+            e = ROUTER_ENTRIES[i]
+            reply = ("<s:Envelope xmlns:s='http://schemas.xmlsoap.org/soap/envelope/'><s:Body>"
+                     "<u:GetGenericPortMappingEntryResponse xmlns:u='urn:schemas-upnp-org:service:WANIPConnection:1'>"
+                     "<NewRemoteHost></NewRemoteHost><NewExternalPort>%d</NewExternalPort><NewProtocol>%s</NewProtocol>"
+                     "<NewInternalPort>%d</NewInternalPort><NewInternalClient>%s</NewInternalClient><NewEnabled>1</NewEnabled>"
+                     "<NewPortMappingDescription>%s</NewPortMappingDescription><NewLeaseDuration>%d</NewLeaseDuration>"
+                     "</u:GetGenericPortMappingEntryResponse></s:Body></s:Envelope>"
+                     % (e[0], e[1], e[3], e[2], e[4], e[5])).encode()
+            status = b"200 OK"
+        else:
+            reply = (b"<s:Envelope xmlns:s='http://schemas.xmlsoap.org/soap/envelope/'><s:Body><s:Fault><detail>"
+                     b"<UPnPError><errorCode>713</errorCode></UPnPError></detail></s:Fault></s:Body></s:Envelope>")
+            status = b"500 Internal Server Error"
+    sock.sendall(b"HTTP/1.1 " + status + b"\r\nContent-Type: text/xml\r\nContent-Length: " + str(len(reply)).encode() +
+                 b"\r\nConnection: close\r\n\r\n" + reply)
+
+
+def ssdp_responder(http_port):
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.bind(("127.0.0.1", 0))
+
+    def loop():
+        while True:
+            try:
+                data, addr = sock.recvfrom(4096)
+            except OSError:
+                return
+            if b"M-SEARCH" in data and b"InternetGatewayDevice" in data:
+                sock.sendto(("HTTP/1.1 200 OK\r\nST: urn:schemas-upnp-org:device:InternetGatewayDevice:1\r\n"
+                             "USN: uuid:shots::urn:schemas-upnp-org:device:InternetGatewayDevice:1\r\n"
+                             "LOCATION: http://127.0.0.1:%d/desc.xml\r\n\r\n" % http_port).encode(), addr)
+    threading.Thread(target=loop, daemon=True).start()
+    return sock
+
+
 def ppm_to_png(src, dst):
     with open(src, "rb") as f:
         assert f.readline().strip() == b"P6"
@@ -85,6 +152,8 @@ def main():
         server(http),
     ]
     ports = ",".join(str(s.server_address[1]) for s in servers)
+    upnp = server(router)
+    ssdp = ssdp_responder(upnp.server_address[1])
     display = ":%d" % (90 + os.getpid() % 9)
     xvfb = subprocess.Popen(["Xvfb", display, "-screen", "0", "1280x720x24", "-nolisten", "tcp"],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -96,7 +165,7 @@ def main():
             data = tempfile.mkdtemp(prefix="faina-data-")
             env = dict(os.environ, DISPLAY=display, LIBGL_ALWAYS_SOFTWARE="1", FAINA_SHOTS=work, FAINA_DATA_DIR=data,
                        FAINA_LOCALE=loc, FAINA_SCAN_TARGET="127.0.0.1/32", FAINA_GATEWAY="127.0.0.1",
-                       FAINA_SCAN_PORTS=ports)
+                       FAINA_SCAN_PORTS=ports, FAINA_SSDP_ADDR="127.0.0.1:%d" % ssdp.getsockname()[1])
             if args.lessons:
                 env["FAINA_SHOTS_LESSONS"] = "1"
             cmd = [os.path.abspath(args.app)]
@@ -117,8 +186,9 @@ def main():
             shutil.rmtree(data)
     finally:
         xvfb.terminate()
-        for s in servers:
+        for s in servers + [upnp]:
             s.shutdown()
+        ssdp.close()
     return 1 if failed else 0
 
 

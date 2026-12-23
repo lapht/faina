@@ -196,5 +196,23 @@
     "explain": "The date on this device is not plausible, so Faina does not judge certificate expiry. Expired or valid, it cannot know.",
     "fix": "Set the correct date and time (or sync it over the network) and run the check again.",
     "quip": "I don't know what day it is. Neither do you, apparently."
+  },
+  "upnp_mappings_readable": {
+    "title": "Any device can read the router's port mappings ({count})",
+    "explain": "The router lists its UPnP port mappings to any device on the network without a password. Routers that allow this almost always let any device add mappings too, so a program can open a port towards itself from the Internet without asking you.",
+    "fix": "If nothing at home needs it, turn off UPnP (IGD) on the router and forward by hand the few ports you need.",
+    "quip": "The router's guest book is open. So is the pen."
+  },
+  "upnp_mapping": {
+    "title": "The router forwards {protocol} port {external} to {client}:{internal}",
+    "explain": "Traffic that reaches the router on {protocol} port {external} is sent to {client} port {internal} (\"{description}\"). Whether it really arrives from the Internet also depends on your provider, the device and its firewall.",
+    "fix": "If you do not recognise the device or the program, remove the mapping from the router's admin page and find out what created it.",
+    "quip": "A door nobody remembers installing."
+  },
+  "upnp_mapping_sensitive": {
+    "title": "Sensitive service forwarded: {protocol} {external} to {client}:{internal}",
+    "explain": "Port {internal} usually belongs to remote access, file sharing or a database. Forwarded by UPnP (\"{description}\"), it may be offered to the Internet, where these services are searched for all day.",
+    "fix": "Remove the mapping from the router and reach the service through a VPN instead. Check what on {client} asked for it.",
+    "quip": "Remote access, open to the whole Internet. Bold."
   }
 }

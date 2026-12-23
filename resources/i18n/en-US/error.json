@@ -57,5 +57,13 @@
   "read_failed": "Could not read {path}.",
   "trust_json": "The trust ledger file is damaged (not valid JSON). It was left as it is.",
   "trust_invalid": "The trust ledger file is damaged ({field}). It was left as it is.",
-  "trust_newer": "The trust ledger was saved by a newer Faina (format {version}). Update Faina; the file was left as it is."
+  "trust_newer": "The trust ledger was saved by a newer Faina (format {version}). Update Faina; the file was left as it is.",
+  "cancelled": "Stopped.",
+  "upnp_connect": "Could not connect to the router.",
+  "upnp_http": "The router's answer was not valid HTTP.",
+  "upnp_http_status": "The router answered with HTTP status {status}.",
+  "upnp_xml": "The router's description could not be read ({reason}).",
+  "upnp_other_host": "The router pointed to a description or control address on another device. Faina only talks to the device that answered, so it stopped there.",
+  "upnp_soap": "The router's answer for entry {index} could not be read.",
+  "upnp_fault": "The router answered with error {code} (HTTP {status})."
 }

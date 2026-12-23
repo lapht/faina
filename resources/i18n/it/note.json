@@ -15,5 +15,12 @@
   "compare_ports_probed_differ": "Le due scansioni hanno controllato un numero diverso di porte ({before} e {after}): alcune differenze possono venire da lì.",
   "compare_network_differs": "Le due scansioni riguardano reti diverse ({before} e {after}).",
   "compare_uncertain": "{count} dispositivo/i abbinati con qualche dubbio: gli indirizzi cambiano, quindi Faina li ha abbinati in base a ciò che annunciano.",
-  "compare_missing_meaning": "\"Mancante\" vuol dire \"questa volta non ha risposto\": il dispositivo può essere spento, in standby o su un'altra rete."
+  "compare_missing_meaning": "\"Mancante\" vuol dire \"questa volta non ha risposto\": il dispositivo può essere spento, in standby o su un'altra rete.",
+  "upnp_no_gateway": "Nessun router ha risposto alla ricerca UPnP. UPnP potrebbe essere disattivato, ed è un bene se non ti serve.",
+  "upnp_no_wan_service": "Il router ha risposto ma non offre un servizio di inoltro porte (WANIPConnection o WANPPPConnection).",
+  "upnp_no_listing": "Il router non offre l'azione per elencare gli inoltri (codice {code}).",
+  "upnp_refused": "Il router ha rifiutato di elencare gli inoltri (codice {code}).",
+  "upnp_truncated": "Fermato dopo {max} voci: il router continuava a rispondere. Potrebbero essercene altre.",
+  "upnp_repeating": "Il router continuava a ripetere le stesse voci: l'elenco è stato letto fino a lì.",
+  "upnp_list_interrupted": "Il router ha smesso di rispondere dopo {count} voci: l'elenco potrebbe essere incompleto."
 }

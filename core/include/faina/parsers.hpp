@@ -83,4 +83,38 @@ constexpr std::size_t kMaxTlsHandshakeBytes = 64 * 1024;
 // Parses the first server flight far enough to classify the reply.
 TlsReply parseTlsReply(const std::uint8_t* data, std::size_t len);
 
+// ---- XML (UPnP device descriptions and SOAP) -------------------------------
+// A small, strict subset: elements, character data, CDATA, comments and processing
+// instructions. No DTD at all (a DOCTYPE is refused, so no entity can be declared,
+// expanded or fetched), only the five predefined entities and numeric character
+// references. Attributes are checked for syntax and dropped. Names keep only their
+// local part ("s:Envelope" -> "Envelope"). Bounded in size, depth, nodes and text.
+struct XmlNode {
+  std::string name;  // local name
+  std::string text;  // character data directly inside, decoded (untrusted)
+  std::vector<XmlNode> children;
+  const XmlNode* child(std::string_view localName) const;
+  std::string childText(std::string_view localName) const;  // trimmed, "" if absent
+  // Every descendant (depth first) with this local name.
+  void findAll(std::string_view localName, std::vector<const XmlNode*>& out) const;
+};
+
+struct XmlLimits {
+  std::size_t maxBytes = 64 * 1024;
+  std::size_t maxDepth = 16;
+  std::size_t maxNodes = 2048;
+  std::size_t maxTextBytes = 2048;  // per element; longer text is cut
+};
+
+enum class XmlError { None, TooLarge, TooDeep, TooManyNodes, Doctype, Entity, Malformed };
+const char* xmlErrorId(XmlError e);  // "none", "too_large", "too_deep", "too_many_nodes", "doctype", "entity", "malformed"
+
+struct XmlDocument {
+  XmlError error = XmlError::None;
+  XmlNode root;
+  bool ok() const { return error == XmlError::None; }
+};
+
+XmlDocument parseXml(std::string_view data, const XmlLimits& limits = {});
+
 }  // namespace faina

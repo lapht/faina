@@ -13,8 +13,6 @@
 namespace faina::ui {
 
 std::string caseNow();
-app::CaseStore caseStore();
-bool saveCase(const app::Case& c, int migratedFrom);
 
 namespace {
 
@@ -228,24 +226,7 @@ class TrustScreen : public PaneScreen {
                          {"not_after", e->pending->notAfter},
                          {"sha256", e->pending->certSha256},
                          {"spki_sha256", e->pending->spkiSha256}};
-    chooseCaseFor(tr("trust.save_case"), [data](const std::string& id) {
-      app::Case c;
-      int from = app::kCaseSchemaVersion;
-      if (id.empty()) {
-        c.id = app::newCaseId([](std::uint8_t* b, std::size_t n) { return ctx().svc->platform().randomBytes(b, n); });
-        c.createdAt = caseNow();
-      } else {
-        auto l = caseStore().load(id);
-        if (!l.value) {
-          message(tr(l.error));
-          return;
-        }
-        c = *l.value;
-        from = l.fromVersion;
-      }
-      c.addInspection("trust", data, caseNow());
-      if (saveCase(c, from)) message(tr("trust.saved_case"));
-    });
+    saveInspection("trust", [data](bool) { return data; }, tr("trust.title"));
   }
 
   void fromScan() {

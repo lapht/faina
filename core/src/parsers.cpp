@@ -320,4 +320,236 @@ TlsReply parseTlsReply(const std::uint8_t* data, std::size_t len) {
   return out;
 }
 
+// ---- XML -------------------------------------------------------------------
+
+const XmlNode* XmlNode::child(std::string_view localName) const {
+  for (const auto& c : children)
+    if (c.name == localName) return &c;
+  return nullptr;
+}
+
+std::string XmlNode::childText(std::string_view localName) const {
+  const XmlNode* c = child(localName);
+  return c ? trim(c->text) : std::string();
+}
+
+void XmlNode::findAll(std::string_view localName, std::vector<const XmlNode*>& out) const {
+  // Iterative: the tree is bounded, but never recurse on untrusted shapes.
+  std::vector<const XmlNode*> stack{this};
+  while (!stack.empty()) {
+    const XmlNode* n = stack.back();
+    stack.pop_back();
+    if (n != this && n->name == localName) out.push_back(n);
+    for (auto it = n->children.rbegin(); it != n->children.rend(); ++it) stack.push_back(&*it);
+  }
+}
+
+const char* xmlErrorId(XmlError e) {
+  switch (e) {
+    case XmlError::None: return "none";
+    case XmlError::TooLarge: return "too_large";
+    case XmlError::TooDeep: return "too_deep";
+    case XmlError::TooManyNodes: return "too_many_nodes";
+    case XmlError::Doctype: return "doctype";
+    case XmlError::Entity: return "entity";
+    case XmlError::Malformed: break;
+  }
+  return "malformed";
+}
+
+namespace {
+
+bool isNameChar(char c) {
+  unsigned char u = static_cast<unsigned char>(c);
+  return u >= 0x80 || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-' ||
+         c == '.' || c == ':';
+}
+bool isSpace(char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; }
+
+void appendUtf8(std::string& out, std::uint32_t cp) {
+  if (cp < 0x80) {
+    out += static_cast<char>(cp);
+  } else if (cp < 0x800) {
+    out += static_cast<char>(0xC0 | (cp >> 6));
+    out += static_cast<char>(0x80 | (cp & 0x3F));
+  } else if (cp < 0x10000) {
+    out += static_cast<char>(0xE0 | (cp >> 12));
+    out += static_cast<char>(0x80 | ((cp >> 6) & 0x3F));
+    out += static_cast<char>(0x80 | (cp & 0x3F));
+  } else {
+    out += static_cast<char>(0xF0 | (cp >> 18));
+    out += static_cast<char>(0x80 | ((cp >> 12) & 0x3F));
+    out += static_cast<char>(0x80 | ((cp >> 6) & 0x3F));
+    out += static_cast<char>(0x80 | (cp & 0x3F));
+  }
+}
+
+// Decodes character data; false on an unknown or malformed entity.
+bool decodeText(std::string_view raw, std::string& out, std::size_t maxBytes) {
+  for (std::size_t i = 0; i < raw.size(); ++i) {
+    if (out.size() >= maxBytes) return true;
+    char c = raw[i];
+    if (c != '&') {
+      out += c;
+      continue;
+    }
+    std::size_t semi = raw.find(';', i);
+    if (semi == std::string_view::npos || semi - i > 12) return false;
+    std::string_view ent = raw.substr(i + 1, semi - i - 1);
+    if (ent == "lt") out += '<';
+    else if (ent == "gt") out += '>';
+    else if (ent == "amp") out += '&';
+    else if (ent == "quot") out += '"';
+    else if (ent == "apos") out += '\'';
+    else if (ent.size() >= 2 && ent[0] == '#') {
+      std::uint32_t cp = 0;
+      bool hex = ent[1] == 'x' || ent[1] == 'X';
+      std::size_t start = hex ? 2 : 1;
+      if (start >= ent.size()) return false;
+      for (std::size_t k = start; k < ent.size(); ++k) {
+        char d = ent[k];
+        int v;
+        if (d >= '0' && d <= '9') v = d - '0';
+        else if (hex && d >= 'a' && d <= 'f') v = d - 'a' + 10;
+        else if (hex && d >= 'A' && d <= 'F') v = d - 'A' + 10;
+        else return false;
+        cp = cp * (hex ? 16 : 10) + static_cast<std::uint32_t>(v);
+        if (cp > 0x10FFFF) return false;
+      }
+      if (cp == 0 || (cp >= 0xD800 && cp <= 0xDFFF)) return false;
+      appendUtf8(out, cp);
+    } else {
+      return false;  // no other entity exists without a DTD
+    }
+    i = semi;
+  }
+  return true;
+}
+
+}  // namespace
+
+XmlDocument parseXml(std::string_view d, const XmlLimits& lim) {
+  XmlDocument doc;
+  auto fail = [&](XmlError e) {
+    doc.error = e;
+    doc.root = XmlNode{};
+    return doc;
+  };
+  if (d.size() > lim.maxBytes) return fail(XmlError::TooLarge);
+  // Skip a UTF-8 byte order mark.
+  std::size_t i = d.size() >= 3 && static_cast<unsigned char>(d[0]) == 0xEF && static_cast<unsigned char>(d[1]) == 0xBB &&
+                          static_cast<unsigned char>(d[2]) == 0xBF
+                      ? 3
+                      : 0;
+  std::vector<XmlNode*> stack;
+  std::size_t nodes = 0;
+  bool haveRoot = false, rootClosed = false;
+  while (i < d.size()) {
+    if (d[i] != '<') {
+      std::size_t lt = d.find('<', i);
+      std::string_view raw = d.substr(i, lt == std::string_view::npos ? std::string_view::npos : lt - i);
+      if (stack.empty()) {
+        for (char c : raw)
+          if (!isSpace(c)) return fail(XmlError::Malformed);  // text outside the root element
+      } else if (!decodeText(raw, stack.back()->text, lim.maxTextBytes)) {
+        return fail(XmlError::Entity);
+      }
+      if (lt == std::string_view::npos) break;
+      i = lt;
+      continue;
+    }
+    std::string_view rest = d.substr(i);
+    if (rest.substr(0, 4) == "<!--") {
+      std::size_t end = d.find("-->", i + 4);
+      if (end == std::string_view::npos) return fail(XmlError::Malformed);
+      i = end + 3;
+      continue;
+    }
+    if (rest.substr(0, 9) == "<![CDATA[") {
+      std::size_t end = d.find("]]>", i + 9);
+      if (end == std::string_view::npos || stack.empty()) return fail(XmlError::Malformed);
+      std::string& t = stack.back()->text;
+      std::string_view cdata = d.substr(i + 9, end - i - 9);
+      t.append(cdata.substr(0, t.size() < lim.maxTextBytes ? lim.maxTextBytes - t.size() : 0));
+      i = end + 3;
+      continue;
+    }
+    if (rest.substr(0, 2) == "<!") return fail(XmlError::Doctype);  // DOCTYPE, ENTITY, ...: never
+    if (rest.substr(0, 2) == "<?") {
+      std::size_t end = d.find("?>", i + 2);
+      if (end == std::string_view::npos) return fail(XmlError::Malformed);
+      i = end + 2;
+      continue;
+    }
+    bool closing = rest.size() > 1 && rest[1] == '/';
+    std::size_t p = i + (closing ? 2 : 1);
+    std::size_t nameStart = p;
+    while (p < d.size() && isNameChar(d[p])) ++p;
+    if (p == nameStart) return fail(XmlError::Malformed);
+    std::string_view qname = d.substr(nameStart, p - nameStart);
+    std::size_t colon = qname.rfind(':');
+    std::string local(colon == std::string_view::npos ? qname : qname.substr(colon + 1));
+    if (local.empty()) return fail(XmlError::Malformed);
+    if (closing) {
+      while (p < d.size() && isSpace(d[p])) ++p;
+      if (p >= d.size() || d[p] != '>' || stack.empty() || stack.back()->name != local) return fail(XmlError::Malformed);
+      stack.pop_back();
+      if (stack.empty()) rootClosed = true;
+      i = p + 1;
+      continue;
+    }
+    // Attributes: name="value" or name='value', checked and dropped.
+    bool selfClosing = false;
+    for (;;) {
+      while (p < d.size() && isSpace(d[p])) ++p;
+      if (p >= d.size()) return fail(XmlError::Malformed);
+      if (d[p] == '>') {
+        ++p;
+        break;
+      }
+      if (d[p] == '/') {
+        if (p + 1 >= d.size() || d[p + 1] != '>') return fail(XmlError::Malformed);
+        selfClosing = true;
+        p += 2;
+        break;
+      }
+      std::size_t an = p;
+      while (p < d.size() && isNameChar(d[p])) ++p;
+      if (p == an) return fail(XmlError::Malformed);
+      while (p < d.size() && isSpace(d[p])) ++p;
+      if (p >= d.size() || d[p] != '=') return fail(XmlError::Malformed);
+      ++p;
+      while (p < d.size() && isSpace(d[p])) ++p;
+      if (p >= d.size() || (d[p] != '"' && d[p] != '\'')) return fail(XmlError::Malformed);
+      char q = d[p];
+      std::size_t end = d.find(q, p + 1);
+      if (end == std::string_view::npos) return fail(XmlError::Malformed);
+      std::string scratch;
+      if (!decodeText(d.substr(p + 1, end - p - 1), scratch, 256)) return fail(XmlError::Entity);
+      if (d.substr(p + 1, end - p - 1).find('<') != std::string_view::npos) return fail(XmlError::Malformed);
+      p = end + 1;
+    }
+    if (++nodes > lim.maxNodes) return fail(XmlError::TooManyNodes);
+    XmlNode* node;
+    if (stack.empty()) {
+      if (haveRoot) return fail(XmlError::Malformed);  // a second root element
+      haveRoot = true;
+      doc.root.name = local;
+      node = &doc.root;
+    } else {
+      if (stack.size() >= lim.maxDepth) return fail(XmlError::TooDeep);
+      stack.back()->children.push_back(XmlNode{local, {}, {}});
+      node = &stack.back()->children.back();
+    }
+    if (selfClosing) {
+      if (stack.empty()) rootClosed = true;
+    } else {
+      stack.push_back(node);
+    }
+    i = p;
+  }
+  if (!haveRoot || !rootClosed || !stack.empty()) return fail(XmlError::Malformed);
+  return doc;
+}
+
 }  // namespace faina

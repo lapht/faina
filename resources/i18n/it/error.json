@@ -57,5 +57,13 @@
   "read_failed": "Impossibile leggere {path}.",
   "trust_json": "Il file del registro della fiducia è danneggiato (JSON non valido). È stato lasciato com'è.",
   "trust_invalid": "Il file del registro della fiducia è danneggiato ({field}). È stato lasciato com'è.",
-  "trust_newer": "Il registro della fiducia è stato salvato da un Faina più recente (formato {version}). Aggiorna Faina; il file è stato lasciato com'è."
+  "trust_newer": "Il registro della fiducia è stato salvato da un Faina più recente (formato {version}). Aggiorna Faina; il file è stato lasciato com'è.",
+  "cancelled": "Fermato.",
+  "upnp_connect": "Impossibile collegarsi al router.",
+  "upnp_http": "La risposta del router non era HTTP valido.",
+  "upnp_http_status": "Il router ha risposto con lo stato HTTP {status}.",
+  "upnp_xml": "Non è stato possibile leggere la descrizione del router ({reason}).",
+  "upnp_other_host": "Il router indicava una descrizione o un indirizzo di controllo su un altro dispositivo. Faina parla solo con il dispositivo che ha risposto, quindi si è fermato lì.",
+  "upnp_soap": "Non è stato possibile leggere la risposta del router per la voce {index}.",
+  "upnp_fault": "Il router ha risposto con l'errore {code} (HTTP {status})."
 }

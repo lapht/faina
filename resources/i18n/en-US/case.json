@@ -156,5 +156,13 @@
     "notes": "Notes",
     "none": "None.",
     "inspections": "Tool results"
-  }
+  },
+  "save_result": "Save to a case",
+  "result_saved": "Saved in \"{title}\".",
+  "values_masked": "Personal values: hidden",
+  "values_kept": "Personal values: kept",
+  "values_sub": "Names and serial numbers from the network tools",
+  "values_about": "Tools such as \"What devices reveal\" find names, serial numbers and descriptions. By default a case keeps only their length, not the value, and the exports do the same. You can choose to keep them in this case; values saved before stay as they were.",
+  "values_confirm": "Keep personal values (names, serial numbers, descriptions) in clear in this case and its exports? Cases are not encrypted.",
+  "values_keep": "Keep them"
 }

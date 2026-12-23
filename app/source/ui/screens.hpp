@@ -3,6 +3,8 @@
 #include <functional>
 #include <string>
 
+#include "faina/app/case_log.hpp"
+
 namespace faina::ui {
 
 // An empty first activity under everything else. borealis never pops the first activity
@@ -28,13 +30,16 @@ void pushLicenses();
 void pushCases();
 // "Your network" (0.2) and its tools.
 void pushNetwork();
-void pushTrust(std::size_t focus = 0);  // focus: row to select (screenshots)
+void pushTrust(std::size_t focus = 0);
+void pushUpnp();  // focus: row to select (screenshots)
 bool openCase(const std::string& id);
 void pushCompareLatest(const std::string& id);
 // Adds an exported report to case `id` (empty: a new case titled `newTitle`). Returns
 // the case id, or "" after telling the user why not.
 std::string addReportToCase(const std::string& id, const std::string& reportJson, const std::string& newTitle);
 // Asks which case (a new one or one of the latest) and calls `then` with its id ("" = new).
+// Saves a tool result into a case the user picks; `build` gets the case's reveal choice.
+void saveInspection(const std::string& tool, const std::function<app::ojson(bool reveal)>& build, const std::string& newTitle);
 void chooseCaseFor(const std::string& what, std::function<void(const std::string& id)> then);
 
 // Mascot line + sprite for a situation (brand/BRAND.md, "Mascot").

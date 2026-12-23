@@ -1,0 +1,67 @@
+{
+  "title": "Inoltri UPnP",
+  "read_only": "Sola lettura: Faina chiede al router il suo elenco e non aggiunge, non cambia e non cancella mai un inoltro.",
+  "start": "Chiedi al router",
+  "start_sub": "Lo trova con SSDP, poi legge gli inoltri",
+  "stop": "Ferma",
+  "searching": "Cerco il router...",
+  "reading": "Leggo la voce {count}",
+  "about_title": "Cosa fa",
+  "about": "Faina cerca il router con SSDP, ne legge la descrizione e chiede ogni inoltro con GetGenericPortMappingEntry finché il router dice che l'elenco è finito. Parla solo con il router che ti dà la rete.",
+  "reachable_title": "Inoltrato non vuol dire raggiungibile",
+  "reachable": "Un inoltro dice cosa farebbe il router con il traffico su quella porta. Se qualcuno da Internet passa davvero dipende anche dall'operatore (molti mettono i clienti dietro un loro NAT), dal dispositivo acceso e dai firewall. Faina vede il router dall'interno e non può fare prove da Internet. Niente di questo diventa visibile da Internet perché Faina l'ha letto.",
+  "reachable_short": "È ciò che il router dice che inoltrerebbe. Non dimostra che la porta sia raggiungibile da Internet.",
+  "count": "{count} inoltro/i",
+  "truncated_short": "elenco interrotto",
+  "section": {
+    "mappings": "Inoltri"
+  },
+  "mapping_title": "{protocol} {external} → {client}:{internal}",
+  "mapping_about": "Il router manda il traffico {protocol} che arriva sulla porta esterna {external} a {client}, porta {internal}.",
+  "description": "Descrizione: {text}",
+  "no_description": "nessuna descrizione",
+  "permanent": "permanente",
+  "lease": "scade tra circa {minutes} min",
+  "disabled": "disattivato",
+  "remote_only": "Solo per il traffico da {host}.",
+  "behind": "Dietro, nell'ultima scansione",
+  "link_no_scan": "Nessuna scansione in questa sessione: falla per vedere che dispositivo e servizio sono.",
+  "link_unknown_host": "L'ultima scansione non ha visto questo dispositivo: potrebbe essere spento, o non rispondere alle prove.",
+  "link_service": "{host}: {service} {product}",
+  "link_open": "{host}: porta {port} aperta, servizio non riconosciuto.",
+  "link_closed": "{host}: la porta {port} non era aperta nell'ultima scansione.",
+  "router": "Router",
+  "router_line": "Indirizzo {address}",
+  "lesson": "Lezione: inoltro delle porte con UPnP",
+  "lesson_sub": "NAT, inoltri e cosa vuol dire \"raggiungibile\"",
+  "save_case": "Salva in un caso",
+  "save_case_sub": "Conserva questo elenco per confrontarlo dopo",
+  "save_case_about": "L'elenco viene salvato in un caso; le descrizioni sono nascoste, a meno che il caso conservi i valori personali.",
+  "status": {
+    "listed": {
+      "title": "Inoltri elencati",
+      "short": "elencati",
+      "about": "Il router ha dato il suo elenco. Anche un elenco vuoto è un risultato: in questo momento UPnP non inoltra nulla."
+    },
+    "refused": {
+      "title": "Il router ha rifiutato",
+      "short": "rifiutato",
+      "about": "Il router risponde a UPnP ma non lascia leggere gli inoltri a questo dispositivo. Non è come \"nessuna porta aperta\": Faina non può vederli."
+    },
+    "not_supported": {
+      "title": "Non supportato",
+      "short": "non supportato",
+      "about": "Il router non offre l'inoltro UPnP, o non offre un modo di elencarlo. Non è come \"nessuna porta aperta\": gli inoltri fatti a mano nel router qui non compaiono."
+    },
+    "no_gateway": {
+      "title": "Nessun router UPnP trovato",
+      "short": "nessun router",
+      "about": "Nessuno ha risposto alla ricerca di un gateway Internet. Probabilmente UPnP è disattivato sul router. Gli inoltri fatti a mano nelle impostazioni del router non si vedono in questo modo."
+    },
+    "failed": {
+      "title": "Elenco non leggibile",
+      "short": "non riuscito",
+      "about": "Qualcosa è andato storto parlando con il router. Vedi i dettagli sotto."
+    }
+  }
+}

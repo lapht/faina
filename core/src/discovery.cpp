@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "faina/discovery.hpp"
+#include "faina/upnp.hpp"
 
 #include <algorithm>
 #include <cerrno>
@@ -216,6 +217,35 @@ std::vector<DiscoveredHost> ssdpSearch(Platform& platform, const SsdpOptions& op
                 if (auto st = head->get("st"); st && h.ssdpType.empty()) h.ssdpType = sanitizeForDisplay(*st, 160);
               });
   return values(hosts);
+}
+
+std::vector<SsdpResponse> ssdpQuery(Platform& platform, const SsdpOptions& options, const std::string& searchTarget,
+                                    const CancelToken* cancel) {
+  std::vector<SsdpResponse> out;
+  std::string st;
+  for (char c : searchTarget)
+    if (c > 0x20 && c < 0x7F) st += c;  // nothing that could break the request
+  std::string req =
+      "M-SEARCH * HTTP/1.1\r\n"
+      "HOST: 239.255.255.250:1900\r\n"
+      "MAN: \"ssdp:discover\"\r\n"
+      "MX: 1\r\n"
+      "ST: " + st + "\r\n\r\n";
+  udpExchange(platform, options.destination, req, options.listenMs, cancel, nullptr,
+              [&](Ipv4 from, const std::uint8_t* d, std::size_t n) {
+                if (out.size() >= 64) return;
+                auto head = parseHttpHead(std::string_view(reinterpret_cast<const char*>(d), n));
+                if (!head || head->status != 200) return;
+                SsdpResponse r;
+                r.from = from;
+                r.st = sanitizeForDisplay(head->get("st").value_or(""), 200);
+                r.usn = sanitizeForDisplay(head->get("usn").value_or(""), 200);
+                r.server = sanitizeForDisplay(head->get("server").value_or(""), 160);
+                // Kept raw (bounded) to be parsed as a URL; never shown before sanitizing.
+                r.location = trim(head->get("location").value_or("")).substr(0, 512);
+                out.push_back(std::move(r));
+              });
+  return out;
 }
 
 std::vector<Ipv4> tcpPing(Platform& platform, const std::vector<Ipv4>& targets, const std::vector<std::uint16_t>& ports,
