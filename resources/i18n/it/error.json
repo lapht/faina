@@ -54,5 +54,8 @@
   "challenges_invalid": "L'elenco delle sfide in questa copia di Faina è danneggiato.",
   "quiz_invalid": "Questo quiz è danneggiato e non si può mostrare.",
   "quiz_missing": "Questa lezione non ha un quiz in questa lingua.",
-  "read_failed": "Impossibile leggere {path}."
+  "read_failed": "Impossibile leggere {path}.",
+  "trust_json": "Il file del registro della fiducia è danneggiato (JSON non valido). È stato lasciato com'è.",
+  "trust_invalid": "Il file del registro della fiducia è danneggiato ({field}). È stato lasciato com'è.",
+  "trust_newer": "Il registro della fiducia è stato salvato da un Faina più recente (formato {version}). Aggiorna Faina; il file è stato lasciato com'è."
 }

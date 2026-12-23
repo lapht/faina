@@ -170,7 +170,9 @@
         "key_type": {"type": "string"},
         "key_bits": {"type": "integer"},
         "is_ca": {"type": "boolean"},
-        "self_issued": {"type": "boolean"}
+        "self_issued": {"type": "boolean"},
+        "sha256": {"type": "string", "description": "SHA-256 of the certificate (DER), hex; added in 0.2"},
+        "spki_sha256": {"type": "string", "description": "SHA-256 of the public key (SubjectPublicKeyInfo DER), hex; added in 0.2"}
       }
     }
   }

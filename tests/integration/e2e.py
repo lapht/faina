@@ -219,6 +219,12 @@ class EndToEnd(unittest.TestCase):
         self.assertTrue(c["name_matches"])
         self.assertIn("localhost", c["chain"][0]["dns_names"])
         self.assertIn("127.0.0.1", c["chain"][0]["ip_addresses"])
+        # Fingerprints for the trust ledger (#30): the certificate's matches openssl's view of the PEM.
+        import base64, hashlib, re
+        with open(os.path.join(CERTS, "good.crt")) as f:
+            pem = re.search(r"-----BEGIN CERTIFICATE-----(.*?)-----END CERTIFICATE-----", f.read(), re.S).group(1)
+        self.assertEqual(c["chain"][0]["sha256"], hashlib.sha256(base64.b64decode(pem)).hexdigest())
+        self.assertRegex(c["chain"][0]["spki_sha256"], "^[0-9a-f]{64}$")
         self.assertFalse({"tls_cert_expired", "tls_cert_name_mismatch", "tls_chain_untrusted", "tls_cert_self_signed",
                           "tls_ssl3_accepted", "tls_legacy_accepted"} & ids(rep), ids(rep))
 

@@ -1,0 +1,103 @@
+{
+  "title": "Trust ledger",
+  "count": "{count} followed",
+  "checking": "Checking {done} of {total}",
+  "about_title": "How it works",
+  "about": "The first time Faina checks a service it remembers its certificate and public key (trust on first use). Later checks compare against what you accepted. A service behind a load balancer can show several certificates: accept each one once and it will not be reported again.",
+  "ssh_title": "And SSH?",
+  "ssh": "SSH host keys are not followed yet: reading one needs a key exchange with the server, which Faina does not do. Faina never logs in anywhere.",
+  "check_all": "Check now",
+  "check_all_sub": "Connect to each followed service and compare",
+  "stop": "Stop checking",
+  "from_scan": "Follow from the last scan",
+  "from_scan_sub": "HTTPS and other TLS services the scan found",
+  "add": "Follow a service",
+  "add_sub": "Type an address, a port and a name",
+  "add_hint": "192.168.1.1:443 router.home.arpa",
+  "bad_target": "Write an IPv4 address, optionally a port and a host name, e.g. 192.168.1.1:443 router.home.arpa",
+  "local_only": "The trust ledger follows services on your local network only.",
+  "full": "The ledger already follows {max} services.",
+  "no_scan": "Run a scan first: this list comes from its results.",
+  "no_tls_in_scan": "The last scan did not find a TLS service with a certificate.",
+  "nothing_to_check": "Follow a service first.",
+  "busy": "A check is running. Wait for it to finish or stop it.",
+  "save_failed": "The trust ledger could not be saved to the SD card.",
+  "not_saved_unreadable": "Changes are not saved: the existing ledger file could not be read and is left as it is.",
+  "changes_found": "{count} service(s) show a new identity. Open them to see what changed.",
+  "some_failed": "{count} service(s) did not answer the check: nothing was compared for them.",
+  "check_failed": "Last check failed: {error}",
+  "check_failed_short": "last check failed",
+  "section": {
+    "followed": "Followed services"
+  },
+  "state": {
+    "trusted": "Known identity",
+    "changed": "New identity, waiting for you",
+    "to_check": "marked for checking",
+    "never_checked": "Not checked yet",
+    "never_checked_about": "Faina has not seen this service's certificate yet. Check it to record it."
+  },
+  "known_one": "Faina knows one identity for this service.",
+  "known_many": "Faina knows {count} identities for this service (for example several servers behind one name).",
+  "identity": "Identity",
+  "last_check": "Last check: {time}",
+  "what_changed": "What is different",
+  "causes": "Likely causes, most common first",
+  "next": "What you can do",
+  "next_about": "If you know the reason (you renewed it, reset the device, changed provider), accept the new identity. If you do not, mark it for checking and look at the service from another device or its admin page before you type a password into it.",
+  "accept": "Accept the new identity",
+  "mark": "Mark for checking",
+  "check_one": "Check this service now",
+  "save_case": "Save to a case",
+  "saved_case": "Saved in the case.",
+  "unfollow": "Stop following",
+  "field": {
+    "subject": "Subject",
+    "issuer": "Issuer",
+    "not_before": "Valid from",
+    "not_after": "Valid until",
+    "key": "Public key (SHA-256)",
+    "certificate": "Certificate (SHA-256)",
+    "self_signed": "Self-signed"
+  },
+  "change": {
+    "renewed": {
+      "title": "Renewed, same key",
+      "summary": "A new certificate with the same public key. This is what a routine renewal looks like.",
+      "cause": {
+        "1": "Normal renewal: certificates expire and are replaced, often automatically, keeping the same key.",
+        "2": "A software update of the device issued a fresh certificate for the same key."
+      }
+    },
+    "new_key": {
+      "title": "New key, same issuer",
+      "summary": "Same issuer as before, but a different public key.",
+      "cause": {
+        "1": "Renewal with a new key: many systems create a new key at every renewal.",
+        "2": "The device was reset or updated and generated a new key.",
+        "3": "Another device now has this address (addresses change with DHCP).",
+        "4": "If none of these fits: something between you and the service may be presenting its own certificate. Check from another device."
+      }
+    },
+    "new_issuer": {
+      "title": "New issuer",
+      "summary": "The certificate is now signed by a different issuer, with a different key.",
+      "cause": {
+        "1": "The service changed certificate provider, or its administrator replaced the certificate.",
+        "2": "The device was reset to its factory certificate.",
+        "3": "Another device now has this address.",
+        "4": "A security product or proxy on the network that inspects encrypted traffic shows its own certificates. If you did not set one up, check from another device."
+      }
+    },
+    "now_self_signed": {
+      "title": "Now self-signed",
+      "summary": "Before, an issuer signed the certificate; now the certificate signs itself.",
+      "cause": {
+        "1": "The device was reset to factory settings: many devices then create a self-signed certificate.",
+        "2": "The certificate from the issuer expired or was removed and the device fell back to its own.",
+        "3": "Another device now has this address.",
+        "4": "If none of these fits: something on the path may be answering in the service's place. Check from another device before you log in."
+      }
+    }
+  }
+}
