@@ -1,0 +1,99 @@
+{
+  "title": "Isolamento del Wi-Fi ospiti",
+  "checking": "Controllo...",
+  "step": {
+    "choosing": "Passo 1 di 3",
+    "waiting_guest": "Passo 2 di 3",
+    "tested": "Passo 3 di 3",
+    "confirmed": "Fatto"
+  },
+  "intro": "Passo 1, sulla rete principale: scegli dei punti di riferimento che rispondono adesso. Faina li salva e ricorda l'esperimento, anche se lo chiudi o la console va in standby. Il nome della rete (SSID) non viene salvato.",
+  "section": {
+    "references": "Punti di riferimento",
+    "saved": "Punti di riferimento salvati",
+    "from_guest": "Dalla rete ospiti",
+    "confirm": "Di nuovo sulla rete principale"
+  },
+  "kind": {
+    "router_admin": "Pagina di amministrazione del router",
+    "scan_service": "{label}",
+    "manual": "Aggiunto a mano"
+  },
+  "remove_sub": "Attiva per toglierlo",
+  "no_references": "Ancora nessun punto di riferimento",
+  "reference_about": "Un punto di riferimento è un dispositivo con una porta che risponde sulla rete principale, come la pagina di amministrazione del router, un NAS o una stampante. Più riferimenti rendono il risultato più utile.",
+  "from_scan": "Aggiungi dall'ultima scansione",
+  "from_scan_sub": "Porte aperte trovate dalla scansione",
+  "no_scan": "Prima fai una scansione: questo elenco viene dai suoi risultati.",
+  "no_scan_services": "L'ultima scansione non ha trovato porte aperte da usare.",
+  "add": "Aggiungi per indirizzo",
+  "add_sub": "Un indirizzo e una porta della tua rete",
+  "add_hint": "192.168.1.10:445",
+  "bad_target": "Scrivi un indirizzo IPv4 e una porta, per esempio 192.168.1.10:445",
+  "local_only": "I punti di riferimento devono essere nella tua rete locale.",
+  "too_many": "Al massimo {max} punti di riferimento.",
+  "save_refs": "Controllali e salva",
+  "save_refs_sub": "Si tengono solo quelli che rispondono adesso",
+  "step1_about": "Faina prova adesso ogni riferimento, dalla rete principale, e tiene quelli che rispondono.",
+  "move_now": "Passo 2: apri Impostazioni di sistema, Internet, e collega la console alla rete ospiti. Poi torna qui. Nel frattempo puoi anche chiudere Faina.",
+  "test_now": "Sono sulla rete ospiti: prova ora",
+  "test_now_sub": "Faina controlla prima che la rete sia cambiata",
+  "step2_about": "Faina controlla che questa non sia la rete principale (altra sottorete o altro router), poi prova una volta ogni riferimento.",
+  "answered_main": "ha risposto dalla rete principale",
+  "verdict": {
+    "none": {
+      "title": "Non ancora provato",
+      "sub": "",
+      "about": ""
+    },
+    "not_isolated": {
+      "title": "Raggiungibile, quindi non isolata",
+      "sub": "un riferimento ha risposto dalla rete ospiti",
+      "about": "Almeno un riferimento ha risposto dalla rete ospiti. Anche un rifiuto è una risposta: i pacchetti sono passati dalla rete ospiti a quel dispositivo."
+    },
+    "not_reachable": {
+      "title": "Non raggiungibile in questa prova",
+      "sub": "nessun riferimento ha risposto",
+      "about": "Nessun riferimento ha risposto dalla rete ospiti. Per questi dispositivi e porte l'isolamento è probabile, ma non è dimostrato per tutto."
+    },
+    "inconclusive": {
+      "title": "Inconcludente",
+      "sub": "vedi perché",
+      "about": "Questa prova non permette una conclusione. I motivi sono sotto; quasi sempre basta riprovare."
+    }
+  },
+  "outcome": {
+    "reachable": "ha risposto: raggiungibile",
+    "not_reachable": "nessuna risposta",
+    "error": "impossibile provare"
+  },
+  "outcome_about": {
+    "reachable": "Il dispositivo ha risposto dalla rete ospiti (connessione o rifiuto): la rete ospiti lo raggiunge.",
+    "not_reachable": "Nessuna risposta nel tempo limite. Il dispositivo potrebbe non essere raggiungibile da qui, o essere in standby.",
+    "error": "Un errore locale ha fermato il tentativo: non conta."
+  },
+  "confirm": "Di nuovo sulla rete principale: conferma",
+  "confirm_sub": "Controlla che i riferimenti siano ancora accesi",
+  "confirm_about": "Se un riferimento non risponde nemmeno dalla rete principale, probabilmente era spento, e il suo silenzio dalla rete ospiti non dimostra nulla.",
+  "still_up": "risponde ancora",
+  "now_down": "ora non risponde",
+  "test_again": "Riprova dalla rete ospiti",
+  "test_again_sub": "Sostituisce l'ultimo risultato",
+  "indistinct_title": "Stessi indirizzi della rete principale",
+  "test_anyway": "Prova comunque",
+  "cannot_show_title": "Cosa questa prova non può mostrare",
+  "cannot_show": "Si provano solo i riferimenti che hai scelto, via TCP. Altri dispositivi e porte, UDP, multicast e IPv6 non vengono provati, né la direzione opposta. Un dispositivo che non risponde potrebbe essere in standby.",
+  "lesson": "Lezione: isolamento della rete ospiti",
+  "lesson_sub": "Cosa vuol dire isolamento e cosa questa prova non può mostrare",
+  "restart": "Ricomincia",
+  "restart_sub": "Dimentica questo esperimento",
+  "restart_about": "Cancella l'esperimento salvato dalla scheda SD.",
+  "restart_confirm": "Dimenticare questo esperimento e i suoi risultati?",
+  "restart_yes": "Ricomincia",
+  "busy": "C'è un controllo in corso. Aspetta o fermalo.",
+  "save_failed": "Non è stato possibile salvare l'esperimento sulla scheda SD.",
+  "not_saved_unreadable": "Le modifiche non vengono salvate: il file esistente non è leggibile ed è stato lasciato com'è.",
+  "save_case": "Salva in un caso",
+  "save_case_sub": "Conserva il risultato per confrontarlo dopo",
+  "save_case_about": "In un caso vengono salvati il verdetto, le reti (solo gli intervalli di indirizzi, nessun SSID) e i punti di riferimento."
+}

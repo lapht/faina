@@ -1,0 +1,41 @@
+{
+  "lesson": "guest-network-isolation",
+  "questions": [
+    {
+      "id": "refused",
+      "question": "From the guest network, a reference refuses the connection (port closed). What does that show?",
+      "choices": [
+        "The guest network can reach that device: not isolated",
+        "The guest network is isolated",
+        "Nothing at all"
+      ],
+      "answer": 0,
+      "explain": "A refusal (TCP RST) comes from the device itself: packets crossed from the guest network to it.",
+      "source": "RFC 9293, section 3.10.7.1 (a closed port answers a SYN with RST)"
+    },
+    {
+      "id": "silent",
+      "question": "Nothing answers from the guest network. Why is that not proof of isolation?",
+      "choices": [
+        "The devices may be asleep or off",
+        "Guest networks never answer",
+        "TCP does not work on Wi-Fi"
+      ],
+      "answer": 0,
+      "explain": "Silence has many causes; checking the references again from the main network rules out the most common one.",
+      "source": "RFC 1122, section 3.2.2.1 (hosts are not required to answer, and unreachable messages may be filtered)"
+    },
+    {
+      "id": "vlan",
+      "question": "Which feature keeps guests from reaching the devices on your main network?",
+      "choices": [
+        "Separate subnets or VLANs with firewall rules, or client isolation",
+        "A longer Wi-Fi password",
+        "Hiding the network name"
+      ],
+      "answer": 0,
+      "explain": "Isolation is a matter of what the router forwards between networks, not of who can join them.",
+      "source": "IEEE 802.1Q (VLANs); router vendors' guest network documentation"
+    }
+  ]
+}

@@ -249,5 +249,11 @@
     "explain": "Faina ha chiesto un nome casuale che non può esistere. Invece di \"nome inesistente\" (NXDOMAIN), {resolver} ha risposto con {addresses}. Alcuni operatori lo fanno per mostrare una pagina di ricerca; rompe anche i programmi che si basano sull'errore.",
     "fix": "Cerca un'opzione per disattivare questa \"assistenza\" nelle impostazioni dell'operatore, o scegli un altro resolver sul router.",
     "quip": "Ho chiesto una via che non esiste. Mi hanno dato le indicazioni lo stesso."
+  },
+  "guest_not_isolated": {
+    "title": "La rete ospiti raggiunge la rete principale",
+    "explain": "Un dispositivo sulla rete ospiti ha raggiunto almeno un dispositivo della tua rete principale. Gli ospiti, e i dispositivi che ci hai messo perché ti fidi meno, possono arrivare ai tuoi computer e ai tuoi file.",
+    "fix": "Nel router attiva l'isolamento dei client per la rete ospiti, o l'opzione che impedisce agli ospiti di accedere alla rete locale. Poi rifai la prova.",
+    "quip": "La camera degli ospiti ha una porta sulla cassaforte."
   }
 }

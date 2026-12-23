@@ -26,6 +26,12 @@
       "sub": "Il resolver della tua rete contro un altro",
       "about": "Chiede gli stessi nomi al resolver che ti dà la rete e, se vuoi, a uno che scegli tu, e confronta risposte, codici di risposta e TTL.",
       "learn": "Resolver, DNS split-horizon, cache, home.arpa (RFC 8375)."
+    },
+    "guest": {
+      "title": "Isolamento del Wi-Fi ospiti",
+      "sub": "La rete ospiti raggiunge quella principale?",
+      "about": "Un esperimento guidato: scegli dei dispositivi che rispondono sulla rete principale, sposta la console sulla rete ospiti, e guarda se rispondono ancora.",
+      "learn": "Segmentazione, isolamento dei client, VLAN, firewall."
     }
   }
 }

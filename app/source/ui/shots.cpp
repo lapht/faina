@@ -15,6 +15,7 @@
 #include <nlohmann/json.hpp>
 
 #include "faina/app/lesson.hpp"
+#include "faina/app/guest_test.hpp"
 #include "faina/app/trust_ledger.hpp"
 #include "faina/report.hpp"
 #include "ui/app_state.hpp"
@@ -98,6 +99,24 @@ void saveTourCase() {
 }
 
 // Two followed services (documentation addresses): one known, one with a new issuer.
+// A finished guest test (documentation addresses): one reference answered.
+void writeTourGuest() {
+  app::GuestExperiment e;
+  e.main.address = *Ipv4::parse("192.0.2.30");
+  e.main.netmask = *Ipv4::parse("255.255.255.0");
+  e.main.gateway = *Ipv4::parse("192.0.2.1");
+  e.references = {{*Ipv4::parse("192.0.2.1"), 80, "router_admin", ""}, {*Ipv4::parse("192.0.2.20"), 445, "scan_service", "smb"}};
+  app::NetworkFingerprint g;
+  g.address = *Ipv4::parse("198.51.100.12");
+  g.netmask = e.main.netmask;
+  g.gateway = *Ipv4::parse("198.51.100.1");
+  e.guest = g;
+  e.guestChange = app::NetworkChange::Different;
+  e.fromGuest = {{0, app::RefOutcome::NotReachable, "timeout", 0}, {1, app::RefOutcome::Reachable, "open", 12}};
+  e.phase = app::GuestPhase::Tested;
+  app::saveGuest(ctx().dataDir, e);
+}
+
 void writeTourLedger() {
   auto id = [](char c, const std::string& issuer, const std::string& until, bool self) {
     app::TrustIdentity i;
@@ -204,6 +223,10 @@ void startScreenshotTour() {
        }, 700, nullptr},
       {"", [] { startDnsTour(); }, 1500, [] { return !job("dns").running(); }},
       {"dns-results", nullptr, 700, nullptr},
+      {"", [] { pop(); }, 400, nullptr},
+      {"guest", [] { pushGuest(); }, 800, nullptr},
+      {"", [] { pop(); writeTourGuest(); }, 400, nullptr},
+      {"guest-result", [] { pushGuest(); }, 800, nullptr},
       {"", [] { pop(); }, 400, nullptr},
       {"trust", [] { writeTourLedger(); pushTrust(); }, 900, nullptr},
       {"", [] { pop(); }, 400, nullptr},

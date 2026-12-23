@@ -5,6 +5,7 @@ add_library(faina_applogic STATIC
   src/case_log.cpp
   src/challenges.cpp
   src/diagnostics.cpp
+  src/guest_test.cpp
   src/job.cpp
   src/lesson.cpp
   src/memory.cpp

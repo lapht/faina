@@ -249,5 +249,11 @@
     "explain": "Faina asked a random name that cannot exist. Instead of \"no such name\" (NXDOMAIN), {resolver} answered with {addresses}. Some providers do this to show a search page; it also breaks programs that rely on the error.",
     "fix": "Look for an option to turn off this \"assistance\" in the provider's settings, or choose another resolver on the router.",
     "quip": "Asked for a street that does not exist. Got directions anyway."
+  },
+  "guest_not_isolated": {
+    "title": "The guest network can reach the main network",
+    "explain": "A device on the guest network reached at least one device on your main network. Guests, and the devices you put there because you trust them less, can reach your computers and files.",
+    "fix": "In the router, turn on client isolation for the guest network, or the option that stops guests from accessing the local network. Then run the test again.",
+    "quip": "The guest room has a door to the safe."
   }
 }

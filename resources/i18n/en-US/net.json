@@ -26,6 +26,12 @@
       "sub": "Your network's resolver against another one",
       "about": "Asks the resolver your network gives, and optionally one you choose, the same names, and compares answers, response codes and TTLs.",
       "learn": "Resolvers, split-horizon DNS, caching, home.arpa (RFC 8375)."
+    },
+    "guest": {
+      "title": "Guest Wi-Fi isolation",
+      "sub": "Can the guest network reach the main one?",
+      "about": "A guided experiment: pick devices that answer on your main network, move the console to the guest network, and see whether they still answer.",
+      "learn": "Segmentation, client isolation, VLANs, firewalls."
     }
   }
 }

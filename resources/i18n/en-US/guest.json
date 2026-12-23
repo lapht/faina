@@ -1,0 +1,99 @@
+{
+  "title": "Guest Wi-Fi isolation",
+  "checking": "Checking...",
+  "step": {
+    "choosing": "Step 1 of 3",
+    "waiting_guest": "Step 2 of 3",
+    "tested": "Step 3 of 3",
+    "confirmed": "Done"
+  },
+  "intro": "Step 1, on your main network: choose reference points that answer now. Faina saves them and remembers the experiment, even if you close it or the console sleeps. No network name (SSID) is saved.",
+  "section": {
+    "references": "Reference points",
+    "saved": "Saved reference points",
+    "from_guest": "From the guest network",
+    "confirm": "Back on the main network"
+  },
+  "kind": {
+    "router_admin": "Router admin page",
+    "scan_service": "{label}",
+    "manual": "Added by hand"
+  },
+  "remove_sub": "Activate to remove",
+  "no_references": "No reference points yet",
+  "reference_about": "A reference point is a device and a port that answer on your main network, such as the router's admin page, a NAS or a printer. More references make the result more useful.",
+  "from_scan": "Add from the last scan",
+  "from_scan_sub": "Open ports found by the scan",
+  "no_scan": "Run a scan first: this list comes from its results.",
+  "no_scan_services": "The last scan found no open port to use.",
+  "add": "Add by address",
+  "add_sub": "An address and a port on your network",
+  "add_hint": "192.168.1.10:445",
+  "bad_target": "Write an IPv4 address and a port, e.g. 192.168.1.10:445",
+  "local_only": "Reference points must be on your local network.",
+  "too_many": "At most {max} reference points.",
+  "save_refs": "Check them and save",
+  "save_refs_sub": "Only those that answer now are kept",
+  "step1_about": "Faina tries each reference now, from the main network, and keeps those that answer.",
+  "move_now": "Step 2: open System Settings, Internet, and connect the console to your guest network. Then come back here. You can close Faina in between.",
+  "test_now": "I am on the guest network: test now",
+  "test_now_sub": "Faina first checks that the network changed",
+  "step2_about": "Faina checks that this is not the main network (other subnet or router), then tries each reference once.",
+  "answered_main": "answered from the main network",
+  "verdict": {
+    "none": {
+      "title": "Not tested yet",
+      "sub": "",
+      "about": ""
+    },
+    "not_isolated": {
+      "title": "Reachable, so not isolated",
+      "sub": "a reference answered from the guest network",
+      "about": "At least one reference answered from the guest network. Even a refusal is an answer: packets crossed from the guest network to that device."
+    },
+    "not_reachable": {
+      "title": "Not reachable in this test",
+      "sub": "no reference answered",
+      "about": "No reference answered from the guest network. Isolation is likely for these devices and ports, but this does not prove it for everything."
+    },
+    "inconclusive": {
+      "title": "Inconclusive",
+      "sub": "see why",
+      "about": "This test cannot conclude. The reasons are below; most can be fixed by trying again."
+    }
+  },
+  "outcome": {
+    "reachable": "answered: reachable",
+    "not_reachable": "no answer",
+    "error": "could not try"
+  },
+  "outcome_about": {
+    "reachable": "The device answered from the guest network (connected or refused): the guest network reaches it.",
+    "not_reachable": "No answer within the time limit. The device may be unreachable from here, or asleep.",
+    "error": "A local error stopped the attempt: it counts for nothing."
+  },
+  "confirm": "Back on the main network: confirm",
+  "confirm_sub": "Check that the references are still up",
+  "confirm_about": "If a reference does not answer from the main network either, it was probably off, and its silence from the guest network proves nothing.",
+  "still_up": "still answers",
+  "now_down": "no answer now",
+  "test_again": "Test again from the guest network",
+  "test_again_sub": "Replaces the last result",
+  "indistinct_title": "Same addresses as the main network",
+  "test_anyway": "Test anyway",
+  "cannot_show_title": "What this test cannot show",
+  "cannot_show": "Only the references you chose are tried, over TCP. Other devices and ports, UDP, multicast and IPv6 are not tested, nor the opposite direction. A device that does not answer may be asleep.",
+  "lesson": "Lesson: guest network isolation",
+  "lesson_sub": "What isolation means and what this test cannot show",
+  "restart": "Start over",
+  "restart_sub": "Forget this experiment",
+  "restart_about": "Deletes the saved experiment from the SD card.",
+  "restart_confirm": "Forget this experiment and its results?",
+  "restart_yes": "Start over",
+  "busy": "A check is running. Wait for it or stop it.",
+  "save_failed": "The experiment could not be saved to the SD card.",
+  "not_saved_unreadable": "Changes are not saved: the existing file could not be read and is left as it is.",
+  "save_case": "Save to a case",
+  "save_case_sub": "Keep the result to compare later",
+  "save_case_about": "The verdict, the networks (address ranges only, no SSID) and the reference points are saved in a case."
+}
