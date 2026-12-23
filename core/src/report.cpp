@@ -68,6 +68,7 @@ std::string exportJson(const Report& r) {
               {"names", h.names},
               {"services", h.services}};
       if (!h.ssdpServer.empty() || !h.ssdpType.empty()) o["ssdp"] = {{"server", h.ssdpServer}, {"type", h.ssdpType}};
+      if (!h.model.empty()) o["model"] = h.model;
       if (h.rttMs >= 0) o["rtt_ms"] = h.rttMs;
       hosts.push_back(std::move(o));
     }

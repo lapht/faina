@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cstdlib>
 #include <thread>
@@ -179,6 +180,87 @@ TEST(Discovery, TcpPingCountsRefusalAsAlive) {
   auto alive = tcpPing(P(), {kLoop}, {closed}, 500, EngineOptions{4, 0});
   ASSERT_EQ(alive.size(), 1u);
   EXPECT_EQ(alive[0], kLoop);
+}
+
+namespace {
+std::string dnsName(const std::string& n) {
+  std::string out;
+  std::size_t start = 0;
+  while (start < n.size()) {
+    std::size_t dot = n.find('.', start);
+    if (dot == std::string::npos) dot = n.size();
+    out += static_cast<char>(dot - start);
+    out += n.substr(start, dot - start);
+    start = dot + 1;
+  }
+  return out + std::string(1, '\0');
+}
+std::string rr(const std::string& name, std::uint16_t type, const std::string& rdata) {
+  std::string r = dnsName(name);
+  r += static_cast<char>(type >> 8);
+  r += static_cast<char>(type & 0xFF);
+  r += std::string("\x00\x01\x00\x00\x00\x78", 6);
+  r += static_cast<char>(rdata.size() >> 8);
+  r += static_cast<char>(rdata.size() & 0xFF);
+  return r + rdata;
+}
+std::string response(const std::vector<std::string>& answers) {
+  std::string h("\x00\x00\x84\x00\x00\x00\x00", 7);
+  h += static_cast<char>(answers.size());
+  h += std::string("\x00\x00\x00\x00", 4);
+  for (const auto& a : answers) h += a;
+  return h;
+}
+std::string txt(const std::vector<std::string>& entries) {
+  std::string d;
+  for (const auto& e : entries) d += static_cast<char>(e.size()) + e;
+  return d;
+}
+}  // namespace
+
+// #76: the TXT "model" of an AirPlay receiver, with the PTR answer or asked for afterwards.
+TEST(Discovery, MdnsReadsTheAppleModel) {
+  for (bool txtWithPtr : {true, false}) {
+    std::atomic<int> txtQueries{0};
+    test::FakeUdpServer mdns([&](const std::string& q) {
+      if (q.size() < 12) return std::string();
+      if (q.find("_services") != std::string::npos)
+        return response({rr("_services._dns-sd._udp.local", 12, dnsName("_airplay._tcp.local")),
+                         rr("_services._dns-sd._udp.local", 12, dnsName("_raop._tcp.local"))});
+      std::string inst = "Laptop._airplay._tcp.local";
+      std::string record = rr(inst, 16, txt({"deviceid=00:00:5E:00:53:01", "model=MacBookAir10,1", "srcvers=1"}));
+      if (q.size() > 17 && static_cast<unsigned char>(q[q.size() - 3]) == 16) {  // a TXT question
+        ++txtQueries;
+        return response({record});
+      }
+      if (txtWithPtr) return response({rr("_airplay._tcp.local", 12, dnsName(inst)), record});
+      return response({rr("_airplay._tcp.local", 12, dnsName(inst))});
+    });
+    MdnsOptions mo;
+    mo.destination = {kLoop, mdns.port()};
+    mo.listenMs = 300;
+    auto m = mdnsBrowse(P(), mo);
+    ASSERT_EQ(m.size(), 1u);
+    EXPECT_EQ(m[0].model, "MacBookAir10,1") << txtWithPtr;
+    EXPECT_EQ(txtQueries.load(), txtWithPtr ? 0 : 1);
+  }
+}
+
+// No AirPlay announced: no extra query.
+TEST(Discovery, MdnsAsksForModelsOnlyWithAirPlay) {
+  std::atomic<int> queries{0};
+  test::FakeUdpServer mdns([&](const std::string& q) {
+    ++queries;
+    if (q.size() < 12) return std::string();
+    return response({rr("_services._dns-sd._udp.local", 12, dnsName("_ipp._tcp.local"))});
+  });
+  MdnsOptions mo;
+  mo.destination = {kLoop, mdns.port()};
+  mo.listenMs = 300;
+  auto m = mdnsBrowse(P(), mo);
+  ASSERT_EQ(m.size(), 1u);
+  EXPECT_TRUE(m[0].model.empty());
+  EXPECT_EQ(queries.load(), 1);
 }
 
 TEST(Discovery, MdnsAndSsdpAgainstLoopbackResponders) {

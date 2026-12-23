@@ -175,6 +175,50 @@ std::vector<DiscoveredHost> values(std::map<std::uint32_t, DiscoveredHost>& m) {
   return out;
 }
 
+// Apple devices name their hardware in the TXT "model" key of _airplay, _raop and
+// _device-info ("MacBookAir10,1", "AppleTV6,2", "AudioAccessory5,1"): the only reliable
+// way to tell a Mac that receives AirPlay from a TV or a speaker (#76). Asked only when
+// a host announced AirPlay: one PTR query for the three types (the TXT records usually
+// come with the answer), then one TXT query for the instances that came without.
+void appleModels(Platform& platform, const MdnsOptions& options, std::map<std::uint32_t, DiscoveredHost>& hosts,
+                 const CancelToken* cancel, UdpExchangeStats* stats) {
+  static const std::vector<std::string> kTypes = {"_airplay._tcp.local", "_raop._tcp.local", "_device-info._tcp.local"};
+  bool airplay = false;
+  for (const auto& kv : hosts)
+    for (const auto& sv : kv.second.services) airplay |= iequals(sv, kTypes[0]) || iequals(sv, kTypes[1]);
+  if (!airplay) return;
+  auto isAppleType = [](const std::string& name) {
+    for (const auto& t : kTypes)
+      if (name.size() > t.size() && iequals(std::string_view(name).substr(name.size() - t.size()), t)) return true;
+    return iequals(name, kTypes[0]) || iequals(name, kTypes[1]) || iequals(name, kTypes[2]);
+  };
+  std::map<std::string, std::uint32_t> instances;  // instance name -> host that announced it
+  auto collect = [&](Ipv4 from, const std::uint8_t* d, std::size_t n) {
+    auto msg = parseDnsMessage(d, n);
+    if (!msg || (msg->flags & 0x8000) == 0) return;
+    auto it = hosts.find(from.value);
+    if (it == hosts.end()) return;  // only hosts that answered the browse
+    for (const auto& r : msg->records) {
+      if (r.type == 12 && isAppleType(r.name) && instances.size() < 16) instances.emplace(r.target, from.value);
+      if (r.type != 16 || !isAppleType(r.name) || !it->second.model.empty()) continue;
+      for (const auto& t : r.txt) {
+        auto e = parseTxtEntry(t);
+        if (e && e->hasValue && iequals(e->key, "model") && !e->value.empty()) {
+          it->second.model = sanitizeForDisplay(e->value, 64);
+          break;
+        }
+      }
+    }
+  };
+  udpExchange(platform, options.destination, buildMdnsQuery(kTypes, 12), options.listenMs, cancel, stats, collect);
+  std::vector<std::string> missing;
+  for (const auto& kv : instances)
+    if (hosts[kv.second].model.empty() && missing.size() < 8) missing.push_back(kv.first);
+  if (missing.empty() || isCancelled(cancel)) return;
+  std::string q = buildMdnsQuery(missing, 16);
+  if (!q.empty()) udpExchange(platform, options.destination, q, options.listenMs, cancel, stats, collect);
+}
+
 }  // namespace
 
 std::vector<DiscoveredHost> mdnsBrowse(Platform& platform, const MdnsOptions& options, const CancelToken* cancel,
@@ -195,6 +239,7 @@ std::vector<DiscoveredHost> mdnsBrowse(Platform& platform, const MdnsOptions& op
                   else if (r.type == 1 || r.type == 33) h.names.insert(sanitizeForDisplay(r.type == 1 ? r.name : r.target, 128));
                 }
               });
+  if (!isCancelled(cancel)) appleModels(platform, options, hosts, cancel, stats);
   return values(hosts);
 }
 
@@ -310,6 +355,7 @@ DiscoveryReport discoverHosts(Platform& platform, const DiscoveryOptions& option
       h.services.insert(f.services.begin(), f.services.end());
       if (h.ssdpServer.empty()) h.ssdpServer = f.ssdpServer;
       if (h.ssdpType.empty()) h.ssdpType = f.ssdpType;
+      if (h.model.empty()) h.model = f.model;
     }
   };
 

@@ -240,16 +240,15 @@ std::optional<TxtEntry> parseTxtEntry(std::string_view s) {
   return e;
 }
 
-std::string buildMdnsQuery(const std::string& name, std::uint16_t type) {
-  std::string q;
-  const char header[12] = {0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0};
-  q.append(header, sizeof header);
+namespace {
+// Appends one question; false if the name is invalid.
+bool appendMdnsQuestion(std::string& q, const std::string& name, std::uint16_t type) {
   std::size_t start = 0;
   while (start < name.size()) {
     std::size_t dot = name.find('.', start);
     std::size_t end = dot == std::string::npos ? name.size() : dot;
     std::size_t l = end - start;
-    if (l == 0 || l > 63) return {};
+    if (l == 0 || l > 63) return false;
     q += static_cast<char>(l);
     q.append(name, start, l);
     start = end + 1;
@@ -259,6 +258,19 @@ std::string buildMdnsQuery(const std::string& name, std::uint16_t type) {
   q += static_cast<char>(type & 0xFF);
   q += static_cast<char>(0x80);  // QU bit: please answer by unicast
   q += static_cast<char>(0x01);  // class IN
+  return true;
+}
+}  // namespace
+
+std::string buildMdnsQuery(const std::string& name, std::uint16_t type) { return buildMdnsQuery(std::vector<std::string>{name}, type); }
+
+std::string buildMdnsQuery(const std::vector<std::string>& names, std::uint16_t type) {
+  if (names.empty() || names.size() > 16) return {};
+  std::string q;
+  const char header[12] = {0, 0, 0, 0, 0, static_cast<char>(names.size()), 0, 0, 0, 0, 0, 0};
+  q.append(header, sizeof header);
+  for (const auto& n : names)
+    if (!appendMdnsQuestion(q, n, type)) return {};
   return q;
 }
 

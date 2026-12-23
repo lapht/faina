@@ -37,6 +37,7 @@
               "names": {"type": "array", "items": {"type": "string"}},
               "services": {"type": "array", "items": {"type": "string"}},
               "ssdp": {"type": "object", "properties": {"server": {"type": "string"}, "type": {"type": "string"}}},
+              "model": {"type": "string", "description": "mDNS TXT model of AirPlay or _device-info, e.g. MacBookAir10,1"},
               "rtt_ms": {"type": "integer"}
             }
           }

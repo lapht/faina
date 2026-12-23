@@ -88,12 +88,23 @@ int severityRank(Severity s) { return static_cast<int>(s); }
 
 }  // namespace
 
-// Rules in order, first match wins. File sharing and remote login are checked before
+// Apple hardware from the mDNS TXT "model" (#76): Mac*, MacBook*, iMac* are computers;
+// AppleTV* and AudioAccessory* (HomePod) are TVs and speakers. "" for anything else.
+std::string kindFromModel(const std::string& model) {
+  auto starts = [&](const char* p) { return model.rfind(p, 0) == 0; };
+  if (starts("AppleTV") || starts("AudioAccessory")) return "tv";
+  if (starts("Mac") || starts("iMac")) return "pc";
+  return {};
+}
+
+// Rules in order, first match wins. An Apple model name decides first (a Mac can also
+// share a printer or receive AirPlay). File sharing and remote login are checked before
 // the media signals, because AirPlay and RTSP are also announced by computers and NAS
 // (#76): AirPlay alone is a TV or speaker, AirPlay next to a file share or a remote
 // login is a computer; RTSP next to a file share is a NAS.
 std::string guessHostKind(const HostResult& h, const std::optional<Ipv4>& gateway) {
   if (gateway && h.host.address == *gateway) return "router";
+  if (std::string k = kindFromModel(h.host.model); !k.empty()) return k;
   if (hasService(h, {"_ipp", "_printer", "_pdl-datastream", "Printer"}) || hasPort(h, {631, 9100, 515})) return "printer";
   const bool airplay = hasService(h, {"_airplay", "_raop"});
   const bool media = airplay || hasService(h, {"_googlecast", "MediaRenderer"});

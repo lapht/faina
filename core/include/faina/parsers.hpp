@@ -87,6 +87,8 @@ constexpr std::size_t kMaxDnsRecords = 64;
 std::optional<DnsMessage> parseDnsMessage(const std::uint8_t* data, std::size_t len);
 // Builds a query with the "unicast response" bit set (RFC 6762 section 5.4).
 std::string buildMdnsQuery(const std::string& name, std::uint16_t type);
+// One query with several questions of the same type (at most 16); "" if a name is invalid.
+std::string buildMdnsQuery(const std::vector<std::string>& names, std::uint16_t type);
 // A unicast DNS query (RFC 1035) with recursion desired; "" if the name is invalid.
 std::string buildDnsQuery(std::uint16_t id, const std::string& name, std::uint16_t type);
 
