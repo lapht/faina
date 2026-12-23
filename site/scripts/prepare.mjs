@@ -5,7 +5,8 @@
 // - content/lessons/<locale>/*.md (the app's lessons) -> src/content/docs/[it/]lessons/
 //   with a title taken from the first heading. The lesson files are not modified.
 // - tools/check_i18n.py --json -> src/data/completion.json (translation status)
-// - the newest GitHub release (pre-releases included) and its SHA256SUMS
+// - the newest stable GitHub release (else the newest pre-release) and its SHA256SUMS,
+//   plus a newer pre-release, if any, as a preview
 //   -> src/data/release.json, fetched at build time: visitors' browsers never call
 //   GitHub. The deploy workflow rebuilds the site whenever a release is published.
 // - brand/ fonts, logo, mascot and icon files -> public/brand/ (copied byte for byte)
@@ -88,8 +89,11 @@ async function release() {
     if (!res.ok) throw new Error(`GitHub API ${res.status}`);
     const list = (await res.json()).filter((r) => !r.draft);
     if (!list.length) throw new Error("no release");
-    const r = list[0]; // newest first, pre-releases included
+    // The stable release is the one to download; a newer pre-release is linked as a
+    // preview for testers. Without a stable release, the newest pre-release is shown.
     const stable = list.find((x) => !x.prerelease) ?? null;
+    const r = stable ?? list[0];
+    const newer = list[0] !== r ? list[0] : null;
     const sumsAsset = r.assets.find((a) => a.name === "SHA256SUMS");
     let sums = {};
     if (sumsAsset) {
@@ -107,6 +111,7 @@ async function release() {
       prerelease: r.prerelease,
       published: r.published_at,
       hasStable: Boolean(stable),
+      preview: newer ? { tag: newer.tag_name, name: newer.name || newer.tag_name, url: newer.html_url, published: newer.published_at } : null,
       assets: r.assets.map((a) => ({ name: a.name, url: a.browser_download_url, size: a.size, sha256: sums[a.name] ?? null })),
     };
     writeFileSync(out, JSON.stringify(data, null, 2) + "\n");

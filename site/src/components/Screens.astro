@@ -4,8 +4,8 @@ import { t } from "./t";
 const L = Astro.currentLocale;
 const dir = L === "it" ? "it" : "en";
 const shots = {
-  en: [["02-home", "Home"], ["05-scan-done", "Network scan"], ["06-host", "Study mode for a device"], ["07-lesson", "A lesson"], ["14-toolbox", "Toolbox"], ["16-diagnostics", "Diagnostics"]],
-  it: [["02-home", "Home"], ["05-scan-done", "Scansione della rete"], ["06-host", "Modalità studio per un dispositivo"], ["07-lesson", "Una lezione"], ["14-toolbox", "Strumenti"], ["16-diagnostics", "Diagnostica"]],
+  en: [["02-home", "Home"], ["05-scan-done", "Network scan"], ["06-host", "Study mode for a device"], ["07-lesson", "A lesson"], ["14-toolbox", "Toolbox"], ["16-diagnostics", "Diagnostics"], ["21-network", "Your network (0.2 pre-release)"], ["22-case-compare", "Comparing two scans in a case (0.2 pre-release)"]],
+  it: [["02-home", "Home"], ["05-scan-done", "Scansione della rete"], ["06-host", "Modalità studio per un dispositivo"], ["07-lesson", "Una lezione"], ["14-toolbox", "Strumenti"], ["16-diagnostics", "Diagnostica"], ["21-network", "La tua rete (pre-release 0.2)"], ["22-case-compare", "Confronto di due scansioni in un caso (pre-release 0.2)"]],
 }[dir];
 ---
 <div class="shots">

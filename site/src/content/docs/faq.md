@@ -56,10 +56,11 @@ or evasion. It contains no Nintendo software, keys or firmware, and links to non
 - Running homebrew can get the console banned from Nintendo's online services. No method
   is guaranteed safe.
 - A scan generates traffic that other devices and their owners may notice.
-- Saved scan reports contain the addresses of your devices: do not publish them.
+- Saved scan reports and cases contain the addresses of your devices: do not publish
+  them. Cases are plain files on the SD card, not encrypted.
 - Faina 0.1.0 is tested on one console (a Switch Lite with firmware 20.0.1 and
   Atmosphère 1.9.0); the two fixes of 0.1.1 are tested on PC only. Device kinds are
-  guesses and can be wrong.
+  guesses and can be wrong. The 0.2 pre-release ("Your network") is tested on PC only.
 
 ## Is it made by Nintendo?
 

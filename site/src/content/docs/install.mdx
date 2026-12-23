@@ -96,6 +96,10 @@ Faina writes only inside `sdmc:/switch/faina/`:
 | `reports/scan-*.json` | scan reports you saved: **they contain your devices' addresses** |
 | `diagnostics/log.txt` | step log of the diagnostics |
 | `diagnostics/report-*.json` | diagnostics reports (no SSID, MAC or IP address) |
+| `cases/*.json` | cases (0.2): reports, notes, tool results: **they contain addresses**; not encrypted |
+| `cases/trust-ledger.json` | certificates you follow (0.2) |
+| `exports/case-*.json`, `.html` | case exports (0.2) |
+| `guest-test.json` | the guest Wi-Fi test in progress (0.2), without any SSID |
 
 To delete the data, use Settings → Delete my data. To uninstall, delete the
 `switch/faina/` folder.

@@ -5,10 +5,12 @@ network: hostile input. XML is where external entities (XXE) and entity expansio
 ("billion laughs") live. The project rule is no new dependency without a written reason.
 
 **Options.** tinyxml2 (zlib) and pugixml (MIT) are small and well tested, but both
-support more than UPnP needs (DTD parsing, entity handling that must be switched off
-and kept off), would be a new pinned download on PC and Switch, and still need the
-same size and depth limits wrapped around them. expat (MIT) has had entity and
-memory CVEs over the years and is larger.
+support more than UPnP needs (DTD handling that must be kept off), and still need the
+same size and depth limits wrapped around them. borealis already builds tinyxml2 for
+its layouts, but only into the app: the engine (`faina_core`) and `faina-cli` do not
+link borealis, and tying the core to the UI library's private copy would make its
+version a borealis decision. A separate pinned copy would be a new dependency on PC
+and Switch. expat (MIT) has had entity and memory CVEs over the years and is larger.
 
 **Decision.** `faina::parseXml` in `parsers.hpp`, about 250 lines: elements,
 character data, CDATA, comments and processing instructions. A `<!DOCTYPE` (or any
