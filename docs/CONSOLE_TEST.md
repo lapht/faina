@@ -1,19 +1,23 @@
 # Console test
 
 **Versions to test: [v0.1.1](https://github.com/lapht/faina/releases/tag/v0.1.1) (stable, section 10, [#80](https://github.com/lapht/faina/issues/80))
-and the pre-release [v0.2.0-alpha.1](https://github.com/lapht/faina/releases/tag/v0.2.0-alpha.1)
-(section 11, [#89](https://github.com/lapht/faina/issues/89)).** Results of an older version are not comparable: download the one you test.
+and the pre-release [v0.2.0-alpha.2](https://github.com/lapht/faina/releases/tag/v0.2.0-alpha.2)
+(sections 12 and 11, [#89](https://github.com/lapht/faina/issues/89)).** Results of an older version are not comparable: download the one you test.
 
-**Last run.** v0.1.0-alpha.3, the same app as v0.1.0, passed on 2026-12-22 (Switch Lite,
-firmware 20.0.1, Atmosphère 1.9.0; results in [#12](https://github.com/lapht/faina/issues/12)
-and [#13](https://github.com/lapht/faina/issues/13)), after a first run of alpha.2.
-Two steps differed from what is expected: 3.9, the scan carried on after sleep
-([#75](https://github.com/lapht/faina/issues/75)), and 3.4, some device kinds were wrong
-([#76](https://github.com/lapht/faina/issues/76)). Both are fixed in 0.1.1, tested on PC
-only: **for v0.1.1 run section 10** and record it in
-[#80](https://github.com/lapht/faina/issues/80); the rest only needs a start from a game
-and from the album. For another console, run everything; section 9 only checks the
-alpha.3 fixes.
+**Last run.** v0.2.0-alpha.1 on 2026-12-23 (Switch Lite, firmware 20.0.1, Atmosphère
+1.9.0; results in [#89](https://github.com/lapht/faina/issues/89) and
+[#80](https://github.com/lapht/faina/issues/80)). Sections 10 and 11 passed except four
+bugs, fixed in v0.2.0-alpha.2 and tested on PC only: a crash going back from a case and
+after deleting all cases ([#92](https://github.com/lapht/faina/issues/92)), "Follow
+from the last scan" finding no HTTPS ([#93](https://github.com/lapht/faina/issues/93))
+and a MacBook shown as "TV or speaker" ([#76](https://github.com/lapht/faina/issues/76)).
+The sleep fix of 0.1.1 ([#75](https://github.com/lapht/faina/issues/75)) is verified.
+**For v0.2.0-alpha.2 run section 12**, then 10.5 and 11.15. Steps 11.20-11.24 (guest
+Wi-Fi) were not run: the guest test is **not verified on hardware**
+([#94](https://github.com/lapht/faina/issues/94), help wanted). Before that,
+v0.1.0-alpha.3 (the same app as v0.1.0) passed on 2026-12-22 ([#12](https://github.com/lapht/faina/issues/12),
+[#13](https://github.com/lapht/faina/issues/13)). For another console, run everything;
+section 9 only checks the alpha.3 fixes.
 
 About 35 minutes (the times per section add up to it). Test console:
 Switch Lite, firmware 20.0.1, Atmosphère 1.9.0. Nothing here needs a firmware or
@@ -228,7 +232,8 @@ Everything below builds for Switch and is tested on PC only.
 
 ### 11e. Guest network: Wi-Fi change, sleep and closing (10 min)
 
-Needs a guest Wi-Fi on the router. Start from a game again.
+Needs a guest Wi-Fi on the router. Start from a game again. **Not run yet: the guest test
+is not verified on hardware** ([#94](https://github.com/lapht/faina/issues/94), help wanted).
 
 | # | Do | Expected | OK |
 |---|---|---|---|
@@ -245,6 +250,27 @@ Needs a guest Wi-Fi on the router. Start from a game again.
 | 11.25 | Copy `cases/`, `exports/` and `guest-test.json` from `sdmc:/switch/faina/` to a computer (keep them private: they contain addresses) | The HTML export opens in a browser and shows no script or broken text | [ ] |
 | 11.26 | Cases, X **Delete all** | Cases gone; the trust ledger and the guest test are still there | [ ] |
 | 11.27 | Settings, **Delete all data** | Restart Faina: notice again, no cases, no ledger, guest test at step 1 | [ ] |
+
+## 12. Checks for the v0.2.0-alpha.2 fixes (10 min)
+
+Record the results in [#89](https://github.com/lapht/faina/issues/89) (no IPs, names,
+SSID, MAC, serial numbers or open-port lists). Start from a game (holding R), Wi-Fi on,
+home network. Start with a scan that completes, then:
+
+| # | Do | Expected | OK |
+|---|---|---|---|
+| 12.1 | (#92) Y, **Add to a case**, **New case**. Home, **Cases**: open the case, B. Open it again, press A on a report and cancel the menu with B, then B; repeat three times | Back on the list every time, the case still selected; no crash | [ ] |
+| 12.2 | (#92) In the case: A on a finding, choose a status; **Compare the last two reports** (after a second scan added to it) and B; then B to the list | Status shown; back on the case and the list; no crash | [ ] |
+| 12.3 | (#92) Cases, X **Delete all**, confirm, then OK on the message; move up and down | "All cases deleted.", the list is empty; no crash | [ ] |
+| 12.4 | (#76) Look at a Mac that announces AirPlay (and, if you have them, an Apple TV or a HomePod) | The Mac is a computer; Apple TV and HomePod are "TV or speaker". Other TVs as before | [ ] |
+| 12.5 | (#93) Your network, **Trust ledger**, **Follow from the last scan** | The router's HTTPS is listed. If it says "no certificate in the scan": choose it and **note the reason** shown (it names the error and its details), then **Follow and check** | [ ] |
+| 12.6 | (#93) Scan screen: open the router, go to its HTTPS service | Under "Certificate": the subject and issuer, or why the scan has none (note it) | [ ] |
+| 12.7 | (#92) Trust ledger: A on a followed service, B; **Check now** and while it runs A on a service ("A check is running"), wait for the end, close the messages | No crash; the list is usable after each message | [ ] |
+| 12.8 | (#92) Your network, **Guest Wi-Fi isolation**: **Add from the last scan** (pick one), A on a reference to remove it, the lesson and B | The added reference stays after the menu; no crash (the test itself is #94) | [ ] |
+
+If 12.5 still finds no certificate, the exported report (`reports/scan-*.json`, keep it
+private) has `tls[].certificate.error_detail` and `certificate_attempts`: copy only those
+two values into the issue.
 
 ## Copying without an SD reader
 
