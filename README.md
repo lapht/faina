@@ -21,10 +21,16 @@
 > [#80](https://github.com/lapht/faina/issues/80). Other consoles and firmware versions
 > are untested. The network engine and `faina-cli` work on PC.
 >
-> **Pre-release: v0.2.0-alpha.1 "Your network"** adds cases, UPnP port mappings, what
-> devices reveal, DNS comparison, a guest Wi-Fi isolation test and a trust ledger. It
-> builds for Switch and is tested on PC only; the console test is
-> `docs/CONSOLE_TEST.md` section 11. The stable release is still 0.1.1.
+> **Pre-release: v0.2.0-alpha.2 "Your network"** adds cases, UPnP port mappings, what
+> devices reveal, DNS comparison, a guest Wi-Fi isolation test and a trust ledger.
+> v0.2.0-alpha.1 was tested on the same Switch Lite on 2026-12-23
+> ([#89](https://github.com/lapht/faina/issues/89)); alpha.2 fixes the four bugs found
+> there (two crashes [#92](https://github.com/lapht/faina/issues/92), the trust ledger
+> from a scan [#93](https://github.com/lapht/faina/issues/93), Macs shown as TVs
+> [#76](https://github.com/lapht/faina/issues/76)), tested on PC only; the checks are
+> `docs/CONSOLE_TEST.md` section 12. **The guest Wi-Fi isolation test is not verified
+> on hardware** ([#94](https://github.com/lapht/faina/issues/94), help wanted). The
+> stable release is still 0.1.1.
 
 **Website: [lapht.github.io/faina](https://lapht.github.io/faina/)** ·
 [Download](https://lapht.github.io/faina/download/) ·
@@ -77,7 +83,7 @@ Internet only when you ask it to.
 | Diagnostics | manual tests of what the console allows: network, TCP, ping, mDNS/SSDP, TLS and clock, raw sockets, NFC, Bluetooth LE, USB, system |
 | Languages | English and Italian (follows the console, or chosen in Settings); community translations welcome |
 
-New in 0.2 (pre-release, tested on PC only):
+New in 0.2 (pre-release; alpha.1 tested on one console except the guest test, alpha.2 fixes tested on PC):
 
 | Area | Details |
 |---|---|
@@ -85,7 +91,7 @@ New in 0.2 (pre-release, tested on PC only):
 | UPnP port mappings | what the router forwards, read with `GetGenericPortMappingEntry` only; refused and not supported shown as such |
 | What devices reveal | mDNS SRV/TXT and UPnP descriptions sorted by rules with a source (`data/privacy/rules.json`); values masked when saved |
 | DNS comparison | the network's resolver against one you choose; a public resolver only after asking, every time |
-| Guest Wi-Fi isolation | guided experiment across two networks; survives sleep and closing the app; no SSID saved |
+| Guest Wi-Fi isolation | guided experiment across two networks; survives sleep and closing the app; no SSID saved. **Not verified on hardware** (#94) |
 | Trust ledger | follow TLS identities and see what changed: renewed, new key, new issuer, now self-signed |
 
 ## Build and test on PC

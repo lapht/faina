@@ -6,6 +6,37 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0-alpha.2] - 2026-12-23
+
+Fixes for the four bugs of the v0.2.0-alpha.1 console test (Switch Lite, firmware
+20.0.1, Atmosphère 1.9.0, #89). No new features. **The fixes build for Switch and are
+tested on PC only**; the targeted console checks are `docs/CONSOLE_TEST.md` section 12.
+**The guest Wi-Fi isolation test is not verified on hardware** (#94, help wanted).
+
+### Fixed
+- Crash going back from a case and after "Delete all" cases (#92). borealis calls
+  `onResume()` before it gives the focus back and frees views at the end of the frame:
+  rebuilding the list in `resumed()` handed the focus to a freed row. The trust ledger
+  (also a check ending under a modal) and the guest test had the same bug. `Screen`
+  defers `resumed()` until the pop is over; `PaneScreen` keeps old rows until the focus
+  is on a new one. The guest test no longer reloads its file on resume (references not
+  saved yet were lost).
+- "Follow from the last scan" found no HTTPS that following by address could read
+  (#93). The scan reads the certificate before probing TLS versions and retries once;
+  every TLS service of the scan is listed, one without a certificate with the reason
+  and "Follow and check". The device screen shows the certificate of a TLS service or
+  why there is none.
+- A MacBook shown as "TV or speaker" (#76). Discovery reads the mDNS TXT `model` of
+  AirPlay and `_device-info` when a host announces AirPlay: `Mac*`, `MacBook*`, `iMac*`
+  are computers, `AppleTV*`, `AudioAccessory*` TVs and speakers.
+
+### Added
+- Report: `discovery.hosts[].model`; `tls[].skipped`, `tls[].certificate_attempts` and
+  `tls[].certificate.error_detail` (mbedTLS code and handshake step).
+- CI job "App UI check (ASan)": `tools/app_shots.py --ui-check` on the new `app-asan`
+  preset drives the case log, trust ledger and guest test with button presses and
+  checks the focus after each step.
+
 ## [0.2.0-alpha.1] - 2026-12-23
 
 First pre-release of 0.2 "Your network": tools that answer real questions about a home

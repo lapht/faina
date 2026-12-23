@@ -9,11 +9,14 @@ import Release from "../../components/Release.astro";
 <Aside type="note">
 0.1.1 fixes the two known limits of 0.1.0: a scan now stops when the console goes to
 sleep, and computers with AirPlay or a NAS with RTSP get the right device kind. These
-fixes are tested on PC, not yet on a console. The rest is the same as 0.1.0, which was
-tested on a Switch Lite (firmware 20.0.1, Atmosphère 1.9.0).
+fixes are tested on PC; on the console the sleep fix is verified, the device-kind fix
+is completed in the 0.2 pre-release. The rest is the same as 0.1.0, which was tested on
+a Switch Lite (firmware 20.0.1, Atmosphère 1.9.0).
 
-A pre-release of 0.2 ("Your network") is out for testing: it is tested on PC only. The
-table below is the stable release; the pre-release is linked under it.
+A pre-release of 0.2 ("Your network") is out for testing. Its first build was tested on
+the same Switch Lite; the current one fixes the bugs found there and is tested on PC.
+The guest Wi-Fi isolation test is not verified on a console yet. The table below is the
+stable release; the pre-release is linked under it.
 </Aside>
 
 <Release />

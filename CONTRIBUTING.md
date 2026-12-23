@@ -42,18 +42,20 @@ another host.
 
 - Works and is tested on PC (Linux in CI on every change; macOS by hand before each release): discovery, port scan, service
   identification, HTTP and TLS checks, toolbox, JSON export, English and Italian.
-- **0.2 "Your network" (v0.2.0-alpha.1, pre-release): builds for Switch and is tested on
-  PC only**, against fake routers, responders and resolvers on 127.0.0.1: case log with
-  scan comparison (#29), trust ledger (#30), UPnP port mappings (#25), what devices
-  reveal (#28), DNS comparison (#27), guest Wi-Fi isolation (#26). The console test is
-  `docs/CONSOLE_TEST.md` section 11 (#89); reading the DNS servers from nifm, the guest test
-  across a real Wi-Fi change, sleep and closing, and everything from the album are not
-  checked on hardware yet.
+- **0.2 "Your network" (v0.2.0-alpha.2, pre-release)**: case log with scan comparison
+  (#29), trust ledger (#30), UPnP port mappings (#25), what devices reveal (#28), DNS
+  comparison (#27), guest Wi-Fi isolation (#26); tested on PC against fake routers,
+  responders and resolvers on 127.0.0.1. v0.2.0-alpha.1 was tested on a Switch Lite on
+  2026-12-23 (#89): everything passed except two crashes (#92), "Follow from the last
+  scan" (#93) and a Mac shown as a TV (#76), fixed in alpha.2 and tested on PC only
+  (`docs/CONSOLE_TEST.md` section 12). **The guest test is not verified on hardware**
+  (#94, help wanted). The PC UI check under ASan (`app_shots.py --ui-check`) covers
+  back, modals and list rebuilds.
 - App (borealis): builds for Switch and for PC in CI; on PC every screen is opened in
   English and Italian against loopback test servers (job "App (PC)").
 - On a console (Switch Lite, firmware 20.0.1, Atmosphère 1.9.0, 2026-12-22; v0.1.0 is
   the same app as v0.1.0-alpha.3, results in #12 and #13; v0.1.1 is not yet tested on
-  a console, #80): tested and working are start,
+  a console, #80; with alpha.1 the sleep fix #75 passed, #76 did not): tested and working are start,
   buttons, stick and touch, the first-run notice, language, network diagnostics (12 BSD
   sessions, TCP open/closed with `getpeername()`, ping, mDNS/SSDP, TLS 1.3 and the
   wrong-clock hint), a full scan of a home network from a game and from the album (25 of

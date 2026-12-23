@@ -26,12 +26,14 @@ import Screens from "../../components/Screens.astro";
 <Aside type="note" title="Version 0.1.1; 0.1.0 tested on a Switch Lite">
 Faina is open source homebrew for Nintendo Switch consoles running Atmosphère.
 Version 0.1.0 was tested on a Switch Lite, including a full scan of a home network;
-[version 0.1.1](/faina/download/) adds two fixes, tested on PC and not yet on a console.
+[version 0.1.1](/faina/download/) adds two fixes: the one for sleep during a scan is
+verified on the console, the one for device kinds is completed in the 0.2 pre-release.
 Other consoles and firmware versions are not tested yet. Faina is not affiliated with
 Nintendo.
 
-**Pre-release for testing: 0.2.0-alpha.1 "Your network"**, tested on PC only, adds the
-tools below marked 0.2.
+**Pre-release for testing: 0.2.0-alpha.2 "Your network"** adds the tools below marked
+0.2. Its first build was tested on the same Switch Lite; alpha.2 fixes the bugs found
+there and is tested on PC. The guest Wi-Fi test is not verified on a console yet.
 </Aside>
 
 ## Who it is for
@@ -60,7 +62,8 @@ explanation.
   <Card title="Your network (0.2, pre-release)" icon="random">
     What the router forwards with UPnP, what your devices announce about themselves,
     your resolver against another one, whether the guest Wi-Fi is isolated, and when a
-    certificate you follow changes. Read-only: nothing on the router is changed.
+    certificate you follow changes. Read-only: nothing on the router is changed. The
+    guest Wi-Fi test is not verified on a console yet.
   </Card>
   <Card title="Cases (0.2, pre-release)" icon="document">
     Save scans with notes and a status for each finding, compare two scans to see what
