@@ -14,7 +14,8 @@ add_executable(faina_tests
   unit/test_toolbox.cpp
   unit/test_trust_ledger.cpp
   unit/test_upnp.cpp
-  unit/test_privacy.cpp)
+  unit/test_privacy.cpp
+  unit/test_dns_check.cpp)
 target_link_libraries(faina_tests PRIVATE faina_applogic faina_core faina_mbedtls GTest::gtest_main)
 target_compile_definitions(faina_tests PRIVATE FAINA_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 include(GoogleTest)

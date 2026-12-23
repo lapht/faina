@@ -226,5 +226,28 @@
     "explain": "Serial numbers, UUIDs or hardware addresses let anyone on the same local network recognise this device again, also on other networks.",
     "fix": "If the device lets you, turn off the service that announces them (sharing, casting, remote access) when you do not use it.",
     "quip": "Hands out its serial number like a business card."
+  },
+  "dns_answers_differ": {
+    "title": "Different answers for {name}",
+    "explain": "The two resolvers do not give the same answer for {name}. Most of the time this is on purpose: load balancing, answers that depend on location, or a resolver that blocks ads.",
+    "fix": "Nothing to fix unless the reasons below do not fit. Look at which addresses each one gives."
+  },
+  "dns_internal_name_public": {
+    "title": "Internal name {name} also exists in public DNS",
+    "explain": "{name} looks like a name for your own network, but {resolver} answers it ({addresses}). If your devices ever ask a public resolver (another network, a VPN, a misconfiguration) they reach that address instead of yours.",
+    "fix": "Use names under home.arpa (RFC 8375) for your own network, a suffix that cannot exist in public DNS.",
+    "quip": "Your house number exists in another town too. The postman is confused."
+  },
+  "dns_public_name_private_address": {
+    "title": "Public name {name} points to a private address",
+    "explain": "{resolver} answers {name} with {addresses}, an address inside a local network. That is normal for split-horizon setups at home or at work. From a public name it can also be used to reach devices on your network through the browser (DNS rebinding).",
+    "fix": "If you did not set this up, find out who did. Routers that filter private answers for public names protect against rebinding.",
+    "quip": "A public sign pointing into your living room."
+  },
+  "dns_nxdomain_rewritten": {
+    "title": "{resolver} answers for names that do not exist",
+    "explain": "Faina asked a random name that cannot exist. Instead of \"no such name\" (NXDOMAIN), {resolver} answered with {addresses}. Some providers do this to show a search page; it also breaks programs that rely on the error.",
+    "fix": "Look for an option to turn off this \"assistance\" in the provider's settings, or choose another resolver on the router.",
+    "quip": "Asked for a street that does not exist. Got directions anyway."
   }
 }

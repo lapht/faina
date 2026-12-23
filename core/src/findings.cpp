@@ -24,6 +24,11 @@ const std::vector<FindingInfo>& findingCatalog() {
       // What devices reveal (#28)
       {"privacy_personal_name", Severity::Info, "what-devices-reveal", {"count"}},
       {"privacy_unique_id", Severity::Info, "what-devices-reveal", {"count"}},
+      // DNS (#27)
+      {"dns_answers_differ", Severity::Info, "dns-split-horizon", {"name"}},
+      {"dns_internal_name_public", Severity::Low, "dns-split-horizon", {"name", "resolver", "addresses"}},
+      {"dns_public_name_private_address", Severity::Low, "dns-split-horizon", {"name", "addresses", "resolver"}},
+      {"dns_nxdomain_rewritten", Severity::Low, "dns-split-horizon", {"resolver", "addresses"}},
       // HTTP
       {"http_no_https_redirect", Severity::Medium, "https-redirect", {"port"}},
       {"http_hsts_missing", Severity::Medium, "http-security-headers", {}},

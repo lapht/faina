@@ -20,6 +20,12 @@
       "sub": "Nomi, numeri di serie e modelli che annunciano",
       "about": "Ascolta cosa i dispositivi annunciano di sé con mDNS (Bonjour) e SSDP (UPnP), e lo ordina: nomi personali, identificativi unici, modello e firmware, percorsi interni, servizi.",
       "learn": "Scoperta multicast, fughe di metadati, privacy dei dispositivi connessi."
+    },
+    "dns": {
+      "title": "Confronto DNS",
+      "sub": "Il resolver della tua rete contro un altro",
+      "about": "Chiede gli stessi nomi al resolver che ti dà la rete e, se vuoi, a uno che scegli tu, e confronta risposte, codici di risposta e TTL.",
+      "learn": "Resolver, DNS split-horizon, cache, home.arpa (RFC 8375)."
     }
   }
 }

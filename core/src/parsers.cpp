@@ -168,14 +168,17 @@ std::optional<DnsMessage> parseDnsMessage(const std::uint8_t* data, std::size_t 
   for (std::uint16_t i = 0; i < qd; ++i) {
     std::string name;
     if (!readName(data, len, r.pos, name)) return std::nullopt;
-    r.u16();
+    std::uint16_t qtype = r.u16();
     r.u16();
     if (!r.ok) return std::nullopt;
     m.questions.push_back(std::move(name));
+    m.questionTypes.push_back(qtype);
   }
   std::size_t count = static_cast<std::size_t>(an) + ns + ar;
   for (std::size_t i = 0; i < count && m.records.size() < kMaxDnsRecords; ++i) {
     DnsRecord rec;
+    rec.section = i < an ? DnsRecord::Section::Answer
+                         : (i < static_cast<std::size_t>(an) + ns ? DnsRecord::Section::Authority : DnsRecord::Section::Additional);
     if (!readName(data, len, r.pos, rec.name)) return std::nullopt;
     rec.type = r.u16();
     rec.rclass = r.u16();
@@ -187,7 +190,7 @@ std::optional<DnsMessage> parseDnsMessage(const std::uint8_t* data, std::size_t 
     if (rec.type == 1 && rdlen == 4) {
       rec.a = Ipv4{(static_cast<std::uint32_t>(data[rdStart]) << 24) | (data[rdStart + 1] << 16) |
                    (data[rdStart + 2] << 8) | data[rdStart + 3]};
-    } else if (rec.type == 12) {
+    } else if (rec.type == 12 || rec.type == 5) {
       std::size_t p = rdStart;
       if (!readName(data, rdEnd, p, rec.target)) return std::nullopt;
     } else if (rec.type == 33 && rdlen >= 7) {
@@ -209,6 +212,16 @@ std::optional<DnsMessage> parseDnsMessage(const std::uint8_t* data, std::size_t 
     m.records.push_back(std::move(rec));
   }
   return m;
+}
+
+std::string buildDnsQuery(std::uint16_t id, const std::string& name, std::uint16_t type) {
+  std::string q = buildMdnsQuery(name, type);
+  if (q.empty()) return q;
+  q[0] = static_cast<char>(id >> 8);
+  q[1] = static_cast<char>(id & 0xFF);
+  q[2] = 0x01;  // RD: recursion desired
+  q[q.size() - 2] = 0x00;  // no QU bit: that is for mDNS
+  return q;
 }
 
 std::optional<TxtEntry> parseTxtEntry(std::string_view s) {

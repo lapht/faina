@@ -2,12 +2,14 @@
 // PC side of the app: same UI, data in $FAINA_DATA_DIR or ~/.local/share/faina.
 // FAINA_SCAN_TARGET (CIDR) and FAINA_GATEWAY replace the detected network, so the
 // app can scan the loopback test servers (tools/app_shots.py).
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <sstream>
 
 #include "faina/discovery.hpp"
+#include "faina/text.hpp"
 #include "services.hpp"
 
 namespace faina::ui {
@@ -36,6 +38,51 @@ app::DiagResult pcOnly() {
   r.status = app::DiagStatus::NotImplemented;
   r.lines.push_back({"diag.line.pc_only", {}});
   return r;
+}
+
+// Name servers from a resolv.conf (IPv4 only).
+std::vector<Endpoint> resolvConf(const char* path) {
+  std::vector<Endpoint> out;
+  std::FILE* f = std::fopen(path, "r");
+  if (!f) return out;
+  char line[512];
+  while (std::fgets(line, sizeof line, f) && out.size() < 3) {
+    std::string l = trim(line);
+    if (l.rfind("nameserver", 0) != 0) continue;
+    if (auto a = Ipv4::parse(trim(l.substr(10)))) out.push_back(Endpoint{*a, 53});
+  }
+  std::fclose(f);
+  return out;
+}
+
+// The system's resolvers. With systemd-resolved, /etc/resolv.conf points at its local
+// stub (127.0.0.53): the upstream servers are in /run/systemd/resolve/resolv.conf.
+void systemDns(NetStatus& s) {
+  if (const char* e = std::getenv("FAINA_DNS")) {  // tests and screenshots: a fake resolver
+    std::string v = e;
+    auto colon = v.rfind(':');
+    unsigned long port = 53;
+    auto a = Ipv4::parse(v.substr(0, colon));
+    if (a && (colon == std::string::npos || parseUint(v.substr(colon + 1), 65535, port))) {
+      s.dns.push_back(Endpoint{*a, static_cast<std::uint16_t>(port)});
+      s.dnsSource = "env";
+    }
+    return;
+  }
+  auto etc = resolvConf("/etc/resolv.conf");
+  bool stub = !etc.empty() && std::all_of(etc.begin(), etc.end(), [](const Endpoint& e) { return e.address.value == 0x7F000035u; });
+  if (stub) {
+    auto up = resolvConf("/run/systemd/resolve/resolv.conf");
+    if (!up.empty()) {
+      s.dns = up;
+      s.dnsSource = "systemd-resolved";
+      return;
+    }
+  }
+  if (!etc.empty()) {
+    s.dns = etc;
+    s.dnsSource = "resolv.conf";
+  }
 }
 
 class PcServices final : public Services {
@@ -67,6 +114,7 @@ class PcServices final : public Services {
         s.netmask = c->mask();
         if (const char* g = std::getenv("FAINA_GATEWAY"))
           if (auto gw = Ipv4::parse(g)) s.gateway = *gw;
+        systemDns(s);
         return s;
       }
     }
@@ -76,6 +124,7 @@ class PcServices final : public Services {
       s.address = i.address;
       s.netmask = i.netmask;
       if (auto g = linuxGateway()) s.gateway = *g;
+      systemDns(s);
       return s;
     }
     return s;
