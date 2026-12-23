@@ -65,5 +65,6 @@
   "upnp_xml": "The router's description could not be read ({reason}).",
   "upnp_other_host": "The router pointed to a description or control address on another device. Faina only talks to the device that answered, so it stopped there.",
   "upnp_soap": "The router's answer for entry {index} could not be read.",
-  "upnp_fault": "The router answered with error {code} (HTTP {status})."
+  "upnp_fault": "The router answered with error {code} (HTTP {status}).",
+  "privacy_rules": "The classification rules shipped with Faina could not be read ({reason})."
 }

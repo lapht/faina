@@ -57,6 +57,7 @@ def http(sock):
 ROUTER_DESC = (b'<?xml version="1.0"?><root xmlns="urn:schemas-upnp-org:device-1-0"><device>'
                b'<deviceType>urn:schemas-upnp-org:device:InternetGatewayDevice:1</deviceType>'
                b'<friendlyName>Test router</friendlyName><manufacturer>Faina tests</manufacturer><modelName>FR-1</modelName>'
+               b'<serialNumber>SN-TEST-0001</serialNumber><presentationURL>/admin/</presentationURL>'
                b'<serviceList><service><serviceType>urn:schemas-upnp-org:service:WANIPConnection:1</serviceType>'
                b'<controlURL>/ctl</controlURL></service></serviceList></device></root>')
 ROUTER_ENTRIES = [(8080, "TCP", "127.0.0.1", 80, "Web camera", 0), (3389, "TCP", "127.0.0.1", 3389, "Remote desktop", 0),
@@ -113,10 +114,44 @@ def ssdp_responder(http_port):
                 data, addr = sock.recvfrom(4096)
             except OSError:
                 return
-            if b"M-SEARCH" in data and b"InternetGatewayDevice" in data:
+            if b"M-SEARCH" in data:
                 sock.sendto(("HTTP/1.1 200 OK\r\nST: urn:schemas-upnp-org:device:InternetGatewayDevice:1\r\n"
                              "USN: uuid:shots::urn:schemas-upnp-org:device:InternetGatewayDevice:1\r\n"
                              "LOCATION: http://127.0.0.1:%d/desc.xml\r\n\r\n" % http_port).encode(), addr)
+    threading.Thread(target=loop, daemon=True).start()
+    return sock
+
+
+def dns_name(dotted):
+    out = b""
+    for label in dotted.split("."):
+        out += bytes([len(label.encode())]) + label.encode()
+    return out + b"\x00"
+
+
+def mdns_responder():
+    """Answers every mDNS question with one invented printer: PTR, SRV, TXT and A."""
+    def rr(name, rtype, rdata):
+        return dns_name(name) + struct.pack(">HHIH", rtype, 1, 120, len(rdata)) + rdata
+    inst = "Anna's Printer._ipp._tcp.local"
+    txt = b"".join(bytes([len(t)]) + t for t in [b"txtvers=1", b"ty=Faina Test Printer 9000", b"note=Anna's study",
+                                                 b"adminurl=http://127.0.0.1/admin", b"UUID=00000000-0000-4000-8000-000000000001"])
+    records = [rr("_services._dns-sd._udp.local", 12, dns_name("_ipp._tcp.local")),
+               rr("_ipp._tcp.local", 12, dns_name(inst)),
+               rr(inst, 33, struct.pack(">HHH", 0, 0, 631) + dns_name("Annas-Printer.local")),
+               rr(inst, 16, txt),
+               rr("Annas-Printer.local", 1, bytes([127, 0, 0, 1]))]
+    reply = struct.pack(">HHHHHH", 0, 0x8400, 0, len(records), 0, 0) + b"".join(records)
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.bind(("127.0.0.1", 0))
+
+    def loop():
+        while True:
+            try:
+                _, addr = sock.recvfrom(4096)
+            except OSError:
+                return
+            sock.sendto(reply, addr)
     threading.Thread(target=loop, daemon=True).start()
     return sock
 
@@ -154,6 +189,7 @@ def main():
     ports = ",".join(str(s.server_address[1]) for s in servers)
     upnp = server(router)
     ssdp = ssdp_responder(upnp.server_address[1])
+    mdns = mdns_responder()
     display = ":%d" % (90 + os.getpid() % 9)
     xvfb = subprocess.Popen(["Xvfb", display, "-screen", "0", "1280x720x24", "-nolisten", "tcp"],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -165,7 +201,8 @@ def main():
             data = tempfile.mkdtemp(prefix="faina-data-")
             env = dict(os.environ, DISPLAY=display, LIBGL_ALWAYS_SOFTWARE="1", FAINA_SHOTS=work, FAINA_DATA_DIR=data,
                        FAINA_LOCALE=loc, FAINA_SCAN_TARGET="127.0.0.1/32", FAINA_GATEWAY="127.0.0.1",
-                       FAINA_SCAN_PORTS=ports, FAINA_SSDP_ADDR="127.0.0.1:%d" % ssdp.getsockname()[1])
+                       FAINA_SCAN_PORTS=ports, FAINA_SSDP_ADDR="127.0.0.1:%d" % ssdp.getsockname()[1],
+                       FAINA_MDNS_ADDR="127.0.0.1:%d" % mdns.getsockname()[1])
             if args.lessons:
                 env["FAINA_SHOTS_LESSONS"] = "1"
             cmd = [os.path.abspath(args.app)]
@@ -189,6 +226,7 @@ def main():
         for s in servers + [upnp]:
             s.shutdown()
         ssdp.close()
+        mdns.close()
     return 1 if failed else 0
 
 

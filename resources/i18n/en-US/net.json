@@ -14,6 +14,12 @@
       "sub": "What the router forwards, and to whom",
       "about": "Asks the router which ports it forwards from the Internet to devices at home, using the read-only UPnP listing. Nothing is added, changed or deleted.",
       "learn": "NAT, port forwarding, UPnP, exposure of services."
+    },
+    "privacy": {
+      "title": "What your devices reveal",
+      "sub": "Names, serial numbers and models they announce",
+      "about": "Listens to what devices announce about themselves with mDNS (Bonjour) and SSDP (UPnP), and sorts it: personal names, unique identifiers, model and firmware, internal paths, services.",
+      "learn": "Multicast discovery, metadata leakage, privacy of connected devices."
     }
   }
 }

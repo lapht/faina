@@ -36,7 +36,7 @@ file(REMOVE_RECURSE ${FAINA_RES})
 file(COPY ${PROJECT_SOURCE_DIR}/resources/i18n DESTINATION ${FAINA_RES})
 file(COPY ${PROJECT_SOURCE_DIR}/content/lessons ${PROJECT_SOURCE_DIR}/content/quizzes
           ${PROJECT_SOURCE_DIR}/content/challenges DESTINATION ${FAINA_RES})
-file(COPY ${PROJECT_SOURCE_DIR}/data/signatures DESTINATION ${FAINA_RES})
+file(COPY ${PROJECT_SOURCE_DIR}/data/signatures ${PROJECT_SOURCE_DIR}/data/privacy DESTINATION ${FAINA_RES})
 file(COPY ${FAINA_CA_BUNDLE} ${PROJECT_SOURCE_DIR}/data/ca/cacert.json DESTINATION ${FAINA_RES}/ca)
 file(COPY ${PROJECT_SOURCE_DIR}/LICENSE ${PROJECT_SOURCE_DIR}/THIRD_PARTY.md DESTINATION ${FAINA_RES}/licenses)
 file(COPY ${borealis_SOURCE_DIR}/LICENSE ${borealis_SOURCE_DIR}/NOTICE DESTINATION ${FAINA_RES}/licenses/borealis)
@@ -48,7 +48,8 @@ file(COPY ${borealis_SOURCE_DIR}/library/lib/extern/switch-libpulsar/LICENSE.md
 
 file(GLOB FAINA_BRAND_SCENES CONFIGURE_DEPENDS ${FAINA_BRAND}/scenes/*.png)
 file(GLOB FAINA_BRAND_FONTS CONFIGURE_DEPENDS ${FAINA_BRAND}/fonts/*.ttf ${FAINA_BRAND}/fonts/OFL-*.txt)
-file(GLOB_RECURSE FAINA_CONTENT CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/content/* ${PROJECT_SOURCE_DIR}/resources/i18n/*)
+file(GLOB_RECURSE FAINA_CONTENT CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/content/* ${PROJECT_SOURCE_DIR}/resources/i18n/*
+     ${PROJECT_SOURCE_DIR}/data/privacy/*)
 set(FAINA_BRAND_ATLASES
   ${FAINA_BRAND}/mascot/atlas.png ${FAINA_BRAND}/mascot/atlas.json
   ${FAINA_BRAND}/icons/atlas.png ${FAINA_BRAND}/icons/atlas.json)

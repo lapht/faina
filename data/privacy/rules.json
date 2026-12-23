@@ -1,0 +1,223 @@
+{
+ "schema": "faina.privacy_rules",
+ "schema_version": 1,
+ "description": "What the privacy inspector (#28) recognises in mDNS and SSDP data. Each rule says where it looks (instance name, host name, service type, TXT key, UPnP description element, SSDP header), the category, how often it may be wrong (uncertainty: low, medium, high) and the document it comes from. Keys are lowercase. 'value' names a value test: owner (a person's name in front of a device type), mac (looks like a hardware address).",
+ "rules": [
+  {
+   "id": "instance_owner",
+   "where": "instance",
+   "value": "owner",
+   "category": "personal_name",
+   "uncertainty": "medium",
+   "source": "RFC 6763, section 4.1.1 (instance names are user-chosen, e.g. \"Stuart's Printer\")",
+   "note": "A possessive or a first name in front of a device type. Can be wrong for names like \"Kids Room TV\"."
+  },
+  {
+   "id": "host_owner",
+   "where": "host",
+   "value": "owner",
+   "category": "personal_name",
+   "uncertainty": "medium",
+   "source": "RFC 6762 (host names) and common default host names such as \"Name's-iPhone.local\"",
+   "note": "Host names made from the owner's name and the device type."
+  },
+  {
+   "id": "service_type",
+   "where": "service",
+   "category": "services",
+   "uncertainty": "low",
+   "source": "RFC 6763, section 7 (service types) and the IANA Service Name and Transport Protocol Port Number Registry",
+   "note": "The service types a device announces say what it can do."
+  },
+  {
+   "id": "txt_serial",
+   "where": "txt",
+   "keys": [
+    "serialnumber",
+    "serial",
+    "sn",
+    "usb_sn"
+   ],
+   "category": "unique_id",
+   "uncertainty": "low",
+   "source": "Apple, Bonjour Printing Specification 1.2.1 (TXT record keys)"
+  },
+  {
+   "id": "txt_uuid",
+   "where": "txt",
+   "keys": [
+    "uuid"
+   ],
+   "category": "unique_id",
+   "uncertainty": "low",
+   "source": "Apple, Bonjour Printing Specification 1.2.1 (TXT record keys)"
+  },
+  {
+   "id": "txt_airplay_id",
+   "where": "txt",
+   "keys": [
+    "deviceid",
+    "pi",
+    "psi",
+    "gid"
+   ],
+   "category": "unique_id",
+   "uncertainty": "low",
+   "source": "Unofficial AirPlay protocol specification (openairplay.github.io), _airplay._tcp and _raop._tcp TXT keys"
+  },
+  {
+   "id": "txt_cast_id",
+   "where": "txt",
+   "keys": [
+    "id",
+    "cd"
+   ],
+   "category": "unique_id",
+   "uncertainty": "medium",
+   "source": "Google Cast device discovery as documented by open-source clients (pychromecast), _googlecast._tcp TXT keys",
+   "note": "\"id\" is a unique identifier on Cast and HomeKit devices, but other services use the key for other things."
+  },
+  {
+   "id": "txt_mac",
+   "where": "txt",
+   "value": "mac",
+   "category": "unique_id",
+   "uncertainty": "low",
+   "source": "RFC 6763, section 6 (TXT records carry key/value pairs)",
+   "note": "Any value shaped like a hardware (MAC) address."
+  },
+  {
+   "id": "txt_model",
+   "where": "txt",
+   "keys": [
+    "model",
+    "md",
+    "am",
+    "product",
+    "ty",
+    "usb_mdl",
+    "usb_mfg",
+    "rpmd",
+    "mdl"
+   ],
+   "category": "model_firmware",
+   "uncertainty": "low",
+   "source": "Apple, Bonjour Printing Specification 1.2.1 (TXT record keys); Unofficial AirPlay protocol specification (openairplay.github.io), _airplay._tcp and _raop._tcp TXT keys; Google Cast device discovery as documented by open-source clients (pychromecast), _googlecast._tcp TXT keys"
+  },
+  {
+   "id": "txt_version",
+   "where": "txt",
+   "keys": [
+    "srcvers",
+    "fv",
+    "osvers",
+    "vers",
+    "firmware",
+    "fw",
+    "sw",
+    "bs",
+    "ve"
+   ],
+   "category": "model_firmware",
+   "uncertainty": "medium",
+   "source": "Unofficial AirPlay protocol specification (openairplay.github.io), _airplay._tcp and _raop._tcp TXT keys; Google Cast device discovery as documented by open-source clients (pychromecast), _googlecast._tcp TXT keys",
+   "note": "Version keys differ between vendors; some are protocol versions, not firmware."
+  },
+  {
+   "id": "txt_friendly_name",
+   "where": "txt",
+   "keys": [
+    "fn",
+    "name",
+    "rn"
+   ],
+   "category": "personal_name",
+   "uncertainty": "medium",
+   "source": "Google Cast device discovery as documented by open-source clients (pychromecast), _googlecast._tcp TXT keys",
+   "note": "A name the owner gave the device; it may or may not be personal. Only names that look like a person's (\"Anna's TV\") are counted.",
+   "value": "owner"
+  },
+  {
+   "id": "txt_location_note",
+   "where": "txt",
+   "keys": [
+    "note",
+    "location"
+   ],
+   "category": "personal_name",
+   "uncertainty": "high",
+   "source": "Apple, Bonjour Printing Specification 1.2.1 (TXT record keys)",
+   "note": "Printers announce where they are (\"note\"); this can be a room or a person's office."
+  },
+  {
+   "id": "txt_admin_path",
+   "where": "txt",
+   "keys": [
+    "adminurl",
+    "rp",
+    "path",
+    "url",
+    "presentationurl"
+   ],
+   "category": "internal_path",
+   "uncertainty": "low",
+   "source": "Apple, Bonjour Printing Specification 1.2.1 (TXT record keys)"
+  },
+  {
+   "id": "xml_friendly_name",
+   "where": "xml",
+   "keys": [
+    "friendlyname"
+   ],
+   "category": "personal_name",
+   "uncertainty": "medium",
+   "source": "UPnP Device Architecture 2.0 (device description elements)",
+   "note": "friendlyName is meant for people; owners often put their name in it. Only names that look like a person's (\"Anna's TV\") are counted.",
+   "value": "owner"
+  },
+  {
+   "id": "xml_model",
+   "where": "xml",
+   "keys": [
+    "manufacturer",
+    "modelname",
+    "modelnumber",
+    "modeldescription"
+   ],
+   "category": "model_firmware",
+   "uncertainty": "low",
+   "source": "UPnP Device Architecture 2.0 (device description elements)"
+  },
+  {
+   "id": "xml_serial",
+   "where": "xml",
+   "keys": [
+    "serialnumber",
+    "udn"
+   ],
+   "category": "unique_id",
+   "uncertainty": "low",
+   "source": "UPnP Device Architecture 2.0 (device description elements)"
+  },
+  {
+   "id": "xml_presentation",
+   "where": "xml",
+   "keys": [
+    "presentationurl"
+   ],
+   "category": "internal_path",
+   "uncertainty": "low",
+   "source": "UPnP Device Architecture 2.0 (device description elements)"
+  },
+  {
+   "id": "ssdp_server",
+   "where": "header",
+   "keys": [
+    "server"
+   ],
+   "category": "model_firmware",
+   "uncertainty": "low",
+   "source": "UPnP Device Architecture 2.0 (discovery: SERVER header, OS/version UPnP/2.0 product/version)"
+  }
+ ]
+}

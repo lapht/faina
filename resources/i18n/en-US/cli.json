@@ -22,7 +22,9 @@
     "identify": "Identifying services",
     "tls_versions": "TLS versions",
     "upnp_search": "Looking for the router (SSDP)",
-    "upnp_list": "Reading port mappings"
+    "upnp_list": "Reading port mappings",
+    "privacy_mdns": "Asking devices for their services (mDNS)",
+    "privacy_ssdp": "Reading device descriptions (SSDP)"
   },
   "discover": {
     "start": "Looking for hosts in {network} ({count} addresses)...",

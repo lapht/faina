@@ -1,0 +1,41 @@
+{
+  "lesson": "what-devices-reveal",
+  "questions": [
+    {
+      "id": "who",
+      "question": "Who can see the names and details your devices announce with mDNS?",
+      "choices": [
+        "Devices on the same local network",
+        "Anyone on the Internet",
+        "Only your router's manufacturer"
+      ],
+      "answer": 0,
+      "explain": "mDNS uses link-local multicast: it stays on the local network and routers do not forward it.",
+      "source": "RFC 6762, section 11 (source address check and link-local scope)"
+    },
+    {
+      "id": "txt",
+      "question": "Which DNS-SD record carries key=value details such as a model or a serial number?",
+      "choices": [
+        "SRV",
+        "TXT",
+        "A"
+      ],
+      "answer": 1,
+      "explain": "SRV gives host and port, A the address; TXT holds the key/value pairs.",
+      "source": "RFC 6763, section 6 (Data Syntax for DNS-SD TXT Records)"
+    },
+    {
+      "id": "rename",
+      "question": "What reduces what a phone reveals about its owner on a shared Wi-Fi?",
+      "choices": [
+        "Giving it a neutral name in its settings",
+        "Turning on Bluetooth",
+        "Using a longer Wi-Fi password"
+      ],
+      "answer": 0,
+      "explain": "The device name ends up in mDNS host and instance names; a neutral name tells strangers nothing about you.",
+      "source": "RFC 6763, section 4.1.1 (instance names are chosen by the user)"
+    }
+  ]
+}

@@ -83,7 +83,7 @@ CaseLoad fromV1(const ojson& j) {
     if (!priv->is_object()) return invalid("privacy");
     auto rv = priv->find("reveal_values");
     if (rv != priv->end()) {
-      if (!rv->is_boolean()) return invalid("privacy.reveal_values");
+      if (!rv->is_boolean()) return invalid("reveal_values");
       c.revealValues = rv->get<bool>();
     }
   }

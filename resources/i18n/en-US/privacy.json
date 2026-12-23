@@ -1,0 +1,64 @@
+{
+  "title": "What your devices reveal",
+  "local_only": "Everything here is visible to devices on the same local network, not to the Internet. Values are shown on screen and hidden when saved, unless a case keeps them.",
+  "start": "Listen to the network",
+  "start_sub": "Ask devices what they announce (mDNS and SSDP)",
+  "stop": "Stop",
+  "listening": "Listening...",
+  "devices": "{count} device(s)",
+  "about_title": "What this does",
+  "about": "Faina asks which mDNS services exist, follows each one to its instances and reads their SRV and TXT records, then reads the UPnP descriptions that SSDP announcements point to, only from the device that announced them. Rules with a source decide what each value is; each says how often it may be wrong.",
+  "who_title": "Who can see this",
+  "who": "Devices on the same local network: yours, your guests', anyone on a shared Wi-Fi. These announcements are not sent beyond the local network and routers do not forward them.",
+  "nothing": "Nothing announced",
+  "nothing_sub": "No device answered mDNS or SSDP",
+  "nothing_about": "No device answered. Devices may be asleep, or the network may filter multicast (guest networks often do).",
+  "device_nothing": "This device answered, but nothing it said matched a rule.",
+  "lesson": "Lesson: what your devices reveal",
+  "lesson_sub": "Who sees it and how to reduce it",
+  "save_case": "Save to a case",
+  "save_case_sub": "Values hidden unless the case keeps them",
+  "save_case_about": "Categories, rules and lengths are saved; the values themselves only if the case keeps personal values.",
+  "count": {
+    "personal_name": "names: {count}",
+    "unique_id": "identifiers: {count}",
+    "model_firmware": "model/firmware: {count}",
+    "internal_path": "paths: {count}",
+    "services": "services: {count}"
+  },
+  "where": {
+    "instance": "Service name",
+    "host": "Host name",
+    "service": "Service type",
+    "txt": "TXT record",
+    "xml": "UPnP description",
+    "header": "SSDP header"
+  },
+  "uncertainty": {
+    "low": "rarely wrong",
+    "medium": "sometimes wrong",
+    "high": "often wrong"
+  },
+  "category": {
+    "personal_name": {
+      "title": "Personal names",
+      "reduce": "Rename the device in its settings with a neutral name."
+    },
+    "unique_id": {
+      "title": "Unique identifiers",
+      "reduce": "Turn off the service that announces it when you do not use it; some devices offer a privacy or random address mode."
+    },
+    "model_firmware": {
+      "title": "Model and firmware",
+      "reduce": "Keep the firmware updated, so the version tells nothing useful. Turn off services you do not need."
+    },
+    "internal_path": {
+      "title": "Internal paths",
+      "reduce": "Protect the admin page with a strong password and keep it off the guest network."
+    },
+    "services": {
+      "title": "Services",
+      "reduce": "Turn off sharing features you do not use: each one announces itself."
+    }
+  }
+}

@@ -214,5 +214,17 @@
     "explain": "La porta {internal} di solito appartiene ad accesso remoto, condivisione file o database. Inoltrata con UPnP (\"{description}\"), può essere offerta a Internet, dove questi servizi vengono cercati tutto il giorno.",
     "fix": "Togli l'inoltro dal router e raggiungi il servizio con una VPN. Controlla cosa su {client} l'ha chiesto.",
     "quip": "Accesso remoto aperto a tutta Internet. Coraggioso."
+  },
+  "privacy_personal_name": {
+    "title": "Annuncia quello che sembra il nome di una persona ({count})",
+    "explain": "Questo dispositivo dice a tutti i dispositivi della rete locale un nome che sembra personale, per esempio quello del proprietario. Lo vedono anche gli ospiti sul tuo Wi-Fi.",
+    "fix": "Dai al dispositivo un nome neutro nelle impostazioni e spegni le funzioni di condivisione che non usi.",
+    "quip": "Si presenta con nome e cognome. A tutto il palazzo."
+  },
+  "privacy_unique_id": {
+    "title": "Annuncia identificativi unici ({count})",
+    "explain": "Numeri di serie, UUID o indirizzi hardware permettono a chiunque nella stessa rete locale di riconoscere di nuovo questo dispositivo, anche su altre reti.",
+    "fix": "Se il dispositivo lo permette, spegni il servizio che li annuncia (condivisione, trasmissione, accesso remoto) quando non lo usi.",
+    "quip": "Distribuisce il numero di serie come un biglietto da visita."
   }
 }

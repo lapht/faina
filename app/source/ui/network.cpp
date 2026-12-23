@@ -17,6 +17,7 @@ struct Tool {
 const std::vector<Tool>& tools() {
   static const std::vector<Tool> t = {
       {"upnp", "ports", [] { pushUpnp(); }},
+      {"privacy", "services", [] { pushPrivacy(); }},
       {"trust", "tls", [] { pushTrust(); }},
   };
   return t;

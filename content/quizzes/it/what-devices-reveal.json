@@ -1,0 +1,41 @@
+{
+  "lesson": "what-devices-reveal",
+  "questions": [
+    {
+      "id": "who",
+      "question": "Chi può vedere i nomi e i dettagli che i tuoi dispositivi annunciano con mDNS?",
+      "choices": [
+        "I dispositivi della stessa rete locale",
+        "Chiunque su Internet",
+        "Solo il produttore del router"
+      ],
+      "answer": 0,
+      "explain": "mDNS usa il multicast sul collegamento locale: resta nella rete locale e i router non lo inoltrano.",
+      "source": "RFC 6762, section 11 (source address check and link-local scope)"
+    },
+    {
+      "id": "txt",
+      "question": "Quale record DNS-SD porta dettagli chiave=valore come un modello o un numero di serie?",
+      "choices": [
+        "SRV",
+        "TXT",
+        "A"
+      ],
+      "answer": 1,
+      "explain": "SRV dà host e porta, A l'indirizzo; TXT contiene le coppie chiave/valore.",
+      "source": "RFC 6763, section 6 (Data Syntax for DNS-SD TXT Records)"
+    },
+    {
+      "id": "rename",
+      "question": "Cosa riduce ciò che un telefono rivela del suo proprietario su un Wi-Fi condiviso?",
+      "choices": [
+        "Dargli un nome neutro nelle impostazioni",
+        "Accendere il Bluetooth",
+        "Usare una password del Wi-Fi più lunga"
+      ],
+      "answer": 0,
+      "explain": "Il nome del dispositivo finisce nei nomi host e di istanza mDNS; un nome neutro non dice nulla di te agli sconosciuti.",
+      "source": "RFC 6763, section 4.1.1 (instance names are chosen by the user)"
+    }
+  ]
+}

@@ -214,5 +214,17 @@
     "explain": "Port {internal} usually belongs to remote access, file sharing or a database. Forwarded by UPnP (\"{description}\"), it may be offered to the Internet, where these services are searched for all day.",
     "fix": "Remove the mapping from the router and reach the service through a VPN instead. Check what on {client} asked for it.",
     "quip": "Remote access, open to the whole Internet. Bold."
+  },
+  "privacy_personal_name": {
+    "title": "Announces what looks like a person's name ({count})",
+    "explain": "This device tells every device on your local network a name that looks personal, for example its owner's. Guests on your Wi-Fi see it too.",
+    "fix": "Give the device a neutral name in its settings, and turn off sharing features you do not use.",
+    "quip": "Introduces itself by full name. To everyone in the building."
+  },
+  "privacy_unique_id": {
+    "title": "Announces unique identifiers ({count})",
+    "explain": "Serial numbers, UUIDs or hardware addresses let anyone on the same local network recognise this device again, also on other networks.",
+    "fix": "If the device lets you, turn off the service that announces them (sharing, casting, remote access) when you do not use it.",
+    "quip": "Hands out its serial number like a business card."
   }
 }

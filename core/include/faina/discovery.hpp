@@ -12,6 +12,7 @@
 #include "faina/engine.hpp"
 #include "faina/ipv4.hpp"
 #include "faina/message.hpp"
+#include "faina/parsers.hpp"
 #include "faina/platform.hpp"
 
 namespace faina {
@@ -68,6 +69,16 @@ struct SsdpOptions {
 };
 std::vector<DiscoveredHost> ssdpSearch(Platform& platform, const SsdpOptions& options,
                                        const CancelToken* cancel = nullptr, UdpExchangeStats* stats = nullptr);
+
+// One mDNS question (QU bit set) and every response collected for listenMs: the
+// sender and the parsed message (responses only). Used by the privacy inspector (#28)
+// to follow service types to instances and their SRV/TXT records.
+struct MdnsAnswer {
+  Ipv4 from;
+  DnsMessage message;
+};
+std::vector<MdnsAnswer> mdnsQuery(Platform& platform, const MdnsOptions& options, const std::string& name, std::uint16_t type,
+                                  const CancelToken* cancel = nullptr);
 
 // TCP "ping": connection attempts to a few common ports. Open or refused
 // means the host is up.
