@@ -27,5 +27,17 @@
   "dns_blocked_locally": "The network's resolver blocks this name (no address, or 0.0.0.0): an ad or tracker blocker does this on purpose.",
   "dns_load_balancing": "Both resolvers give addresses, just different ones: large services spread users over many servers and give answers that depend on where you ask from.",
   "dns_split_horizon": "Only the network's resolver knows this internal name: that is split-horizon DNS working as intended.",
-  "dns_ttl_cache": "Same addresses, different TTL: each resolver counts down from when it last asked, so the times differ."
+  "dns_ttl_cache": "Same addresses, different TTL: each resolver counts down from when it last asked, so the times differ.",
+  "guest_no_network": "The console is not connected right now. Connect it, then try again.",
+  "guest_no_reference": "None of the reference points answered from this network. Pick at least one that answers now.",
+  "guest_still_main": "This is still the main network (same subnet and router). Move to the guest network in the system settings first.",
+  "guest_indistinct": "This network uses the same addresses and router as the main one, with other DNS servers. Faina cannot tell for sure that you moved: the result can only be inconclusive.",
+  "guest_network_moved": "The network changed while Faina was checking. Nothing was recorded: try again once the connection is stable.",
+  "guest_interrupted": "The console slept during the checks. Nothing was recorded: try again.",
+  "guest_not_main": "To confirm the references, go back to the main network first.",
+  "guest_not_tested": "Test from the guest network first.",
+  "guest_same_network": "The test ran on a network Faina could not tell apart from the main one.",
+  "guest_check_error": "\"{reference}\" could not be tried (a local error), so it counts for nothing.",
+  "guest_reference_offline": "\"{reference}\" does not answer from the main network either: it may have been off, so its silence proves nothing.",
+  "guest_confirm_suggested": "Go back to the main network and confirm: if the references still answer there, their silence from the guest network means more."
 }

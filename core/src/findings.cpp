@@ -29,6 +29,8 @@ const std::vector<FindingInfo>& findingCatalog() {
       {"dns_internal_name_public", Severity::Low, "dns-split-horizon", {"name", "resolver", "addresses"}},
       {"dns_public_name_private_address", Severity::Low, "dns-split-horizon", {"name", "addresses", "resolver"}},
       {"dns_nxdomain_rewritten", Severity::Low, "dns-split-horizon", {"resolver", "addresses"}},
+      // Guest network isolation (#26)
+      {"guest_not_isolated", Severity::Medium, "guest-network-isolation", {}},
       // HTTP
       {"http_no_https_redirect", Severity::Medium, "https-redirect", {"port"}},
       {"http_hsts_missing", Severity::Medium, "http-security-headers", {}},

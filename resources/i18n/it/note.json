@@ -27,5 +27,17 @@
   "dns_blocked_locally": "Il resolver della rete blocca questo nome (nessun indirizzo, o 0.0.0.0): lo fa apposta un blocco di pubblicità o tracciatori.",
   "dns_load_balancing": "Entrambi i resolver danno indirizzi, solo diversi: i grandi servizi distribuiscono gli utenti su molti server e rispondono in base a dove chiedi.",
   "dns_split_horizon": "Solo il resolver della rete conosce questo nome interno: è il DNS split-horizon che fa il suo lavoro.",
-  "dns_ttl_cache": "Stessi indirizzi, TTL diverso: ogni resolver conta alla rovescia da quando ha chiesto l'ultima volta, quindi i tempi sono diversi."
+  "dns_ttl_cache": "Stessi indirizzi, TTL diverso: ogni resolver conta alla rovescia da quando ha chiesto l'ultima volta, quindi i tempi sono diversi.",
+  "guest_no_network": "La console non è collegata. Collegala, poi riprova.",
+  "guest_no_reference": "Nessun punto di riferimento ha risposto da questa rete. Scegline almeno uno che risponde adesso.",
+  "guest_still_main": "Sei ancora sulla rete principale (stessa sottorete e stesso router). Prima passa alla rete ospiti dalle impostazioni di sistema.",
+  "guest_indistinct": "Questa rete usa gli stessi indirizzi e lo stesso router di quella principale, con altri server DNS. Faina non può essere sicuro che tu abbia cambiato rete: il risultato potrà solo essere inconcludente.",
+  "guest_network_moved": "La rete è cambiata mentre Faina controllava. Non è stato registrato nulla: riprova quando la connessione è stabile.",
+  "guest_interrupted": "La console è andata in standby durante i controlli. Non è stato registrato nulla: riprova.",
+  "guest_not_main": "Per confermare i riferimenti, prima torna sulla rete principale.",
+  "guest_not_tested": "Prima fai la prova dalla rete ospiti.",
+  "guest_same_network": "La prova è stata fatta su una rete che Faina non riusciva a distinguere da quella principale.",
+  "guest_check_error": "\"{reference}\" non è stato possibile provarlo (un errore locale), quindi non conta.",
+  "guest_reference_offline": "\"{reference}\" non risponde nemmeno dalla rete principale: poteva essere spento, quindi il suo silenzio non dimostra nulla.",
+  "guest_confirm_suggested": "Torna sulla rete principale e conferma: se lì i riferimenti rispondono ancora, il loro silenzio dalla rete ospiti conta di più."
 }

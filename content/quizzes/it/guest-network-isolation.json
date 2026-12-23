@@ -1,0 +1,41 @@
+{
+  "lesson": "guest-network-isolation",
+  "questions": [
+    {
+      "id": "refused",
+      "question": "Dalla rete ospiti, un riferimento rifiuta la connessione (porta chiusa). Cosa dimostra?",
+      "choices": [
+        "Che la rete ospiti raggiunge quel dispositivo: non è isolata",
+        "Che la rete ospiti è isolata",
+        "Niente"
+      ],
+      "answer": 0,
+      "explain": "Un rifiuto (TCP RST) arriva dal dispositivo stesso: i pacchetti sono passati dalla rete ospiti fino a lui.",
+      "source": "RFC 9293, section 3.10.7.1 (a closed port answers a SYN with RST)"
+    },
+    {
+      "id": "silent",
+      "question": "Dalla rete ospiti non risponde niente. Perché non dimostra l'isolamento?",
+      "choices": [
+        "I dispositivi potrebbero essere in standby o spenti",
+        "Le reti ospiti non rispondono mai",
+        "TCP non funziona sul Wi-Fi"
+      ],
+      "answer": 0,
+      "explain": "Il silenzio ha molte cause; riprovare i riferimenti dalla rete principale esclude la più comune.",
+      "source": "RFC 1122, section 3.2.2.1 (hosts are not required to answer, and unreachable messages may be filtered)"
+    },
+    {
+      "id": "vlan",
+      "question": "Quale funzione impedisce agli ospiti di raggiungere i dispositivi della rete principale?",
+      "choices": [
+        "Sottoreti o VLAN separate con regole di firewall, o l'isolamento dei client",
+        "Una password del Wi-Fi più lunga",
+        "Nascondere il nome della rete"
+      ],
+      "answer": 0,
+      "explain": "L'isolamento riguarda cosa il router inoltra tra le reti, non chi può collegarsi.",
+      "source": "IEEE 802.1Q (VLANs); router vendors' guest network documentation"
+    }
+  ]
+}

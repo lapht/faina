@@ -69,5 +69,8 @@
   "privacy_rules": "The classification rules shipped with Faina could not be read ({reason}).",
   "dns_timeout": "No answer from the resolver in time.",
   "dns_socket": "Could not send the DNS question.",
-  "dns_bad_name": "This is not a valid name to look up."
+  "dns_bad_name": "This is not a valid name to look up.",
+  "guest_json": "The guest test file is damaged (not valid JSON). It was left as it is.",
+  "guest_invalid": "The guest test file is damaged ({field}). It was left as it is.",
+  "guest_newer": "The guest test was saved by a newer Faina (format {version}). Update Faina; the file was left as it is."
 }

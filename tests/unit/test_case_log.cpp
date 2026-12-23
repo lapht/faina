@@ -420,9 +420,14 @@ TEST(Case, StoreListDeleteOneAndAll) {
   EXPECT_TRUE(store.remove(a.id));
   EXPECT_FALSE(fs::exists(d.path + "/exports/case-" + a.id + ".html"));
   ASSERT_EQ(store.list().size(), 1u);
+  std::ofstream(store.dir() + "/trust-ledger.json") << "{}";  // #30 keeps its file here
+  ASSERT_TRUE(store.save(a));
+  std::ofstream(store.pathOf(a.id) + ".bak") << "x";
   EXPECT_TRUE(store.removeAll());
   EXPECT_TRUE(store.list().empty());
-  EXPECT_FALSE(fs::exists(store.dir()));
+  EXPECT_TRUE(fs::exists(store.dir() + "/trust-ledger.json"));
+  EXPECT_FALSE(fs::exists(store.pathOf(a.id) + ".bak"));
+  EXPECT_FALSE(fs::exists(d.path + "/exports"));
 }
 
 TEST(Case, HtmlEscapesEveryValueFromTheNetworkAndTheUser) {

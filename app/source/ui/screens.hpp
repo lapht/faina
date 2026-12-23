@@ -35,6 +35,7 @@ void pushTrust(std::size_t focus = 0);
 void pushUpnp();
 void pushPrivacy();
 void pushDns();
+void pushGuest();
 void setDnsTourNames(const std::vector<std::string>& names);
 void setDnsTourOther(const std::string& endpoint);
 void startDnsTour();  // screenshots: "Compare now" on the open DNS screen  // focus: row to select (screenshots)

@@ -69,5 +69,8 @@
   "privacy_rules": "Non è stato possibile leggere le regole di classificazione incluse in Faina ({reason}).",
   "dns_timeout": "Nessuna risposta dal resolver in tempo.",
   "dns_socket": "Impossibile inviare la domanda DNS.",
-  "dns_bad_name": "Non è un nome valido da cercare."
+  "dns_bad_name": "Non è un nome valido da cercare.",
+  "guest_json": "Il file della prova ospiti è danneggiato (JSON non valido). È stato lasciato com'è.",
+  "guest_invalid": "Il file della prova ospiti è danneggiato ({field}). È stato lasciato com'è.",
+  "guest_newer": "La prova ospiti è stata salvata da un Faina più recente (formato {version}). Aggiorna Faina; il file è stato lasciato com'è."
 }

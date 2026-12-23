@@ -160,6 +160,7 @@ TEST(AppSettings, DeleteAppDataRemovesEverythingFainaWrote) {
   ASSERT_TRUE(appendLineSynced(d.file("diagnostics/log.txt"), "x"));
   ASSERT_TRUE(writeFileAtomic(d.file("cases/0123456789abcdef.json"), "{}"));
   ASSERT_TRUE(writeFileAtomic(d.file("exports/case-0123456789abcdef.html"), "<p>"));
+  ASSERT_TRUE(writeFileAtomic(d.file("guest-test.json"), "{}"));
   writeRaw(d.file("settings.json.bak"), "{}");
   EXPECT_TRUE(deleteAppData(d.path));
   EXPECT_TRUE(fs::is_empty(d.path));
