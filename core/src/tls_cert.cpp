@@ -361,6 +361,7 @@ struct TlsClient::Impl {
   mbedtls_ssl_config conf;
   mbedtls_ssl_context ssl;
   std::uint64_t deadline = 0;
+  std::string detail;  // why connect() failed, for reports: mbedTLS code and handshake step, or errno
 
   explicit Impl(Platform& p) : platform(p) {
     mbedtls_entropy_init(&entropy);
@@ -429,17 +430,31 @@ std::string TlsClient::connect(Ipv4 address, std::uint16_t port, const std::stri
 
   int err = 0;
   int fd = connectWithTimeout(address, port, connectTimeoutMs, &err);
-  if (fd < 0) return err == ECONNREFUSED ? "error.connection_refused" : "error.connect_failed";
+  if (fd < 0) {
+    s.detail = "errno " + std::to_string(err);
+    return err == ECONNREFUSED ? "error.connection_refused" : "error.connect_failed";
+  }
   s.fd = detail::Fd(fd);
   mbedtls_ssl_set_bio(&s.ssl, &s, Impl::sendCb, Impl::recvCb, nullptr);
   s.deadline = s.platform.monotonicMs() + static_cast<std::uint64_t>(std::max(1, handshakeTimeoutMs));
+  auto step = [&s] { return " step " + std::to_string(static_cast<int>(s.ssl.MBEDTLS_PRIVATE(state))); };
   while (true) {
     int rc = mbedtls_ssl_handshake(&s.ssl);
     if (rc == 0) return {};
-    if (rc != MBEDTLS_ERR_SSL_WANT_READ && rc != MBEDTLS_ERR_SSL_WANT_WRITE) return "error.tls_handshake_failed";
-    if (!s.waitFor(rc)) return "error.timeout";
+    if (rc != MBEDTLS_ERR_SSL_WANT_READ && rc != MBEDTLS_ERR_SSL_WANT_WRITE) {
+      char hex[16];
+      std::snprintf(hex, sizeof hex, "-0x%04X", static_cast<unsigned>(-rc));
+      s.detail = std::string("mbedtls ") + hex + step();
+      return "error.tls_handshake_failed";
+    }
+    if (!s.waitFor(rc)) {
+      s.detail = "timeout" + step();
+      return "error.timeout";
+    }
   }
 }
+
+std::string TlsClient::errorDetail() const { return impl_->detail; }
 
 bool TlsClient::writeAll(const std::string& data, int timeoutMs) {
   Impl& s = *impl_;
@@ -548,6 +563,7 @@ CertReport inspectCertificate(Platform& platform, Ipv4 address, std::uint16_t po
   auto der = client.peerChainDer();
   if (!err.empty() && der.empty()) {
     r.error = err;
+    r.errorDetail = client.errorDetail();
     r.now = platform.wallClockUnix();
     r.clockPlausible = isClockPlausible(r.now);
     return r;

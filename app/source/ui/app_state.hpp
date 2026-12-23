@@ -42,6 +42,8 @@ app::Job& job(const std::string& name);
 AppContext& ctx();
 std::string tr(const std::string& key, const Params& params = {});
 inline std::string tr(const Message& m) { return tr(m.id, m.params); }
+// Why a TLS service of the scan has no certificate, translated; "" when it has one (#93).
+std::string certificateMissing(const TlsTargetReport& t);
 bool persistSettings();
 bool persistProgress();
 // Available UI languages (resources/i18n folders the app ships).

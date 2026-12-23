@@ -65,6 +65,7 @@ struct ScanConfig {
   std::string caBundlePath;
   bool webChecks = true;
   std::size_t maxWebTargets = 24;
+  int tlsRetryPauseMs = 1500;  // before the second try at reading a certificate
   // Discovery tweaks (tests point mDNS/SSDP at local fake servers).
   bool useIcmp = true, useMdns = true, useSsdp = true;
   MdnsOptions mdns;

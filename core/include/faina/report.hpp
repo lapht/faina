@@ -31,6 +31,10 @@ struct TlsTargetReport {
   std::string target;
   std::vector<TlsVersionResult> versions;
   std::optional<CertReport> certificate;
+  int certificateAttempts = 0;  // connections made to read the certificate (a failed one is retried once)
+  // Why the service was not checked, when it was not: "limit" (too many web services
+  // in this scan), "cancelled". Empty when it was checked.
+  std::string skipped;
 };
 
 struct Report {

@@ -315,14 +315,33 @@ void ScanSession::run() {
   // 4. HTTP and TLS checks on web services
   if (!cancel_.cancelled() && config_.webChecks) {
     std::vector<const ServiceInfo*> web;
-    for (const auto& s : services)
-      if ((s.service == "http" || s.tls) && web.size() < config_.maxWebTargets) web.push_back(&s);
+    for (const auto& s : services) {
+      if (s.service != "http" && !s.tls) continue;
+      if (web.size() < config_.maxWebTargets) {
+        web.push_back(&s);
+      } else if (s.tls) {
+        // Not checked, but not silently: the trust ledger and the report say why (#93).
+        TlsTargetReport tr;
+        tr.target = s.address.str() + ":" + std::to_string(s.port);
+        tr.skipped = "limit";
+        hosts[s.address.value].tls.push_back(std::move(tr));
+      }
+    }
     setStep(ScanStep::Web, web.size());
     std::size_t done = 0;
     for (const ServiceInfo* s : web) {
-      if (cancel_.cancelled() || !checkNetwork()) break;
       HostResult& h = hosts[s->address.value];
       std::string target = s->address.str() + ":" + std::to_string(s->port);
+      if (cancel_.cancelled() || !checkNetwork()) {
+        for (std::size_t k = done; k < web.size(); ++k)
+          if (web[k]->tls) {
+            TlsTargetReport tr;
+            tr.target = web[k]->address.str() + ":" + std::to_string(web[k]->port);
+            tr.skipped = "cancelled";
+            hosts[web[k]->address.value].tls.push_back(std::move(tr));
+          }
+        break;
+      }
       if (s->service == "http") {
         HttpTarget t;
         t.address = s->address;
@@ -333,17 +352,32 @@ void ScanSession::run() {
         for (const auto& f : rep.findings) h.findings.push_back(f);
         h.http.push_back({target, std::move(rep)});
       }
-      if (s->tls && !cancel_.cancelled()) {
+      if (s->tls) {
         TlsTargetReport tr;
         tr.target = target;
-        TlsProbeOptions po;
-        po.engine = config_.pace.identify;
-        tr.versions = probeTlsVersions(platform_, s->address, s->port, "", po, &cancel_);
+        // The certificate first, with the same single connection as a trust ledger
+        // check, then the version probes (several quick handshakes that a small router
+        // may still be busy with). A failed read is tried once more after a pause.
         TlsCertOptions co;
         co.caBundlePath = config_.caBundlePath;
-        if (!cancel_.cancelled()) {
+        for (int attempt = 1; attempt <= 2 && !cancel_.cancelled(); ++attempt) {
+          if (attempt == 2) {
+            for (int waited = 0; waited < config_.tlsRetryPauseMs && !cancel_.cancelled(); waited += 50)
+              std::this_thread::sleep_for(std::chrono::milliseconds(50));
+            if (cancel_.cancelled()) break;
+          }
           tr.certificate = inspectCertificate(platform_, s->address, s->port, s->address.str(), "", co);
+          tr.certificateAttempts = attempt;
+          if (tr.certificate->handshakeOk && !tr.certificate->chain.empty()) break;
+        }
+        if (tr.certificate)
           for (const auto& f : certificateFindings(*tr.certificate, target)) h.findings.push_back(f);
+        else
+          tr.skipped = "cancelled";
+        if (!cancel_.cancelled()) {
+          TlsProbeOptions po;
+          po.engine = config_.pace.identify;
+          tr.versions = probeTlsVersions(platform_, s->address, s->port, "", po, &cancel_);
         }
         for (const auto& f : versionFindings(tr.versions, target)) h.findings.push_back(f);
         h.tls.push_back(std::move(tr));

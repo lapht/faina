@@ -328,6 +328,17 @@ class HostScreen : public Screen {
          col::muted());
     for (const auto& e : s.evidence)
       para(tr("app.host.evidence", {{"text", e.excerpt}}), Face::Mono);
+    // A TLS service says whether the scan read its certificate, and if not why (#93).
+    std::string target = s.address.str() + ":" + std::to_string(s.port);
+    for (const auto& t : host_.tls) {
+      if (t.target != target) continue;
+      heading(tr("app.host.cert_title"));
+      std::string missing = certificateMissing(t);
+      if (missing.empty())
+        para(tr("app.host.cert_read", {{"subject", t.certificate->chain.front().subject}, {"issuer", t.certificate->chain.front().issuer}}));
+      else
+        para(missing, Face::Regular, col::amber());
+    }
     setBubble(mascotLine("happy"));
   }
 

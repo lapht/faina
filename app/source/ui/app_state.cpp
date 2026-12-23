@@ -16,6 +16,18 @@ app::Job& job(const std::string& name) {
 
 std::string tr(const std::string& key, const Params& params) { return ctx().cat.tr(key, params); }
 
+std::string certificateMissing(const TlsTargetReport& t) {
+  if (t.skipped == "limit")
+    return tr("app.host.cert_missing.limit", {{"max", std::to_string(ctx().scanConfig.maxWebTargets)}});
+  if (!t.certificate) return tr("app.host.cert_missing.cancelled");
+  const CertReport& c = *t.certificate;
+  if (c.handshakeOk && !c.chain.empty()) return "";
+  if (c.handshakeOk) return tr("app.host.cert_missing.no_chain");
+  return tr("app.host.cert_missing.failed", {{"error", tr(c.error.empty() ? "error.tls_handshake_failed" : c.error, {{"target", t.target}})},
+                                              {"detail", c.errorDetail.empty() ? "-" : c.errorDetail},
+                                              {"attempts", std::to_string(t.certificateAttempts)}});
+}
+
 bool persistSettings() { return app::saveSettings(ctx().dataDir, ctx().settings); }
 bool persistProgress() { return app::saveProgress(ctx().dataDir, ctx().progress); }
 

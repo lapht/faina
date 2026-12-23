@@ -15,6 +15,8 @@
 #include <thread>
 
 #include "faina/app/job.hpp"
+#include "faina/app/scan_session.hpp"
+#include "faina/report.hpp"
 #include "faina/app/trust_ledger.hpp"
 #include "test_certs.hpp"
 
@@ -22,6 +24,7 @@ namespace fs = std::filesystem;
 using namespace faina;
 using namespace faina::app;
 using faina::test::CertFactory;
+using faina::test::FakeTcpServer;
 using faina::test::FakeTlsServer;
 
 namespace {
@@ -285,4 +288,91 @@ TEST(AppJob, RunsCancelsAndCountsGenerations) {
   ASSERT_TRUE(j.start([](app::Job& self) { EXPECT_FALSE(self.cancelled()); }));  // a fresh token
   j.wait();
   EXPECT_EQ(j.generation(), 2u);
+}
+
+// ---- scan: the certificate of a TLS service, or why there is none (#93) ---------------------
+
+namespace {
+ScanConfig tlsScan(std::uint16_t port) {
+  ScanConfig c;
+  c.network = *Cidr::parse("127.0.0.1/32");
+  c.ports = {port};
+  c.pace = paceOptions(Pace::Normal, true);  // applet mode, as on the console test
+  c.signaturesDir = kRoot + "/data/signatures";
+  c.caBundlePath = kRoot + "/data/ca/cacert.pem";
+  c.useIcmp = false;
+  c.useMdns = c.useSsdp = false;
+  c.networkCheckIntervalMs = 50;
+  c.tlsRetryPauseMs = 100;
+  return c;
+}
+
+const TlsTargetReport* onlyTls(const ScanSnapshot& snap) {
+  if (snap.hosts.size() != 1 || snap.hosts[0].tls.size() != 1) return nullptr;
+  return &snap.hosts[0].tls[0];
+}
+}  // namespace
+
+TEST(ScanTls, CertificateOfALoopbackServer) {
+  Fixture x;
+  FakeTlsServer server(x.f, x.original, x.k1.pem());
+  ScanSession s(posixPlatform(), [] { return true; });
+  ASSERT_TRUE(s.start(tlsScan(server.port())));
+  s.wait();
+  auto snap = s.snapshot();
+  const TlsTargetReport* t = onlyTls(snap);
+  ASSERT_NE(t, nullptr);
+  ASSERT_TRUE(t->certificate);
+  EXPECT_TRUE(t->certificate->handshakeOk);
+  ASSERT_EQ(t->certificate->chain.size(), 1u);
+  EXPECT_EQ(t->certificate->chain[0].sha256, leaf(x.original).sha256);
+  EXPECT_EQ(t->certificateAttempts, 1);
+  EXPECT_TRUE(t->skipped.empty());
+  EXPECT_FALSE(t->versions.empty());  // probed after the certificate
+}
+
+// A TLS service that refuses every handshake (an alert): the scan tries twice and keeps
+// mbedTLS' reason, in the snapshot and in the exported report.
+TEST(ScanTls, FailedCertificateKeepsTheReason) {
+  FakeTcpServer alert([](int fd) {
+    FakeTcpServer::readSome(fd, 3000, 5);
+    FakeTcpServer::sendAll(fd, std::string("\x15\x03\x03\x00\x02\x02\x28", 7));  // fatal handshake_failure
+  });
+  ScanSession s(posixPlatform(), [] { return true; });
+  ASSERT_TRUE(s.start(tlsScan(alert.port())));
+  s.wait();
+  auto snap = s.snapshot();
+  ASSERT_EQ(snap.hosts.size(), 1u);
+  ASSERT_FALSE(snap.hosts[0].services.empty());
+  EXPECT_TRUE(snap.hosts[0].services[0].tls);  // an alert is a TLS answer
+  const TlsTargetReport* t = onlyTls(snap);
+  ASSERT_NE(t, nullptr);
+  ASSERT_TRUE(t->certificate);
+  EXPECT_FALSE(t->certificate->handshakeOk);
+  EXPECT_EQ(t->certificate->error, "error.tls_handshake_failed");
+  EXPECT_EQ(t->certificate->errorDetail.rfind("mbedtls -0x", 0), 0u) << t->certificate->errorDetail;
+  EXPECT_NE(t->certificate->errorDetail.find(" step "), std::string::npos);
+  EXPECT_EQ(t->certificateAttempts, 2);
+  auto j = nlohmann::json::parse(exportJson(s.report()));
+  ASSERT_EQ(j["tls"].size(), 1u);
+  EXPECT_EQ(j["tls"][0]["certificate_attempts"], 2);
+  EXPECT_EQ(j["tls"][0]["certificate"]["error_detail"], t->certificate->errorDetail);
+}
+
+// More web services than the scan checks: the TLS ones left out say so.
+TEST(ScanTls, ServicesOverTheLimitAreListedAsSkipped) {
+  Fixture x;
+  FakeTlsServer server(x.f, x.original, x.k1.pem());
+  ScanConfig c = tlsScan(server.port());
+  c.maxWebTargets = 0;
+  ScanSession s(posixPlatform(), [] { return true; });
+  ASSERT_TRUE(s.start(c));
+  s.wait();
+  auto snap = s.snapshot();
+  const TlsTargetReport* t = onlyTls(snap);
+  ASSERT_NE(t, nullptr);
+  EXPECT_EQ(t->skipped, "limit");
+  EXPECT_FALSE(t->certificate);
+  auto j = nlohmann::json::parse(exportJson(s.report()));
+  EXPECT_EQ(j["tls"][0]["skipped"], "limit");
 }
