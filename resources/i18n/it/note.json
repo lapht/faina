@@ -22,5 +22,6 @@
   "upnp_refused": "Il router ha rifiutato di elencare gli inoltri (codice {code}).",
   "upnp_truncated": "Fermato dopo {max} voci: il router continuava a rispondere. Potrebbero essercene altre.",
   "upnp_repeating": "Il router continuava a ripetere le stesse voci: l'elenco è stato letto fino a lì.",
-  "upnp_list_interrupted": "Il router ha smesso di rispondere dopo {count} voci: l'elenco potrebbe essere incompleto."
+  "upnp_list_interrupted": "Il router ha smesso di rispondere dopo {count} voci: l'elenco potrebbe essere incompleto.",
+  "privacy_other_host": "{count} annuncio/i indicavano una descrizione su un altro dispositivo: Faina non l'ha scaricata."
 }

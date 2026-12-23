@@ -65,5 +65,6 @@
   "upnp_xml": "Non è stato possibile leggere la descrizione del router ({reason}).",
   "upnp_other_host": "Il router indicava una descrizione o un indirizzo di controllo su un altro dispositivo. Faina parla solo con il dispositivo che ha risposto, quindi si è fermato lì.",
   "upnp_soap": "Non è stato possibile leggere la risposta del router per la voce {index}.",
-  "upnp_fault": "Il router ha risposto con l'errore {code} (HTTP {status})."
+  "upnp_fault": "Il router ha risposto con l'errore {code} (HTTP {status}).",
+  "privacy_rules": "Non è stato possibile leggere le regole di classificazione incluse in Faina ({reason})."
 }

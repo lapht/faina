@@ -219,6 +219,21 @@ std::vector<DiscoveredHost> ssdpSearch(Platform& platform, const SsdpOptions& op
   return values(hosts);
 }
 
+std::vector<MdnsAnswer> mdnsQuery(Platform& platform, const MdnsOptions& options, const std::string& name, std::uint16_t type,
+                                  const CancelToken* cancel) {
+  std::vector<MdnsAnswer> out;
+  std::string query = buildMdnsQuery(name, type);
+  if (query.empty()) return out;
+  udpExchange(platform, options.destination, query, options.listenMs, cancel, nullptr,
+              [&](Ipv4 from, const std::uint8_t* d, std::size_t n) {
+                if (out.size() >= 128) return;
+                auto msg = parseDnsMessage(d, n);
+                if (!msg || (msg->flags & 0x8000) == 0) return;  // responses only
+                out.push_back({from, std::move(*msg)});
+              });
+  return out;
+}
+
 std::vector<SsdpResponse> ssdpQuery(Platform& platform, const SsdpOptions& options, const std::string& searchTarget,
                                     const CancelToken* cancel) {
   std::vector<SsdpResponse> out;

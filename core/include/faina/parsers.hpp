@@ -50,7 +50,22 @@ struct DnsRecord {
   std::string target;       // PTR/SRV target name
   std::optional<Ipv4> a;    // A record
   std::uint16_t port = 0;   // SRV
+  // TXT: the character-strings as received (raw, untrusted), at most kMaxTxtStrings.
+  // RFC 6763 section 6 gives them as "key=value" (or "key" alone).
+  std::vector<std::string> txt;
 };
+
+constexpr std::size_t kMaxTxtStrings = 64;
+
+// Splits a DNS-SD TXT string into key and value (RFC 6763 section 6.3/6.4): the key is
+// everything before the first '=', compared case-insensitively; no '=' means a boolean
+// attribute with no value. An empty key is invalid (nullopt).
+struct TxtEntry {
+  std::string key;    // lowercase
+  std::string value;  // raw bytes (untrusted)
+  bool hasValue = false;
+};
+std::optional<TxtEntry> parseTxtEntry(std::string_view s);
 
 struct DnsMessage {
   std::uint16_t id = 0;

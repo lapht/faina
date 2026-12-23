@@ -31,7 +31,8 @@ void pushCases();
 // "Your network" (0.2) and its tools.
 void pushNetwork();
 void pushTrust(std::size_t focus = 0);
-void pushUpnp();  // focus: row to select (screenshots)
+void pushUpnp();
+void pushPrivacy();  // focus: row to select (screenshots)
 bool openCase(const std::string& id);
 void pushCompareLatest(const std::string& id);
 // Adds an exported report to case `id` (empty: a new case titled `newTitle`). Returns

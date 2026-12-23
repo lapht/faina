@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <gtest/gtest.h>
 
+#include "dns_build.hpp"
+
 #include "faina/parsers.hpp"
 #include "faina/tls.hpp"
 
@@ -88,6 +90,35 @@ TEST(Dns, RejectsLoopsAndTruncation) {
   ASSERT_GT(q.size(), 12u);
   EXPECT_EQ(static_cast<unsigned char>(q[q.size() - 2]), 0x80);  // QU bit
   EXPECT_TRUE(buildMdnsQuery(std::string(64, 'a') + ".local", 1).empty());
+}
+
+TEST(Dns, TxtRecordsAndEntries) {
+  using namespace faina::test;
+  std::string m = dnsResponse(0, 0x8400, "", 0,
+                              {rrTxt("Office._ipp._tcp.local", {"txtvers=1", "ty=Faina Test Printer", "Color=T", "Duplex", "=bad", ""})});
+  auto msg = parseDnsMessage(reinterpret_cast<const std::uint8_t*>(m.data()), m.size());
+  ASSERT_TRUE(msg);
+  ASSERT_EQ(msg->records.size(), 1u);
+  ASSERT_EQ(msg->records[0].txt.size(), 5u);  // the empty string is skipped
+  auto ty = parseTxtEntry(msg->records[0].txt[1]);
+  ASSERT_TRUE(ty);
+  EXPECT_EQ(ty->key, "ty");
+  EXPECT_EQ(ty->value, "Faina Test Printer");
+  EXPECT_EQ(parseTxtEntry("Color=T")->key, "color");
+  auto flag = parseTxtEntry("Duplex");
+  ASSERT_TRUE(flag);
+  EXPECT_FALSE(flag->hasValue);
+  EXPECT_FALSE(parseTxtEntry("=bad"));
+  EXPECT_FALSE(parseTxtEntry(std::string("k\x01ey=v")));
+  // A string longer than the RDATA is rejected.
+  std::string bad = dnsResponse(0, 0x8400, "", 0, {DnsRr{"x.local", 16, 120, std::string("\x09abc")}});
+  EXPECT_FALSE(parseDnsMessage(reinterpret_cast<const std::uint8_t*>(bad.data()), bad.size()));
+  // At most kMaxTxtStrings strings are kept.
+  std::vector<std::string> many(100, "k=v");
+  std::string big = dnsResponse(0, 0x8400, "", 0, {rrTxt("x.local", many)});
+  auto bm = parseDnsMessage(reinterpret_cast<const std::uint8_t*>(big.data()), big.size());
+  ASSERT_TRUE(bm);
+  EXPECT_EQ(bm->records[0].txt.size(), kMaxTxtStrings);
 }
 
 namespace {

@@ -21,6 +21,9 @@ const std::vector<FindingInfo>& findingCatalog() {
       {"upnp_mappings_readable", Severity::Info, "upnp-port-mapping", {"count"}},
       {"upnp_mapping", Severity::Low, "upnp-port-mapping", {"protocol", "external", "client", "internal", "description"}},
       {"upnp_mapping_sensitive", Severity::Medium, "upnp-port-mapping", {"protocol", "external", "client", "internal", "description"}},
+      // What devices reveal (#28)
+      {"privacy_personal_name", Severity::Info, "what-devices-reveal", {"count"}},
+      {"privacy_unique_id", Severity::Info, "what-devices-reveal", {"count"}},
       // HTTP
       {"http_no_https_redirect", Severity::Medium, "https-redirect", {"port"}},
       {"http_hsts_missing", Severity::Medium, "http-security-headers", {}},

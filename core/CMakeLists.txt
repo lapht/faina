@@ -39,6 +39,7 @@ add_library(faina_core STATIC
   src/i18n.cpp
   src/ipv4.cpp
   src/parsers.cpp
+  src/privacy.cpp
   src/report.cpp
   src/scan.cpp
   src/signatures.cpp

@@ -22,5 +22,6 @@
   "upnp_refused": "The router refused to list its mappings (code {code}).",
   "upnp_truncated": "Stopped after {max} entries: the router kept answering. There may be more.",
   "upnp_repeating": "The router kept repeating the same entries: the list was read up to there.",
-  "upnp_list_interrupted": "The router stopped answering after {count} entries: the list may be incomplete."
+  "upnp_list_interrupted": "The router stopped answering after {count} entries: the list may be incomplete.",
+  "privacy_other_host": "{count} announcement(s) pointed to a description on another device: Faina did not fetch them."
 }

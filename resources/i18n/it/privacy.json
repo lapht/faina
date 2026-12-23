@@ -1,0 +1,64 @@
+{
+  "title": "Cosa rivelano i dispositivi",
+  "local_only": "Tutto ciò che vedi qui è visibile ai dispositivi della stessa rete locale, non da Internet. I valori sono mostrati sullo schermo e nascosti quando vengono salvati, a meno che un caso li conservi.",
+  "start": "Ascolta la rete",
+  "start_sub": "Chiede ai dispositivi cosa annunciano (mDNS e SSDP)",
+  "stop": "Ferma",
+  "listening": "Ascolto...",
+  "devices": "{count} dispositivo/i",
+  "about_title": "Cosa fa",
+  "about": "Faina chiede quali servizi mDNS esistono, segue ognuno fino alle sue istanze e ne legge i record SRV e TXT, poi legge le descrizioni UPnP indicate dagli annunci SSDP, solo dal dispositivo che le ha annunciate. Regole con una fonte decidono cosa è ogni valore; ognuna dice quanto spesso può sbagliare.",
+  "who_title": "Chi può vederlo",
+  "who": "I dispositivi della stessa rete locale: i tuoi, quelli dei tuoi ospiti, chiunque su un Wi-Fi condiviso. Questi annunci non escono dalla rete locale e i router non li inoltrano.",
+  "nothing": "Nessun annuncio",
+  "nothing_sub": "Nessun dispositivo ha risposto a mDNS o SSDP",
+  "nothing_about": "Nessun dispositivo ha risposto. I dispositivi potrebbero essere in standby, o la rete potrebbe filtrare il multicast (le reti ospiti spesso lo fanno).",
+  "device_nothing": "Questo dispositivo ha risposto, ma nulla di ciò che ha detto corrisponde a una regola.",
+  "lesson": "Lezione: cosa rivelano i tuoi dispositivi",
+  "lesson_sub": "Chi lo vede e come ridurlo",
+  "save_case": "Salva in un caso",
+  "save_case_sub": "Valori nascosti, a meno che il caso li conservi",
+  "save_case_about": "Vengono salvate categorie, regole e lunghezze; i valori veri e propri solo se il caso conserva i valori personali.",
+  "count": {
+    "personal_name": "nomi: {count}",
+    "unique_id": "identificativi: {count}",
+    "model_firmware": "modello/firmware: {count}",
+    "internal_path": "percorsi: {count}",
+    "services": "servizi: {count}"
+  },
+  "where": {
+    "instance": "Nome del servizio",
+    "host": "Nome host",
+    "service": "Tipo di servizio",
+    "txt": "Record TXT",
+    "xml": "Descrizione UPnP",
+    "header": "Intestazione SSDP"
+  },
+  "uncertainty": {
+    "low": "sbaglia di rado",
+    "medium": "a volte sbaglia",
+    "high": "sbaglia spesso"
+  },
+  "category": {
+    "personal_name": {
+      "title": "Nomi personali",
+      "reduce": "Rinomina il dispositivo nelle impostazioni con un nome neutro."
+    },
+    "unique_id": {
+      "title": "Identificativi unici",
+      "reduce": "Spegni il servizio che lo annuncia quando non lo usi; alcuni dispositivi hanno una modalità privacy o con indirizzo casuale."
+    },
+    "model_firmware": {
+      "title": "Modello e firmware",
+      "reduce": "Tieni il firmware aggiornato, così la versione non dice nulla di utile. Spegni i servizi che non ti servono."
+    },
+    "internal_path": {
+      "title": "Percorsi interni",
+      "reduce": "Proteggi la pagina di amministrazione con una password robusta e tienila lontana dalla rete ospiti."
+    },
+    "services": {
+      "title": "Servizi",
+      "reduce": "Spegni le funzioni di condivisione che non usi: ognuna si annuncia."
+    }
+  }
+}

@@ -194,11 +194,37 @@ std::optional<DnsMessage> parseDnsMessage(const std::uint8_t* data, std::size_t 
       rec.port = static_cast<std::uint16_t>((data[rdStart + 4] << 8) | data[rdStart + 5]);
       std::size_t p = rdStart + 6;
       if (!readName(data, rdEnd, p, rec.target)) return std::nullopt;
+    } else if (rec.type == 16) {
+      // TXT: a sequence of <length><bytes> strings filling the RDATA exactly.
+      std::size_t p = rdStart;
+      while (p < rdEnd) {
+        std::size_t l = data[p++];
+        if (p + l > rdEnd) return std::nullopt;
+        if (rec.txt.size() < kMaxTxtStrings && l > 0)
+          rec.txt.emplace_back(reinterpret_cast<const char*>(data + p), l);
+        p += l;
+      }
     }
     r.pos = rdEnd;
     m.records.push_back(std::move(rec));
   }
   return m;
+}
+
+std::optional<TxtEntry> parseTxtEntry(std::string_view s) {
+  if (s.empty() || s.size() > 255) return std::nullopt;
+  TxtEntry e;
+  std::size_t eq = s.find('=');
+  std::string_view key = s.substr(0, eq);
+  if (key.empty()) return std::nullopt;
+  for (char c : key)
+    if (static_cast<unsigned char>(c) < 0x20 || static_cast<unsigned char>(c) > 0x7E) return std::nullopt;  // printable ASCII only
+  e.key = toLowerAscii(key);
+  if (eq != std::string_view::npos) {
+    e.hasValue = true;
+    e.value = std::string(s.substr(eq + 1));
+  }
+  return e;
 }
 
 std::string buildMdnsQuery(const std::string& name, std::uint16_t type) {
