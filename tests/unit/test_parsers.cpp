@@ -111,7 +111,7 @@ TEST(Dns, TxtRecordsAndEntries) {
   EXPECT_FALSE(parseTxtEntry("=bad"));
   EXPECT_FALSE(parseTxtEntry(std::string("k\x01ey=v")));
   // A string longer than the RDATA is rejected.
-  std::string bad = dnsResponse(0, 0x8400, "", 0, {DnsRr{"x.local", 16, 120, std::string("\x09abc")}});
+  std::string bad = dnsResponse(0, 0x8400, "", 0, {DnsRr{"x.local", 16, 120, std::string("\x09" "abc")}});
   EXPECT_FALSE(parseDnsMessage(reinterpret_cast<const std::uint8_t*>(bad.data()), bad.size()));
   // At most kMaxTxtStrings strings are kept.
   std::vector<std::string> many(100, "k=v");
