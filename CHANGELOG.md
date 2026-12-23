@@ -6,6 +6,50 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0-alpha.1] - 2026-12-23
+
+First pre-release of 0.2 "Your network": tools that answer real questions about a home
+network. **Builds for Switch and is tested on PC only**; the console test is
+`docs/CONSOLE_TEST.md` section 11 (#89). The stable 0.2.0 waits for it.
+
+### Added
+- **Cases** (#29): save scans into investigations with notes and a status for each
+  finding (open, fixed, accepted, false positive), compare two scans (new and missing
+  devices, opened and closed ports, changed services; matches across address changes
+  are labelled when uncertain), export as JSON and HTML. Plain files on the SD card,
+  not encrypted (the app says so); delete one case or all. Schema
+  `docs/schema/case-v1.schema.json`, decision 0024. `faina-cli compare a.json b.json`.
+- **Your network** on the home screen, with:
+  - **UPnP port mappings** (#25): finds the router with SSDP and lists what it forwards
+    with the read-only `GetGenericPortMappingEntry`; "refused" and "not supported" are
+    never shown as "no open ports"; each mapping is linked to the device and service
+    of the last scan. New bounded XML parser (decision 0026).
+  - **What your devices reveal** (#28): follows mDNS services to their SRV and TXT
+    records and reads UPnP descriptions (only from the device that announced them);
+    sorts personal names, unique identifiers, model and firmware, internal paths and
+    services with rules that are data, each with a source and an uncertainty
+    (`data/privacy/rules.json`). Values are masked in cases and exports unless a case
+    keeps them.
+  - **DNS comparison** (#27): the resolver the network gives (Switch: nifm; PC: the
+    system) against one you choose; a public resolver is asked only after you confirm,
+    every time, and never used in place of the network's (decision 0027).
+  - **Guest Wi-Fi isolation** (#26): a guided experiment across the main and the guest
+    network that survives sleep, a new address and closing the app; no SSID is saved.
+  - **Trust ledger** (#30): follow the TLS identity of chosen services and see exactly
+    what changed (renewed, new key, new issuer, now self-signed); load-balanced
+    certificates alarm once. SSH host keys are evaluated and left out (decision 0025).
+- 4 lessons with quizzes in English and Italian: UPnP port mapping, what devices
+  reveal, split-horizon DNS, guest network isolation; 11 new findings.
+- Reports: certificate and public key SHA-256 (`sha256`, `spki_sha256`), and the
+  app's report now records `ports.probed`.
+- Fuzz targets: `fuzz_xml`, `fuzz_case`; `fuzz_dns` covers TXT and CNAME.
+
+### Changed
+- Home screen: tools first (Scan, Your network, Cases, Toolbox), then Academy,
+  Challenges, Diagnostics, Settings.
+- Y on the scan screen offers "Add to a case" or "Save as a report file".
+- "Delete all data" also removes cases, exports, the trust ledger and the guest test.
+
 ## [0.1.1] - 2026-12-22
 
 Fixes the two known limits of 0.1.0. Builds for Switch and is tested on PC; the console

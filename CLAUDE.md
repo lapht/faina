@@ -37,7 +37,13 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" -w /src d
   ClientHello for version probing; mbedTLS for certificates and HTTPS), `toolbox.hpp`,
   `report.hpp` (JSON schema v1), `i18n.hpp` (borealis-compatible catalog),
   `findings.hpp` (catalog of every finding id, severity, lesson, params).
-- `parsers.hpp`: every parser of network data; each has a fuzz target in `tests/fuzz/`.
+- `parsers.hpp`: every parser of network data (HTTP, DNS/mDNS with TXT, TLS, XML); each
+  has a fuzz target in `tests/fuzz/`.
+- 0.2 "Your network": `compare.hpp` (scan comparison, also `faina-cli compare`),
+  `upnp.hpp` (read-only port mappings), `privacy.hpp` (mDNS/SSDP, rules in
+  `data/privacy/rules.json`), `dns_check.hpp`. In `app/logic/`: `case_log` (cases,
+  schema `docs/schema/case-v1.schema.json`), `trust_ledger`, `guest_test`, `job` (one
+  background job per tool, kept in the app context).
 - `app/logic/` (`faina_applogic`, no UI): storage (atomic writes with .bak/.tmp
   recovery), settings, progress, `ScanSession` (worker thread, snapshot, stop reasons),
   diagnostics, lessons, quizzes, challenges. Tested in `tests/unit/test_app_logic.cpp`.
@@ -87,8 +93,10 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" -w /src d
 Only networks the user owns or may test. No exploits, brute force, credential testing,
 DoS or evasion. No piracy, keys, firmware or Nintendo material; not affiliated with
 Nintendo. No nmap data files or derivatives (NPSL). No telemetry; Internet only on user
-request. Not in 0.1: CVEs, UDP scan, IPv6; NFC, Bluetooth and USB only as read-only
-diagnostics (decision 0019).
+request. Not in 0.1 and 0.2: CVEs, UDP port scan, IPv6; NFC, Bluetooth and USB only as
+read-only diagnostics (decision 0019). The 0.2 network tools only read: no UPnP action
+that changes the router, no SSH login (decisions 0025, 0026), a public DNS resolver only
+after asking each time (0027).
 
 ## State
 

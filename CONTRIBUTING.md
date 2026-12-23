@@ -42,6 +42,13 @@ another host.
 
 - Works and is tested on PC (Linux in CI on every change; macOS by hand before each release): discovery, port scan, service
   identification, HTTP and TLS checks, toolbox, JSON export, English and Italian.
+- **0.2 "Your network" (v0.2.0-alpha.1, pre-release): builds for Switch and is tested on
+  PC only**, against fake routers, responders and resolvers on 127.0.0.1: case log with
+  scan comparison (#29), trust ledger (#30), UPnP port mappings (#25), what devices
+  reveal (#28), DNS comparison (#27), guest Wi-Fi isolation (#26). The console test is
+  `docs/CONSOLE_TEST.md` section 11 (#89); reading the DNS servers from nifm, the guest test
+  across a real Wi-Fi change, sleep and closing, and everything from the album are not
+  checked on hardware yet.
 - App (borealis): builds for Switch and for PC in CI; on PC every screen is opened in
   English and Italian against loopback test servers (job "App (PC)").
 - On a console (Switch Lite, firmware 20.0.1, Atmosphère 1.9.0, 2026-12-22; v0.1.0 is

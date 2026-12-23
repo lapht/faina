@@ -1,7 +1,8 @@
 # Console test
 
-**Version to test: the newest release, now [v0.1.1](https://github.com/lapht/faina/releases/tag/v0.1.1).**
-Results of an older version are not comparable: download the one you test.
+**Versions to test: [v0.1.1](https://github.com/lapht/faina/releases/tag/v0.1.1) (stable, section 10, [#80](https://github.com/lapht/faina/issues/80))
+and the pre-release [v0.2.0-alpha.1](https://github.com/lapht/faina/releases/tag/v0.2.0-alpha.1)
+(section 11, [#89](https://github.com/lapht/faina/issues/89)).** Results of an older version are not comparable: download the one you test.
 
 **Last run.** v0.1.0-alpha.3, the same app as v0.1.0, passed on 2026-12-22 (Switch Lite,
 firmware 20.0.1, Atmosphère 1.9.0; results in [#12](https://github.com/lapht/faina/issues/12)
@@ -178,6 +179,72 @@ Record the results in [#80](https://github.com/lapht/faina/issues/80). Start fro
 | 10.4 | (#76) Run two scans in a row; compare the kind of the NAS (if you have one) | The same kind both times: NAS | [ ] |
 | 10.5 | (#76) Look at computers that announce AirPlay (Macs) and at TVs/speakers | Macs are computers, not "TV or speaker"; real TVs and speakers still are | [ ] |
 | 10.6 | Close Faina, start it from the album, Scan the network | Starts and completes (slower), as in 5.2 | [ ] |
+
+## 11. Checks for 0.2 "Your network" (v0.2.0-alpha.1, about 40 min)
+
+Record the results in [#89](https://github.com/lapht/faina/issues/89) (no IPs, names, SSID,
+MAC, serial numbers or open-port lists in the issue). Start from a game (holding R),
+Wi-Fi on, home network. 0.2 adds **Your network** and **Cases** on the home screen.
+Everything below builds for Switch and is tested on PC only.
+
+### 11a. Cases on the SD card (5 min)
+
+| # | Do | Expected | OK |
+|---|---|---|---|
+| 11.1 | Scan the network; when it ends press Y, **Add to a case**, **New case** | "Added to the case" | [ ] |
+| 11.2 | Home, **Cases**: open the case; on a finding press A and choose **Fixed** | The finding shows "Fixed"; the cases screen says cases are not encrypted | [ ] |
+| 11.3 | **Add a note**: type a few words with the console keyboard | The note is listed; the keyboard opened and closed normally | [ ] |
+| 11.4 | Scan again, Y, **Add to a case**, pick the same case; open it, **Compare the last two reports** | "What changed" opens; devices matched, uncertain matches labelled | [ ] |
+| 11.5 | **Export as JSON and HTML** | Paths under `sdmc:/switch/faina/exports/`; open the HTML on a computer later (step 11.25) | [ ] |
+
+### 11b. DNS from the network settings (5 min)
+
+| # | Do | Expected | OK |
+|---|---|---|---|
+| 11.6 | Your network, **DNS comparison** | "Network resolver" shows an address and "from the network settings" | [ ] |
+| 11.7 | Compare with System Settings, Internet, the connection, DNS settings | Same primary DNS as the console uses (automatic: usually the router) | [ ] |
+| 11.8 | **Names to check**: a name of your own network if you have one (or `router.lan`) and `example.com`; **Compare now** | Results within a few seconds; no crash | [ ] |
+| 11.9 | **Second resolver**: a public one you choose (e.g. `9.9.9.9`), **Compare now** | A confirmation names the resolver and the names first; cancel sends nothing | [ ] |
+| 11.10 | Confirm this time | Each name shows both answers; "A name that does not exist" says NXDOMAIN or flags the resolver | [ ] |
+
+### 11c. UPnP, devices and certificates from a game (8 min)
+
+| # | Do | Expected | OK |
+|---|---|---|---|
+| 11.11 | Your network, **UPnP port mappings**, **Ask the router** | One of: mappings listed (even empty), refused, not supported, no UPnP router. Never "no open ports" for the last three | [ ] |
+| 11.12 | If listed: open a mapping | Description, lease, "behind it in the last scan"; text says forwarded is not reachable | [ ] |
+| 11.13 | **What your devices reveal**, **Listen to the network** | Devices with categories; values on screen; "not from the Internet" in the text | [ ] |
+| 11.14 | **Save to a case** for both, then open the case's tool results | Saved; in the case, personal values read "hidden (N characters)" | [ ] |
+| 11.15 | **Trust ledger**, **Follow from the last scan** (if the scan found HTTPS), then **Check now** | Followed; the check ends with no change (same certificate) | [ ] |
+
+### 11d. The same from the album (5 min)
+
+| # | Do | Expected | OK |
+|---|---|---|---|
+| 11.16 | Close Faina, start it **from the album**; Your network, UPnP, **Ask the router** | Same result as 11.11 (slower is fine) | [ ] |
+| 11.17 | **What your devices reveal**, **Listen** | Completes; no "out of memory", no crash | [ ] |
+| 11.18 | **DNS comparison**, **Compare now** | Completes | [ ] |
+| 11.19 | Diagnostics, System | Note free heap in the issue (from the album) | [ ] |
+
+### 11e. Guest network: Wi-Fi change, sleep and closing (10 min)
+
+Needs a guest Wi-Fi on the router. Start from a game again.
+
+| # | Do | Expected | OK |
+|---|---|---|---|
+| 11.20 | Your network, **Guest Wi-Fi isolation**: keep the router's admin page, add one service from the scan, **Check them and save** | "Step 2 of 3": connect to the guest network | [ ] |
+| 11.21 | Close Faina (HOME, X). In System Settings connect to the **guest** network. Start Faina, open the guest test | Still "Step 2 of 3" with the saved references (no SSID shown anywhere) | [ ] |
+| 11.22 | Press the power button, wait 30 s, wake the console; **I am on the guest network: test now** | A result: reachable (not isolated), not reachable in this test, or inconclusive with a reason | [ ] |
+| 11.23 | Still on the guest network: start the test, and during the checks switch Wi-Fi back to the main network in System Settings | "The network changed while Faina was checking", nothing recorded; or the test finished before the switch | [ ] |
+| 11.24 | On the main network: **Back on the main network: confirm** | References answer again; a reference that does not changes the verdict to inconclusive | [ ] |
+
+### 11f. Files and data (5 min)
+
+| # | Do | Expected | OK |
+|---|---|---|---|
+| 11.25 | Copy `cases/`, `exports/` and `guest-test.json` from `sdmc:/switch/faina/` to a computer (keep them private: they contain addresses) | The HTML export opens in a browser and shows no script or broken text | [ ] |
+| 11.26 | Cases, X **Delete all** | Cases gone; the trust ledger and the guest test are still there | [ ] |
+| 11.27 | Settings, **Delete all data** | Restart Faina: notice again, no cases, no ledger, guest test at step 1 | [ ] |
 
 ## Copying without an SD reader
 

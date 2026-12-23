@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 cmake_minimum_required(VERSION 3.20)
 
-project(faina VERSION 0.1.1 LANGUAGES C CXX)
+project(faina VERSION 0.2.0 LANGUAGES C CXX)
 set(FAINA_VERSION_SUFFIX "-dev" CACHE STRING "Version suffix (e.g. -dev, -alpha.1, empty for releases)")
 set(FAINA_VERSION_STRING "${PROJECT_VERSION}${FAINA_VERSION_SUFFIX}")
 

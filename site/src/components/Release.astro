@@ -1,6 +1,7 @@
 ---
-// The newest release (pre-releases included), read from GitHub when the site is built
-// (scripts/prepare.mjs). The page is rebuilt whenever a release is published.
+// The newest stable release (else the newest pre-release), read from GitHub when the site
+// is built (scripts/prepare.mjs), and a newer pre-release as a preview for testers. The
+// page is rebuilt whenever a release is published.
 import release from "../data/release.json";
 import { t } from "./t";
 const L = Astro.currentLocale;
@@ -23,6 +24,9 @@ const date = r.published ? new Date(r.published).toISOString().slice(0, 10) : ""
       </table>
     </div>
     <p><a href={r.url}>{t(L, "release.notes")}</a> · <a href="https://github.com/lapht/faina/releases">{t(L, "release.see_all")}</a></p>
+    {r.preview && (
+      <p class="status-tag">{t(L, "release.preview")} <a href={r.preview.url}>{r.preview.name}</a> · {t(L, "release.published")} {new Date(r.preview.published).toISOString().slice(0, 10)}</p>
+    )}
   </div>
 ) : (
   <p>{t(L, "release.none")} <a href="https://github.com/lapht/faina/releases">{t(L, "release.see_all")}</a></p>

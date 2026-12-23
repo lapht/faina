@@ -20,6 +20,11 @@
 > Switch and are tested on PC, the console test is
 > [#80](https://github.com/lapht/faina/issues/80). Other consoles and firmware versions
 > are untested. The network engine and `faina-cli` work on PC.
+>
+> **Pre-release: v0.2.0-alpha.1 "Your network"** adds cases, UPnP port mappings, what
+> devices reveal, DNS comparison, a guest Wi-Fi isolation test and a trust ledger. It
+> builds for Switch and is tested on PC only; the console test is
+> `docs/CONSOLE_TEST.md` section 11. The stable release is still 0.1.1.
 
 **Website: [lapht.github.io/faina](https://lapht.github.io/faina/)** ·
 [Download](https://lapht.github.io/faina/download/) ·
@@ -56,7 +61,7 @@ network size, and keeps a slow pace. It does no exploitation, no brute forcing, 
 credential testing and no denial of service. It sends no telemetry and contacts the
 Internet only when you ask it to.
 
-## What it does (0.1)
+## What it does
 
 | Area | Details |
 |---|---|
@@ -67,10 +72,21 @@ Internet only when you ask it to.
 | TLS checks | accepted versions (SSL 3.0 - TLS 1.3, via a hand-built ClientHello), certificate expiry, name, chain, key and signature strength; no verdict on expiry if the clock is implausible |
 | Offline toolbox | hashes, Base64, hex, URL encoding, JWT decoding (decoding is not verifying), subnet calculator |
 | Export | versioned JSON report (`docs/schema/report-v1.schema.json`) |
-| Academy | 13 lessons, each with a short quiz with sources; progress saved on the SD card |
+| Academy | 13 lessons (17 in 0.2), each with a short quiz with sources; progress saved on the SD card |
 | Challenges | 5 offline capture-the-flag puzzles solved with the toolbox |
 | Diagnostics | manual tests of what the console allows: network, TCP, ping, mDNS/SSDP, TLS and clock, raw sockets, NFC, Bluetooth LE, USB, system |
 | Languages | English and Italian (follows the console, or chosen in Settings); community translations welcome |
+
+New in 0.2 (pre-release, tested on PC only):
+
+| Area | Details |
+|---|---|
+| Cases | save scans with notes and a status per finding, compare two scans (matches across address changes labelled when uncertain), export JSON and HTML; `faina-cli compare` |
+| UPnP port mappings | what the router forwards, read with `GetGenericPortMappingEntry` only; refused and not supported shown as such |
+| What devices reveal | mDNS SRV/TXT and UPnP descriptions sorted by rules with a source (`data/privacy/rules.json`); values masked when saved |
+| DNS comparison | the network's resolver against one you choose; a public resolver only after asking, every time |
+| Guest Wi-Fi isolation | guided experiment across two networks; survives sleep and closing the app; no SSID saved |
+| Trust ledger | follow TLS identities and see what changed: renewed, new key, new issuer, now self-signed |
 
 ## Build and test on PC
 
