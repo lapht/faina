@@ -6,6 +6,7 @@
 
 #include <functional>
 #include <map>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -133,12 +134,20 @@ class Screen : public brls::Activity {
   brls::View* createContentView() override;
   void onContentAvailable() override;
   // borealis calls onResume(), not willAppear(), on the activity below a popped one:
-  // screens that show saved state refresh in resumed() (#65).
-  void onResume() override { resumed(); }
+  // screens that show saved state refresh in resumed() (#65). onResume() runs before
+  // borealis gives the focus back to the view it saved at the push, so resumed() is
+  // deferred until that pop is over and runs only if this screen is still uncovered:
+  // rebuilding inside onResume() handed the focus to a row already queued for deletion.
+  void onResume() override;
+  const std::string& screenTitle() const { return title_; }
 
  protected:
   virtual void build() = 0;  // fill body_ and hints_
   virtual void resumed() {}  // back on top after the screen above was closed
+  virtual void settled() {}  // after resumed(): the focus is back on this screen
+  // True while another activity is shown above this one (a modal, a pushed screen);
+  // false when this screen is on top, being uncovered, or not on the stack yet.
+  bool covered();
   void setHeaderNote(const std::string& note);
   void action(brls::ControllerButton button, const std::string& key, const std::string& label, std::function<void()> fn,
               bool showHint = true);
@@ -149,6 +158,9 @@ class Screen : public brls::Activity {
   std::string icon_, title_;
   Text* headerNote_ = nullptr;
   bool hasHeader_ = true;
+
+ private:
+  std::shared_ptr<char> alive_ = std::make_shared<char>(0);  // expires with the screen
 };
 
 // Modal confirmation drawn as a panel over a dimmed screen.

@@ -72,7 +72,9 @@ class GuestScreen : public PaneScreen {
     if (job("guest").running() || g_run) timer_.start(250);
     load();
   }
-  void resumed() override { load(); }
+  // From memory: references not saved yet must survive a modal or a lesson (only this
+  // screen writes the guest file).
+  void resumed() override { rebuild(focused_); }
 
  private:
   void load() {

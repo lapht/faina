@@ -13,6 +13,8 @@ cmake --preset asan && cmake --build --preset asan && ctest --preset asan # ASan
 cmake --preset fuzz && cmake --build --preset fuzz                        # clang + libFuzzer, targets in build/fuzz/tests/fuzz
 cmake --preset app && cmake --build --preset app                          # the app on PC (X11/GL dev packages)
 python3 tools/app_shots.py build/app/app/faina shots                      # screenshots of every screen, EN+IT (Xvfb)
+cmake --preset app-asan && cmake --build --preset app-asan                # the app on PC with ASan + UBSan
+python3 tools/app_shots.py build/app-asan/app/faina out --ui-check         # back/modals/rebuilds, focus checked (#92)
 python3 tools/check_fonts.py --repo                                       # no proprietary fonts anywhere
 python3 tools/check_i18n.py                                               # translations
 python3 tools/check_tokens.py                                             # brand colours
@@ -78,6 +80,10 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" -w /src d
   "macOS not verified" in the release (decision 0020).
 - Never add Nintendo fonts: borealis' `resources/font/` is deleted at download;
   `tools/check_fonts.py` checks the repo, romfs and zip (decision 0017).
+- borealis gives the focus back after `onResume()` and frees views at the end of the
+  frame: never free a focused (or focus-saved) view. `Screen` defers `resumed()` until
+  the pop is over; `PaneScreen::clearList()` keeps old rows until the focus is on a new
+  one. Rebuild lists only through `PaneScreen` (#92).
 - The UI never blocks on the network: engine calls run on `app::Worker` threads; UI
   updates go through `brls::sync`. Data only in `sdmc:/switch/faina/` via
   `app::writeFileAtomic`.

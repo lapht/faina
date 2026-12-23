@@ -3,6 +3,7 @@
 
 #include <borealis/extern/nanovg/stb_image.h>
 
+#include <algorithm>
 #include <cmath>
 #include <fstream>
 #include <memory>
@@ -354,6 +355,30 @@ void Screen::action(brls::ControllerButton button, const std::string& key, const
 }
 
 void Screen::back() { brls::Application::popActivity(brls::TransitionAnimation::FADE); }
+
+void Screen::onResume() {
+  std::weak_ptr<char> alive = alive_;
+  // brls::sync runs after the input that popped the screen above has been handled, so
+  // the focus is already back. A screen popped in the meantime is skipped (weak_ptr);
+  // one covered again (e.g. a modal callback that opened another message) waits for
+  // the next onResume().
+  brls::sync([this, alive] {
+    if (alive.expired()) return;
+    auto stack = brls::Application::getActivitiesStack();
+    if (std::find(stack.begin(), stack.end(), this) == stack.end() || covered()) return;
+    resumed();
+    settled();
+  });
+}
+
+bool Screen::covered() {
+  auto stack = brls::Application::getActivitiesStack();
+  auto it = std::find(stack.begin(), stack.end(), this);
+  if (it == stack.end()) return false;
+  for (++it; it != stack.end(); ++it)
+    if (!(*it)->isHidden()) return true;  // an activity being popped is already hidden
+  return false;
+}
 
 // ---- modal ----------------------------------------------------------------------------------
 
