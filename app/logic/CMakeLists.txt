@@ -2,6 +2,7 @@
 # App logic without any UI dependency: storage, settings, progress, scan session,
 # diagnostics, lessons, quizzes, challenges. Unit-tested on PC (tests/unit/app_*).
 add_library(faina_applogic STATIC
+  src/case_log.cpp
   src/challenges.cpp
   src/diagnostics.cpp
   src/lesson.cpp

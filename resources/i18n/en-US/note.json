@@ -8,5 +8,12 @@
   "jwt_hmac": "{alg} uses a shared secret: whoever can verify the token can also forge one.",
   "jwt_exp": "Expiry (exp) as Unix time: {exp}.",
   "sleep_resume": "Noticed by the system message on wake-up.",
-  "sleep_clock": "Noticed by a jump of the clocks."
+  "sleep_clock": "Noticed by a jump of the clocks.",
+  "compare_before_incomplete": "The earlier scan stopped before the end: devices and ports that look new may have been there already.",
+  "compare_after_incomplete": "The latest scan stopped before the end: what it did not see may still be there.",
+  "compare_no_ports": "One of the two reports has no port scan: only devices are compared.",
+  "compare_ports_probed_differ": "The two scans checked a different number of ports ({before} and {after}): some differences may come from that.",
+  "compare_network_differs": "The two scans cover different networks ({before} and {after}).",
+  "compare_uncertain": "{count} device(s) matched with some doubt: addresses change, so Faina matched them by what they announce.",
+  "compare_missing_meaning": "\"Missing\" means \"did not answer this time\": the device may be off, asleep or on another network."
 }

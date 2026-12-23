@@ -40,5 +40,19 @@
   "timeout": "{target}: nessuna risposta in tempo.",
   "send_failed": "{target}: non è stato possibile inviare la richiesta.",
   "no_response": "{target}: il server ha chiuso la connessione senza rispondere.",
-  "not_http": "{target}: la risposta non è HTTP."
+  "not_http": "{target}: la risposta non è HTTP.",
+  "thread": "Impossibile avviare un'attività in background.",
+  "report_json": "Questo file non è un JSON valido.",
+  "report_schema": "Questo file non è un report di Faina.",
+  "report_version": "Questo report usa la versione {version} del formato, che questo Faina non sa leggere.",
+  "case_json": "Il file del caso è danneggiato (JSON non valido). È stato lasciato com'è.",
+  "case_invalid": "Il file del caso è danneggiato ({field}). È stato lasciato com'è.",
+  "case_newer": "Questo caso è stato salvato da un Faina più recente (formato {version}). Aggiorna Faina per aprirlo; il file è stato lasciato com'è.",
+  "case_migration": "Questo caso usa un formato vecchio ({version}) che non è stato possibile convertire. Il file è stato lasciato com'è.",
+  "case_too_large": "Il file del caso è troppo grande per aprirlo.",
+  "case_missing": "Questo caso non esiste più.",
+  "challenges_invalid": "L'elenco delle sfide in questa copia di Faina è danneggiato.",
+  "quiz_invalid": "Questo quiz è danneggiato e non si può mostrare.",
+  "quiz_missing": "Questa lezione non ha un quiz in questa lingua.",
+  "read_failed": "Impossibile leggere {path}."
 }

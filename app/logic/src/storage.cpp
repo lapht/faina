@@ -6,6 +6,7 @@
 #include <unistd.h>
 
 #include <cerrno>
+#include <algorithm>
 #include <cstdio>
 
 namespace faina::app {
@@ -146,6 +147,21 @@ bool removeTree(const std::string& dir) {
     ::closedir(d);
   }
   return ::rmdir(dir.c_str()) == 0 || !exists(dir);
+}
+
+std::vector<std::string> listFiles(const std::string& dir) {
+  std::vector<std::string> out;
+  if (DIR* d = ::opendir(dir.c_str())) {
+    while (dirent* e = ::readdir(d)) {
+      std::string name = e->d_name;
+      if (name == "." || name == "..") continue;
+      struct stat st {};
+      if (::stat(joinPath(dir, name).c_str(), &st) == 0 && S_ISREG(st.st_mode)) out.push_back(name);
+    }
+    ::closedir(d);
+  }
+  std::sort(out.begin(), out.end());
+  return out;
 }
 
 }  // namespace faina::app

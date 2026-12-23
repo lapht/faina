@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/lapht/faina/blob/main/docs/schema/case-v1.schema.json",
+  "title": "Faina case, schema version 1",
+  "description": "A case (#29): reports exactly as exported (report-v1.schema.json), the status the user gave to findings, notes and results of the network tools. Written by the app to cases/<id>.json and to exports/case-<id>.json. Plain JSON on the SD card, not encrypted. New optional fields may be added without changing schema_version; removals or meaning changes bump it, and the app migrates older versions when it reads them (decision 0024).",
+  "type": "object",
+  "required": ["schema", "schema_version", "id", "reports"],
+  "properties": {
+    "schema": {"const": "faina.case"},
+    "schema_version": {"const": 1},
+    "tool": {
+      "type": "object",
+      "properties": {"name": {"const": "faina"}, "version": {"type": "string"}}
+    },
+    "id": {"type": "string", "pattern": "^[0-9a-f]{16}$", "description": "also the file name"},
+    "title": {"type": "string", "maxLength": 80},
+    "created_at": {"$ref": "#/$defs/time"},
+    "updated_at": {"$ref": "#/$defs/time"},
+    "privacy": {
+      "type": "object",
+      "properties": {
+        "reveal_values": {"type": "boolean", "description": "false (default): values marked personal by a tool are stored masked"},
+        "stored": {"const": "plain_json_on_sd"}
+      }
+    },
+    "reports": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": ["id", "report"],
+        "properties": {
+          "id": {"type": "string", "description": "r1, r2, ... unique in the case"},
+          "added_at": {"$ref": "#/$defs/time"},
+          "report": {"$ref": "report-v1.schema.json"}
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "description": "Only findings the user gave a status or a note. A finding is identified by its id and its target as written in the report.",
+      "items": {
+        "type": "object",
+        "required": ["id", "target", "status"],
+        "properties": {
+          "id": {"type": "string"},
+          "target": {"type": "string"},
+          "status": {"enum": ["open", "fixed", "accepted", "false_positive"]},
+          "note": {"type": "string", "maxLength": 1000},
+          "updated_at": {"$ref": "#/$defs/time"}
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["text"],
+        "properties": {"at": {"$ref": "#/$defs/time"}, "text": {"type": "string", "maxLength": 1000}}
+      }
+    },
+    "inspections": {
+      "type": "array",
+      "maxItems": 40,
+      "description": "Results of the network tools. `data` has the tool's own shape; strings that a tool marks as personal are $defs/maskable.",
+      "items": {
+        "type": "object",
+        "required": ["tool", "data"],
+        "properties": {
+          "tool": {"enum": ["upnp", "privacy", "dns", "guest", "trust"]},
+          "at": {"$ref": "#/$defs/time"},
+          "data": {"type": "object"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "time": {"type": ["string", "null"], "description": "UTC ISO 8601; null when the device clock was not plausible"},
+    "maskable": {
+      "description": "A personal value (a name, a serial number): the value itself when the user chose to keep it, otherwise an object that keeps only its length.",
+      "oneOf": [
+        {"type": "string"},
+        {
+          "type": "object",
+          "required": ["masked"],
+          "properties": {"masked": {"const": true}, "length": {"type": "integer", "minimum": 0}},
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

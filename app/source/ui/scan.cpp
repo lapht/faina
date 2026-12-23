@@ -108,15 +108,27 @@ class ScanScreen : public Screen {
     hints_->add("B", tr("app.nav.back"), [this] { leave(); });
   }
 
+  // Y: into a case (new or recent) or, as in 0.1, a report file of its own.
   static void saveReport() {
     if (!ctx().scan) return;
     if (!canSave(ctx().scan->snapshot())) return;
-    char name[64];
-    std::time_t t = std::time(nullptr);
-    std::strftime(name, sizeof name, "reports/scan-%Y%m%d-%H%M%S.json", std::gmtime(&t));
-    std::string path = app::joinPath(ctx().dataDir, name);
-    bool ok = app::writeFileAtomic(path, exportJson(ctx().scan->report()));
-    message(ok ? tr("app.scan.saved", {{"path", path}}) : tr("app.scan.save_failed"));
+    std::string json = exportJson(ctx().scan->report());
+    std::vector<std::pair<std::string, std::function<void()>>> opts;
+    opts.push_back({tr("app.scan.save_case"), [json] {
+                      chooseCaseFor(tr("app.scan.save_case"), [json](const std::string& id) {
+                        std::string saved = addReportToCase(id, json, ctx().scanConfig.network.str());
+                        if (!saved.empty()) message(tr("app.scan.saved_case"));
+                      });
+                    }});
+    opts.push_back({tr("app.scan.save_file"), [json] {
+                      char name[64];
+                      std::time_t t = std::time(nullptr);
+                      std::strftime(name, sizeof name, "reports/scan-%Y%m%d-%H%M%S.json", std::gmtime(&t));
+                      std::string path = app::joinPath(ctx().dataDir, name);
+                      bool ok = app::writeFileAtomic(path, json);
+                      message(ok ? tr("app.scan.saved", {{"path", path}}) : tr("app.scan.save_failed"));
+                    }});
+    choose(tr("app.nav.save_report"), std::move(opts));
   }
 
   void refresh() {

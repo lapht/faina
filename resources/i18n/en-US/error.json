@@ -40,5 +40,19 @@
   "timeout": "{target}: no answer in time.",
   "send_failed": "{target}: the request could not be sent.",
   "no_response": "{target}: the server closed the connection without answering.",
-  "not_http": "{target}: the answer is not HTTP."
+  "not_http": "{target}: the answer is not HTTP.",
+  "thread": "Could not start a background task.",
+  "report_json": "This file is not valid JSON.",
+  "report_schema": "This file is not a Faina report.",
+  "report_version": "This report uses format version {version}, which this Faina cannot read.",
+  "case_json": "This case file is damaged (not valid JSON). It was left as it is.",
+  "case_invalid": "This case file is damaged ({field}). It was left as it is.",
+  "case_newer": "This case was saved by a newer Faina (format {version}). Update Faina to open it; the file was left as it is.",
+  "case_migration": "This case uses an old format ({version}) that could not be converted. The file was left as it is.",
+  "case_too_large": "This case file is too large to open.",
+  "case_missing": "This case no longer exists.",
+  "challenges_invalid": "The challenge list in this copy of Faina is damaged.",
+  "quiz_invalid": "This quiz is damaged and cannot be shown.",
+  "quiz_missing": "This lesson has no quiz in this language.",
+  "read_failed": "Could not read {path}."
 }

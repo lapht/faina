@@ -156,6 +156,7 @@ bool ScanSession::start(const ScanConfig& config) {
   {
     std::lock_guard<std::mutex> lock(mu_);
     snap_ = ScanSnapshot{};
+    portsProbed_ = 0;
     snap_.state = ScanState::Running;
     snap_.network = config_.network;
   }
@@ -284,6 +285,10 @@ void ScanSession::run() {
         open.push_back(p);
         hosts[p.address.value].openPorts.push_back(p);
       }
+    {
+      std::lock_guard<std::mutex> lock(mu_);
+      portsProbed_ = snap_.done;  // what the scan reached, also when stopped (#29 compares it)
+    }
     for (auto& kv : hosts) kv.second.kind = guessHostKind(kv.second, config_.gateway);
     publish();
   }
@@ -387,6 +392,10 @@ Report ScanSession::report() const {
     for (const auto& f : h.findings) r.findings.push_back(f);
   }
   r.discovery = std::move(d);
+  {
+    std::lock_guard<std::mutex> lock(mu_);
+    r.portsProbed = portsProbed_;
+  }
   return r;
 }
 

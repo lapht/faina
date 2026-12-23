@@ -79,9 +79,9 @@ TEST(I18nRepository, EveryFindingHasEnglishTextAndALesson) {
 TEST(I18nRepository, EveryIdUsedInCodeExistsInEnglish) {
   auto c = english();
   // String literals that look like message ids in the engine and the CLI.
-  std::regex idRe("\"((?:error|note|cli|common|app|diag|mascot|challenge|hints)\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*)\"");
+  std::regex idRe("\"((?:error|note|cli|common|app|diag|mascot|challenge|hints|case)\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*)\"");
   std::vector<fs::path> files;
-  for (const char* dir : {"/core/src", "/cli", "/app/source"}) {
+  for (const char* dir : {"/core/src", "/cli", "/app/source", "/app/logic/src"}) {
     std::error_code ec;
     for (const auto& e : fs::recursive_directory_iterator(kRoot + dir, ec))
       if (e.path().extension() == ".cpp") files.push_back(e.path());

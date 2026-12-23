@@ -286,6 +286,30 @@ class EndToEnd(unittest.TestCase):
         out, _ = cli("scan", "203.0.113.0/24", lang="it", expect=1)
         self.assertIn("non fa parte della tua rete locale", out)
 
+    def test_compare_two_saved_reports(self):
+        # Two scans of loopback: the second one also checks the Telnet port (#29).
+        d = tempfile.mkdtemp()
+        before, after = os.path.join(d, "a.json"), os.path.join(d, "b.json")
+        subprocess.run([ARGS.cli, "--quiet", "--json", before, "scan", "127.0.0.1", "--ports", str(port("ssh"))],
+                       check=True, capture_output=True, timeout=120)
+        subprocess.run([ARGS.cli, "--quiet", "--json", after, "scan", "127.0.0.1", "--ports",
+                        f"{port('ssh')},{port('telnet')}"], check=True, capture_output=True, timeout=120)
+        p = subprocess.run([ARGS.cli, "--json", "-", "compare", before, after], capture_output=True, text=True, timeout=60)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        diff = json.loads(p.stdout)
+        self.assertEqual(diff["schema"], "faina.compare")
+        m = diff["matched"][0]
+        self.assertEqual([o["port"] for o in m["opened"]], [port("telnet")])
+        self.assertEqual(m["confidence"], "medium")  # same address only: likely, not certain
+        self.assertIn("telnet_open", [f["id"] for f in m["findings_new"]])
+        p = subprocess.run([ARGS.cli, "--lang", "it", "compare", before, after], capture_output=True, text=True, timeout=60)
+        self.assertIn(f"la porta {port('telnet')} ora è aperta", p.stdout)
+        with open(os.path.join(d, "bad.json"), "w") as f:
+            f.write('{"schema": "faina.report", "schema_version": 7}')
+        p = subprocess.run([ARGS.cli, "compare", before, os.path.join(d, "bad.json")], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("version 7", p.stderr)
+
     def test_lessons_and_tools(self):
         p = subprocess.run([ARGS.cli, "--lang", "it", "lesson", "tls-versions"], capture_output=True, text=True)
         self.assertEqual(p.returncode, 0)

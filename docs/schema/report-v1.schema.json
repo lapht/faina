@@ -17,7 +17,7 @@
         "platform": {"enum": ["linux", "macos", "switch"]}
       }
     },
-    "command": {"enum": ["discover", "scan", "http", "tls"]},
+    "command": {"enum": ["discover", "scan", "http", "tls", "app-scan"], "description": "app-scan: a scan made by the app"},
     "target": {"type": "string"},
     "started_at": {"type": ["string", "null"], "description": "UTC ISO 8601; null when the device clock is not plausible"},
     "clock_plausible": {"type": "boolean"},

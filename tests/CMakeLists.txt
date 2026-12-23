@@ -3,6 +3,7 @@ find_package(Python3 COMPONENTS Interpreter)
 
 add_executable(faina_tests
   unit/test_app_logic.cpp
+  unit/test_case_log.cpp
   unit/test_engine.cpp
   unit/test_http_tls.cpp
   unit/test_i18n.cpp

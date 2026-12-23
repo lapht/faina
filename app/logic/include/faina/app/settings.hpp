@@ -30,7 +30,8 @@ struct LoadedSettings {
 LoadedSettings loadSettings(const std::string& dataDir);
 bool saveSettings(const std::string& dataDir, const Settings& s);
 
-// Deletes everything Faina wrote in dataDir (settings, progress, reports, diagnostics).
+// Deletes everything Faina wrote in dataDir (settings, progress, reports, diagnostics,
+// cases and exports).
 // The folder itself stays. Returns false if something could not be removed.
 bool deleteAppData(const std::string& dataDir);
 

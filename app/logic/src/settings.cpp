@@ -65,6 +65,9 @@ bool deleteAppData(const std::string& dataDir) {
   removeWithSiblings(joinPath(dataDir, "progress.json"));
   bool ok = removeTree(joinPath(dataDir, "reports"));
   ok = removeTree(joinPath(dataDir, "diagnostics")) && ok;
+  // 0.2: cases and their exports (#29); the network tools keep their state in cases/.
+  ok = removeTree(joinPath(dataDir, "cases")) && ok;
+  ok = removeTree(joinPath(dataDir, "exports")) && ok;
   return ok;
 }
 

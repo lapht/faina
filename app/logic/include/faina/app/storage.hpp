@@ -12,6 +12,7 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace faina::app {
 
@@ -37,6 +38,9 @@ std::optional<std::string> readWithRecovery(const std::string& path, const std::
 void removeWithSiblings(const std::string& path);
 // Removes a directory tree (only regular files and directories). True if gone.
 bool removeTree(const std::string& dir);
+
+// Names of the regular files in a directory (no ".", ".." or subfolders), sorted.
+std::vector<std::string> listFiles(const std::string& dir);
 
 std::string joinPath(const std::string& a, const std::string& b);
 
