@@ -12,7 +12,10 @@
 #include <string>
 #include <vector>
 
+#include <nlohmann/json.hpp>
+
 #include "faina/app/lesson.hpp"
+#include "faina/report.hpp"
 #include "ui/app_state.hpp"
 #include "ui/screens.hpp"
 #include "ui/widgets.hpp"
@@ -79,6 +82,20 @@ void tick() {
   g_due = nowMs() + s.waitMs;
 }
 
+std::string g_caseId;
+
+// A case with two reports of the tour's scan: the first without the last open port,
+// so the comparison has something to show. Then the save menu of the scan screen.
+void saveTourCase() {
+  std::string after = exportJson(ctx().scan->report());
+  auto j = nlohmann::ordered_json::parse(after, nullptr, false);
+  if (j.contains("ports") && !j["ports"]["open"].empty()) j["ports"]["open"].erase(j["ports"]["open"].size() - 1);
+  if (j.contains("services") && !j["services"].empty()) j["services"].erase(j["services"].size() - 1);
+  g_caseId = addReportToCase("", j.dump(), "Home network");
+  addReportToCase(g_caseId, after, "");
+  chooseCaseFor(tr("app.scan.save_case"), [](const std::string&) {});
+}
+
 bool scanFinished() { return ctx().scan && !ctx().scan->running(); }
 
 brls::ScrollingFrame* findScroller(brls::View* v) {
@@ -137,6 +154,11 @@ void startScreenshotTour() {
       {"", nullptr, 800, scanFinished},
       {"scan-done", nullptr, 1200, nullptr},
       {"host", [] { pushHost(0); }, 1000, nullptr},
+      {"save-choice", [] { saveTourCase(); }, 600, nullptr},
+      {"cases", [] { pushCases(); }, 900, nullptr},
+      {"case", [] { openCase(g_caseId); }, 900, nullptr},
+      {"case-compare", [] { pushCompareLatest(g_caseId); }, 900, nullptr},
+      {"", [] { pop(); pop(); pop(); pop(); }, 500, nullptr},
       {"lesson", [] { pushLesson("cleartext-protocols"); }, 1000, nullptr},
       {"quiz", [] { pushQuiz("cleartext-protocols"); }, 900, nullptr},
       {"quiz-answered", [] { activateFocus(); }, 900, nullptr},

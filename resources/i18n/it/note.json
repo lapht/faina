@@ -8,5 +8,12 @@
   "jwt_hmac": "{alg} usa un segreto condiviso: chi può verificare il token può anche falsificarlo.",
   "jwt_exp": "Scadenza (exp) in tempo Unix: {exp}.",
   "sleep_resume": "Rilevato dal messaggio di sistema al risveglio.",
-  "sleep_clock": "Rilevato da un salto degli orologi."
+  "sleep_clock": "Rilevato da un salto degli orologi.",
+  "compare_before_incomplete": "La scansione precedente si è fermata prima della fine: dispositivi e porte che sembrano nuovi potevano esserci già.",
+  "compare_after_incomplete": "L'ultima scansione si è fermata prima della fine: quello che non ha visto potrebbe esserci ancora.",
+  "compare_no_ports": "Uno dei due report non ha la scansione delle porte: si confrontano solo i dispositivi.",
+  "compare_ports_probed_differ": "Le due scansioni hanno controllato un numero diverso di porte ({before} e {after}): alcune differenze possono venire da lì.",
+  "compare_network_differs": "Le due scansioni riguardano reti diverse ({before} e {after}).",
+  "compare_uncertain": "{count} dispositivo/i abbinati con qualche dubbio: gli indirizzi cambiano, quindi Faina li ha abbinati in base a ciò che annunciano.",
+  "compare_missing_meaning": "\"Mancante\" vuol dire \"questa volta non ha risposto\": il dispositivo può essere spento, in standby o su un'altra rete."
 }

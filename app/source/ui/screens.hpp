@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
+#include <functional>
 #include <string>
 
 namespace faina::ui {
@@ -23,6 +24,15 @@ void pushTool(const std::string& tool, const std::string& input = {});
 void pushDiagnostics();
 void pushSettings();
 void pushLicenses();
+// Case log (#29).
+void pushCases();
+bool openCase(const std::string& id);
+void pushCompareLatest(const std::string& id);
+// Adds an exported report to case `id` (empty: a new case titled `newTitle`). Returns
+// the case id, or "" after telling the user why not.
+std::string addReportToCase(const std::string& id, const std::string& reportJson, const std::string& newTitle);
+// Asks which case (a new one or one of the latest) and calls `then` with its id ("" = new).
+void chooseCaseFor(const std::string& what, std::function<void(const std::string& id)> then);
 
 // Mascot line + sprite for a situation (brand/BRAND.md, "Mascot").
 std::string mascotLine(const std::string& id);

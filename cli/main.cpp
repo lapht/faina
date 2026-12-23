@@ -17,6 +17,7 @@
 #include <string>
 #include <vector>
 
+#include "faina/compare.hpp"
 #include "faina/discovery.hpp"
 #include "faina/findings.hpp"
 #include "faina/http.hpp"
@@ -147,6 +148,7 @@ class Cli {
     if (cmd == "tool") return tool();
     if (cmd == "lesson") return lesson();
     if (cmd == "signatures") return signatures();
+    if (cmd == "compare") return compare();
     return fail({"error.unknown_command", {{"command", faina::sanitizeForDisplay(cmd, 64)}}});
   }
 
@@ -626,6 +628,59 @@ class Cli {
   }
 
   // ---- signatures (contributor tool) ----
+  // compare <before.json> <after.json>: what changed between two saved reports (#29).
+  int compare() {
+    if (a_.positional.size() < 3) return fail({"error.missing_argument", {{"name", "before.json after.json"}}});
+    faina::ScanView views[2];
+    for (int i = 0; i < 2; ++i) {
+      const std::string& path = a_.positional[static_cast<std::size_t>(i) + 1];
+      std::ifstream in(path, std::ios::binary);
+      if (!in) return fail({"error.read_failed", {{"path", faina::sanitizeForDisplay(path, 256)}}});
+      std::stringstream ss;
+      ss << in.rdbuf();
+      auto v = faina::scanViewFromJson(ss.str());
+      if (!v) return fail(v.error());
+      views[i] = v.value();
+    }
+    faina::ScanDiff d = faina::compareScans(views[0], views[1]);
+    std::string out = a_.opt("json");
+    if (!out.empty()) {
+      std::string json = faina::scanDiffJson(views[0], views[1], d);
+      if (out == "-") {
+        std::cout << json;
+      } else {
+        std::ofstream f(out, std::ios::binary);
+        if (!f || !(f << json)) return fail({"error.write_failed", {{"path", out}}});
+      }
+    }
+    auto label = [](const faina::ScanViewHost& h) {
+      return h.names.empty() ? h.address.str() : *h.names.begin() + " (" + h.address.str() + ")";
+    };
+    say(cat_.tr("case.compare.summary_sub", {{"added", std::to_string(d.added.size())},
+                                             {"missing", std::to_string(d.missing.size())},
+                                             {"changed", std::to_string(std::count_if(d.matched.begin(), d.matched.end(),
+                                                                                      [](const faina::HostDiff& h) { return !h.unchanged(); }))}}));
+    for (auto k : d.added) say("  + " + cat_.tr("case.compare.added", {{"host", label(views[1].hosts[k])}}));
+    for (auto i : d.missing) say("  - " + cat_.tr("case.compare.missing", {{"host", label(views[0].hosts[i])}}));
+    for (const auto& m : d.matched) {
+      std::string host = label(views[1].hosts[m.after]);
+      if (m.addressChanged) say("  ~ " + cat_.tr("case.compare.moved", {{"before", views[0].hosts[m.before].address.str()}, {"host", host}}));
+      for (const auto& p : m.opened)
+        say("  ~ " + cat_.tr(p.proven ? "case.compare.opened" : "case.compare.opened_maybe", {{"host", host}, {"port", std::to_string(p.port)}}));
+      for (const auto& p : m.closed)
+        say("  ~ " + cat_.tr(p.proven ? "case.compare.closed" : "case.compare.not_seen", {{"host", host}, {"port", std::to_string(p.port)}}));
+      for (const auto& c : m.changed)
+        say("  ~ " + cat_.tr("case.compare.changed", {{"host", host}, {"port", std::to_string(c.port)},
+                                                       {"before", c.before.product + " " + c.before.version},
+                                                       {"after", c.after.product + " " + c.after.version}}));
+      if (m.confidence != faina::Confidence::High && !m.unchanged())
+        say("    " + cat_.tr("case.compare.uncertain", {{"host", host}, {"basis", cat_.tr(std::string("case.basis.") + faina::matchBasisId(m.basis))}}));
+    }
+    if (d.empty()) say(cat_.tr("case.compare.nothing"));
+    for (const auto& n : d.notes) say(cat_.tr(n));
+    return 0;
+  }
+
   int signatures() {
     std::string dir = a_.positional.size() > 2 ? a_.positional[2] : findDir(a_, "data", "data/signatures", exe_);
     auto db = faina::SignatureDb::loadDirectory(dir);

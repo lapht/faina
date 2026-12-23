@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include <iterator>
+
 #include "ui/app_state.hpp"
 #include "ui/screens.hpp"
 #include "ui/widgets.hpp"
@@ -48,14 +50,17 @@ class HomeScreen : public Screen {
     };
     const Item items[] = {
         {"discover", "scan", [] { startScan(); }},
+        {"report", "cases", [] { pushCases(); }},
+        {"toolbox", "toolbox", [] { pushToolbox(); }},
         {"learn", "academy", [] { pushAcademy(); }},
         {"ctf", "challenges", [] { pushChallenges(); }},
-        {"toolbox", "toolbox", [] { pushToolbox(); }},
         {"diagnostics", "diagnostics", [] { pushDiagnostics(); }},
         {"settings", "settings", [] { pushSettings(); }},
     };
+    // Tools first, learning after them (the toolbox comes before the game, #56).
+    const float rowHeight = std::size(items) > 6 ? 72.f : 86.f;
     for (const auto& it : items) {
-      auto* r = new Row(it.icon, tr(std::string("app.home.") + it.key), tr(std::string("app.home.") + it.key + "_sub"), nullptr, 86);
+      auto* r = new Row(it.icon, tr(std::string("app.home.") + it.key), tr(std::string("app.home.") + it.key + "_sub"), nullptr, rowHeight);
       auto open = it.open;
       r->setOnActivate([open] { open(); });
       menu->addView(r);

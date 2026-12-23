@@ -136,6 +136,7 @@ class ScanSession {
   std::int64_t startedUnix_ = 0;
   mutable std::mutex mu_;
   ScanSnapshot snap_;
+  std::size_t portsProbed_ = 0;  // port probes made (report ports.probed)
   Worker worker_;
   Worker watch_;
 };

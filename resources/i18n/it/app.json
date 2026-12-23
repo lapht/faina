@@ -43,7 +43,9 @@
     "settings_sub": "Lingua, ritmo, dati, licenze",
     "net_ok": "{address}/{prefix} · gateway {gateway}",
     "net_none": "Nessuna connessione di rete",
-    "level": "Livello {level} · {xp} XP"
+    "level": "Livello {level} · {xp} XP",
+    "cases": "Casi",
+    "cases_sub": "Salva, annota e confronta le scansioni"
   },
   "scan": {
     "title": "Scansione della rete",
@@ -76,7 +78,10 @@
     "confirm_body": "Faina cercherà i dispositivi su {network} (indirizzi: {count}) e controllerà le porte comuni di ognuno, con ritmo {pace}. Scansiona solo la tua rete o una che hai il permesso di testare.",
     "start": "Avvia",
     "cancel": "Annulla",
-    "memory_low": "Memoria insufficiente per una scansione: {free} MB liberi, ne servono {need}. Chiudi altri software, oppure avvia Faina da un gioco (tenendo premuto R) invece che dall'album."
+    "memory_low": "Memoria insufficiente per una scansione: {free} MB liberi, ne servono {need}. Chiudi altri software, oppure avvia Faina da un gioco (tenendo premuto R) invece che dall'album.",
+    "save_case": "Aggiungi a un caso",
+    "save_file": "Salva come file di report",
+    "saved_case": "Aggiunto al caso. Lo trovi in Casi nella schermata iniziale."
   },
   "kind": {
     "router": "Router",
@@ -228,7 +233,7 @@
       "fast": "16 connessioni alla volta; può disturbare i dispositivi più fragili"
     },
     "delete": "Cancella i miei dati",
-    "delete_sub": "Impostazioni, progressi, report e diagnostica sulla scheda SD",
+    "delete_sub": "Impostazioni, progressi, report, casi e diagnostica sulla scheda SD",
     "delete_confirm": "Cancellare tutto ciò che Faina ha salvato in {path}? Non si può annullare.",
     "deleted": "Fatto. Al prossimo avvio Faina mostrerà di nuovo l'avviso iniziale.",
     "delete_failed": "Alcuni file non sono stati cancellati.",

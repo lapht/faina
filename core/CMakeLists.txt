@@ -31,6 +31,7 @@ configure_file(src/version.cpp.in ${CMAKE_CURRENT_BINARY_DIR}/version.cpp @ONLY)
 string(TIMESTAMP FAINA_BUILD_EPOCH "%s" UTC)
 
 add_library(faina_core STATIC
+  src/compare.cpp
   src/discovery.cpp
   src/engine.cpp
   src/findings.cpp
