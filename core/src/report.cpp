@@ -42,7 +42,9 @@ ojson cert(const CertInfo& c) {
                {"key_type", c.keyType},
                {"key_bits", c.keyBits},
                {"is_ca", c.isCa},
-               {"self_issued", c.selfIssued}};
+               {"self_issued", c.selfIssued},
+               {"sha256", c.sha256},
+               {"spki_sha256", c.spkiSha256}};
 }
 
 }  // namespace

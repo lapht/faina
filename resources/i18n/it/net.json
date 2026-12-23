@@ -1,0 +1,13 @@
+{
+  "title": "La tua rete",
+  "intro": "Strumenti che rispondono a domande sulla tua rete. Ognuno dice cosa controlla, cosa non può vedere, e chiede prima di fare qualcosa di nuovo.",
+  "learn": "Impari",
+  "tool": {
+    "trust": {
+      "title": "Registro della fiducia",
+      "sub": "Accorgiti quando un certificato cambia",
+      "about": "Faina ricorda i certificati dei servizi che scegli e ti dice quando uno cambia, e come: rinnovato, chiave nuova, emittente nuovo, ora autofirmato.",
+      "learn": "Fiducia al primo uso, impronte, rotazione dei certificati, man-in-the-middle."
+    }
+  }
+}

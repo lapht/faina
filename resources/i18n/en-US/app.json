@@ -45,7 +45,9 @@
     "net_none": "No network connection",
     "level": "Level {level} · {xp} XP",
     "cases": "Cases",
-    "cases_sub": "Save, annotate and compare scans"
+    "cases_sub": "Save, annotate and compare scans",
+    "network": "Your network",
+    "network_sub": "Router, devices, DNS, guest Wi-Fi, certificates"
   },
   "scan": {
     "title": "Network scan",

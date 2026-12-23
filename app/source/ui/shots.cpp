@@ -15,6 +15,7 @@
 #include <nlohmann/json.hpp>
 
 #include "faina/app/lesson.hpp"
+#include "faina/app/trust_ledger.hpp"
 #include "faina/report.hpp"
 #include "ui/app_state.hpp"
 #include "ui/screens.hpp"
@@ -96,6 +97,33 @@ void saveTourCase() {
   chooseCaseFor(tr("app.scan.save_case"), [](const std::string&) {});
 }
 
+// Two followed services (documentation addresses): one known, one with a new issuer.
+void writeTourLedger() {
+  auto id = [](char c, const std::string& issuer, const std::string& until, bool self) {
+    app::TrustIdentity i;
+    i.certSha256 = std::string(64, c);
+    i.spkiSha256 = std::string(63, c) + "0";
+    i.subject = "CN=router.home.arpa";
+    i.issuer = issuer;
+    i.notBefore = "2026-01-01T00:00:00Z";
+    i.notAfter = until;
+    i.selfIssued = self;
+    i.firstSeen = i.lastSeen = "2026-12-01T10:00:00Z";
+    return i;
+  };
+  app::TrustLedger l;
+  app::TrustEntry* a = l.follow(*Ipv4::parse("192.0.2.10"), 443, "nas.home.arpa");
+  a->known.push_back(id('a', "CN=Home CA", "2027-06-01T00:00:00Z", false));
+  a->lastCheck = "2026-12-20T09:00:00Z";
+  app::TrustEntry* b = l.follow(*Ipv4::parse("192.0.2.1"), 443, "router.home.arpa");
+  b->known.push_back(id('b', "CN=Home CA", "2027-03-01T00:00:00Z", false));
+  b->pending = id('c', "CN=router.home.arpa", "2036-01-01T00:00:00Z", true);
+  b->change = app::IdentityChange::NowSelfSigned;
+  b->state = app::TrustState::Changed;
+  b->lastCheck = "2026-12-20T09:00:00Z";
+  app::saveLedger(ctx().dataDir, l);
+}
+
 bool scanFinished() { return ctx().scan && !ctx().scan->running(); }
 
 brls::ScrollingFrame* findScroller(brls::View* v) {
@@ -159,6 +187,11 @@ void startScreenshotTour() {
       {"case", [] { openCase(g_caseId); }, 900, nullptr},
       {"case-compare", [] { pushCompareLatest(g_caseId); }, 900, nullptr},
       {"", [] { pop(); pop(); pop(); pop(); }, 500, nullptr},
+      {"network", [] { pushNetwork(); }, 900, nullptr},
+      {"trust", [] { writeTourLedger(); pushTrust(); }, 900, nullptr},
+      {"", [] { pop(); }, 400, nullptr},
+      {"trust-changed", [] { pushTrust(4); }, 900, nullptr},
+      {"", [] { pop(); pop(); }, 500, nullptr},
       {"lesson", [] { pushLesson("cleartext-protocols"); }, 1000, nullptr},
       {"quiz", [] { pushQuiz("cleartext-protocols"); }, 900, nullptr},
       {"quiz-answered", [] { activateFocus(); }, 900, nullptr},

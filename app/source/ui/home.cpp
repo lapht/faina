@@ -50,6 +50,7 @@ class HomeScreen : public Screen {
     };
     const Item items[] = {
         {"discover", "scan", [] { startScan(); }},
+        {"services", "network", [] { pushNetwork(); }},
         {"report", "cases", [] { pushCases(); }},
         {"toolbox", "toolbox", [] { pushToolbox(); }},
         {"learn", "academy", [] { pushAcademy(); }},
@@ -58,7 +59,7 @@ class HomeScreen : public Screen {
         {"settings", "settings", [] { pushSettings(); }},
     };
     // Tools first, learning after them (the toolbox comes before the game, #56).
-    const float rowHeight = std::size(items) > 6 ? 72.f : 86.f;
+    const float rowHeight = std::size(items) > 7 ? 64.f : std::size(items) > 6 ? 72.f : 86.f;
     for (const auto& it : items) {
       auto* r = new Row(it.icon, tr(std::string("app.home.") + it.key), tr(std::string("app.home.") + it.key + "_sub"), nullptr, rowHeight);
       auto open = it.open;

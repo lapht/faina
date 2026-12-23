@@ -8,6 +8,12 @@ AppContext& ctx() {
   return c;
 }
 
+app::Job& job(const std::string& name) {
+  auto& j = ctx().jobs[name];
+  if (!j) j = std::make_shared<app::Job>();
+  return *j;
+}
+
 std::string tr(const std::string& key, const Params& params) { return ctx().cat.tr(key, params); }
 
 bool persistSettings() { return app::saveSettings(ctx().dataDir, ctx().settings); }

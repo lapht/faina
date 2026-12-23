@@ -1,0 +1,103 @@
+{
+  "title": "Registro della fiducia",
+  "count": "{count} seguiti",
+  "checking": "Controllo {done} di {total}",
+  "about_title": "Come funziona",
+  "about": "La prima volta che Faina controlla un servizio ne ricorda il certificato e la chiave pubblica (fiducia al primo uso). I controlli successivi confrontano con ciò che hai accettato. Un servizio dietro un bilanciatore di carico può mostrare più certificati: accetta ciascuno una volta e non verrà più segnalato.",
+  "ssh_title": "E SSH?",
+  "ssh": "Le chiavi host SSH per ora non vengono seguite: per leggerne una serve uno scambio di chiavi con il server, che Faina non fa. Faina non fa mai login da nessuna parte.",
+  "check_all": "Controlla ora",
+  "check_all_sub": "Si collega a ogni servizio seguito e confronta",
+  "stop": "Ferma il controllo",
+  "from_scan": "Segui dall'ultima scansione",
+  "from_scan_sub": "HTTPS e altri servizi TLS trovati dalla scansione",
+  "add": "Segui un servizio",
+  "add_sub": "Scrivi indirizzo, porta e nome",
+  "add_hint": "192.168.1.1:443 router.home.arpa",
+  "bad_target": "Scrivi un indirizzo IPv4, se vuoi una porta e un nome host, per esempio 192.168.1.1:443 router.home.arpa",
+  "local_only": "Il registro della fiducia segue solo servizi della tua rete locale.",
+  "full": "Il registro segue già {max} servizi.",
+  "no_scan": "Prima fai una scansione: questo elenco viene dai suoi risultati.",
+  "no_tls_in_scan": "L'ultima scansione non ha trovato servizi TLS con un certificato.",
+  "nothing_to_check": "Prima segui un servizio.",
+  "busy": "C'è un controllo in corso. Aspetta che finisca o fermalo.",
+  "save_failed": "Non è stato possibile salvare il registro della fiducia sulla scheda SD.",
+  "not_saved_unreadable": "Le modifiche non vengono salvate: il file del registro esistente non è leggibile ed è stato lasciato com'è.",
+  "changes_found": "{count} servizio/i mostrano un'identità nuova. Aprili per vedere cosa è cambiato.",
+  "some_failed": "{count} servizio/i non hanno risposto al controllo: per loro non è stato confrontato nulla.",
+  "check_failed": "Ultimo controllo non riuscito: {error}",
+  "check_failed_short": "ultimo controllo non riuscito",
+  "section": {
+    "followed": "Servizi seguiti"
+  },
+  "state": {
+    "trusted": "Identità conosciuta",
+    "changed": "Identità nuova, in attesa di te",
+    "to_check": "da verificare",
+    "never_checked": "Non ancora controllato",
+    "never_checked_about": "Faina non ha ancora visto il certificato di questo servizio. Controllalo per registrarlo."
+  },
+  "known_one": "Faina conosce un'identità per questo servizio.",
+  "known_many": "Faina conosce {count} identità per questo servizio (per esempio più server dietro lo stesso nome).",
+  "identity": "Identità",
+  "last_check": "Ultimo controllo: {time}",
+  "what_changed": "Cosa è diverso",
+  "causes": "Cause probabili, dalla più comune",
+  "next": "Cosa puoi fare",
+  "next_about": "Se conosci il motivo (l'hai rinnovato, hai resettato il dispositivo, hai cambiato fornitore), accetta la nuova identità. Se non lo conosci, segnalo da verificare e guarda il servizio da un altro dispositivo o dalla sua pagina di amministrazione prima di scriverci una password.",
+  "accept": "Accetta la nuova identità",
+  "mark": "Segna da verificare",
+  "check_one": "Controlla ora questo servizio",
+  "save_case": "Salva in un caso",
+  "saved_case": "Salvato nel caso.",
+  "unfollow": "Smetti di seguire",
+  "field": {
+    "subject": "Soggetto",
+    "issuer": "Emittente",
+    "not_before": "Valido dal",
+    "not_after": "Valido fino al",
+    "key": "Chiave pubblica (SHA-256)",
+    "certificate": "Certificato (SHA-256)",
+    "self_signed": "Autofirmato"
+  },
+  "change": {
+    "renewed": {
+      "title": "Rinnovato, stessa chiave",
+      "summary": "Un certificato nuovo con la stessa chiave pubblica. È l'aspetto di un rinnovo ordinario.",
+      "cause": {
+        "1": "Rinnovo normale: i certificati scadono e vengono sostituiti, spesso in automatico, mantenendo la stessa chiave.",
+        "2": "Un aggiornamento del dispositivo ha emesso un certificato nuovo per la stessa chiave."
+      }
+    },
+    "new_key": {
+      "title": "Chiave nuova, stesso emittente",
+      "summary": "Stesso emittente di prima, ma una chiave pubblica diversa.",
+      "cause": {
+        "1": "Rinnovo con chiave nuova: molti sistemi creano una chiave nuova a ogni rinnovo.",
+        "2": "Il dispositivo è stato resettato o aggiornato e ha generato una chiave nuova.",
+        "3": "Ora questo indirizzo appartiene a un altro dispositivo (gli indirizzi cambiano con il DHCP).",
+        "4": "Se nessuna di queste va bene: qualcosa tra te e il servizio potrebbe presentare un proprio certificato. Controlla da un altro dispositivo."
+      }
+    },
+    "new_issuer": {
+      "title": "Emittente nuovo",
+      "summary": "Il certificato ora è firmato da un altro emittente, con una chiave diversa.",
+      "cause": {
+        "1": "Il servizio ha cambiato fornitore di certificati, o l'amministratore ha sostituito il certificato.",
+        "2": "Il dispositivo è tornato al certificato di fabbrica.",
+        "3": "Ora questo indirizzo appartiene a un altro dispositivo.",
+        "4": "Un prodotto di sicurezza o un proxy nella rete che ispeziona il traffico cifrato mostra i propri certificati. Se non ne hai installato uno, controlla da un altro dispositivo."
+      }
+    },
+    "now_self_signed": {
+      "title": "Ora autofirmato",
+      "summary": "Prima il certificato era firmato da un emittente; ora si firma da solo.",
+      "cause": {
+        "1": "Il dispositivo è stato riportato alle impostazioni di fabbrica: molti dispositivi creano allora un certificato autofirmato.",
+        "2": "Il certificato dell'emittente è scaduto o è stato tolto e il dispositivo è tornato al proprio.",
+        "3": "Ora questo indirizzo appartiene a un altro dispositivo.",
+        "4": "Se nessuna di queste va bene: qualcosa lungo il percorso potrebbe rispondere al posto del servizio. Controlla da un altro dispositivo prima di fare login."
+      }
+    }
+  }
+}

@@ -61,6 +61,8 @@ struct CertInfo {
   std::size_t keyBits = 0;
   bool isCa = false;
   bool selfIssued = false;
+  std::string sha256;      // SHA-256 of the certificate (DER), lowercase hex
+  std::string spkiSha256;  // SHA-256 of the public key (SubjectPublicKeyInfo DER)
 };
 
 enum class ChainTrust { Trusted, Untrusted, Unchecked };

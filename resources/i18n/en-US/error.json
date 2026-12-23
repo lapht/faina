@@ -54,5 +54,8 @@
   "challenges_invalid": "The challenge list in this copy of Faina is damaged.",
   "quiz_invalid": "This quiz is damaged and cannot be shown.",
   "quiz_missing": "This lesson has no quiz in this language.",
-  "read_failed": "Could not read {path}."
+  "read_failed": "Could not read {path}.",
+  "trust_json": "The trust ledger file is damaged (not valid JSON). It was left as it is.",
+  "trust_invalid": "The trust ledger file is damaged ({field}). It was left as it is.",
+  "trust_newer": "The trust ledger was saved by a newer Faina (format {version}). Update Faina; the file was left as it is."
 }

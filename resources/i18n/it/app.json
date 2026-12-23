@@ -45,7 +45,9 @@
     "net_none": "Nessuna connessione di rete",
     "level": "Livello {level} · {xp} XP",
     "cases": "Casi",
-    "cases_sub": "Salva, annota e confronta le scansioni"
+    "cases_sub": "Salva, annota e confronta le scansioni",
+    "network": "La tua rete",
+    "network_sub": "Router, dispositivi, DNS, Wi-Fi ospiti, certificati"
   },
   "scan": {
     "title": "Scansione della rete",

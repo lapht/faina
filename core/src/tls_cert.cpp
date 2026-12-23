@@ -5,6 +5,7 @@
 #include <mbedtls/ctr_drbg.h>
 #include <mbedtls/entropy.h>
 #include <mbedtls/error.h>
+#include <mbedtls/md.h>
 #include <mbedtls/oid.h>
 #include <mbedtls/pk.h>
 #include <mbedtls/ssl.h>
@@ -138,8 +139,32 @@ std::string dnString(const mbedtls_x509_name* dn) {
   return n < 0 ? std::string() : sanitizeForDisplay(std::string(buf, static_cast<std::size_t>(n)), 512);
 }
 
+std::string sha256Hex(const unsigned char* data, std::size_t len) {
+  const mbedtls_md_info_t* info = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
+  unsigned char out[32];
+  if (!info || mbedtls_md(info, data, len, out) != 0) return {};
+  static const char hex[] = "0123456789abcdef";
+  std::string s;
+  for (unsigned char b : out) {
+    s += hex[b >> 4];
+    s += hex[b & 15];
+  }
+  return s;
+}
+
+// SHA-256 of the SubjectPublicKeyInfo (as in HPKP / RFC 7469): the same key gives the
+// same value whatever certificate carries it (#30).
+std::string spkiSha256(const mbedtls_x509_crt& c) {
+  unsigned char buf[2600];
+  int n = mbedtls_pk_write_pubkey_der(const_cast<mbedtls_pk_context*>(&c.pk), buf, sizeof buf);
+  if (n <= 0) return {};
+  return sha256Hex(buf + sizeof buf - static_cast<std::size_t>(n), static_cast<std::size_t>(n));
+}
+
 CertInfo describe(const mbedtls_x509_crt& c) {
   CertInfo ci;
+  ci.sha256 = sha256Hex(c.raw.p, c.raw.len);
+  ci.spkiSha256 = spkiSha256(c);
   ci.subject = dnString(&c.subject);
   ci.issuer = dnString(&c.issuer);
   for (const mbedtls_x509_name* n = &c.subject; n != nullptr; n = n->next) {

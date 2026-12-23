@@ -5,6 +5,7 @@ add_library(faina_applogic STATIC
   src/case_log.cpp
   src/challenges.cpp
   src/diagnostics.cpp
+  src/job.cpp
   src/lesson.cpp
   src/memory.cpp
   src/pace.cpp
@@ -13,6 +14,7 @@ add_library(faina_applogic STATIC
   src/scan_session.cpp
   src/settings.cpp
   src/storage.cpp
+  src/trust_ledger.cpp
   src/thread.cpp)
 target_include_directories(faina_applogic PUBLIC include)
 target_link_libraries(faina_applogic PUBLIC faina_core)

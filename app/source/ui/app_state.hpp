@@ -8,6 +8,7 @@
 #include <string>
 
 #include "faina/app/diagnostics.hpp"
+#include "faina/app/job.hpp"
 #include "faina/app/progress.hpp"
 #include "faina/app/scan_session.hpp"
 #include "faina/app/settings.hpp"
@@ -31,7 +32,12 @@ struct AppContext {
   std::map<std::string, app::DiagResult> diagResults;  // last result of each test, until the app closes
   std::string clipboard;  // a tool result copied inside Faina, until the app closes (#69)
   std::vector<std::string> startupNotes;  // translated messages to show once (recovered files)
+  // Network tools of 0.2: one background job each, alive until the app closes, so
+  // leaving a screen never waits for the network.
+  std::map<std::string, std::shared_ptr<app::Job>> jobs;
 };
+
+app::Job& job(const std::string& name);
 
 AppContext& ctx();
 std::string tr(const std::string& key, const Params& params = {});

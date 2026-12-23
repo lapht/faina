@@ -11,8 +11,9 @@ add_executable(faina_tests
   unit/test_parsers.cpp
   unit/test_signatures.cpp
   unit/test_text.cpp
-  unit/test_toolbox.cpp)
-target_link_libraries(faina_tests PRIVATE faina_applogic faina_core GTest::gtest_main)
+  unit/test_toolbox.cpp
+  unit/test_trust_ledger.cpp)
+target_link_libraries(faina_tests PRIVATE faina_applogic faina_core faina_mbedtls GTest::gtest_main)
 target_compile_definitions(faina_tests PRIVATE FAINA_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 include(GoogleTest)
 gtest_discover_tests(faina_tests DISCOVERY_TIMEOUT 30 PROPERTIES TIMEOUT 60)

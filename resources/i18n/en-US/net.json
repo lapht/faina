@@ -1,0 +1,13 @@
+{
+  "title": "Your network",
+  "intro": "Tools that answer questions about your own network. Each one says what it checks, what it cannot see, and asks before it does anything new.",
+  "learn": "You learn",
+  "tool": {
+    "trust": {
+      "title": "Trust ledger",
+      "sub": "Notice when a certificate changes",
+      "about": "Faina remembers the certificates of the services you choose and tells you when one changes, and exactly how: renewed, new key, new issuer, now self-signed.",
+      "learn": "Trust on first use, fingerprints, certificate rotation, man-in-the-middle."
+    }
+  }
+}
