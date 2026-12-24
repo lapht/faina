@@ -22,6 +22,13 @@
 > with v0.1.0 ([#12](https://github.com/lapht/faina/issues/12)) and v0.1.1
 > ([#80](https://github.com/lapht/faina/issues/80)). Other consoles and firmware
 > versions are untested. The network engine and `faina-cli` work on PC.
+>
+> **Pre-release: v0.3.0-alpha.1 "USB Script Studio"** adds scripts that the console
+> types on a computer as a USB keyboard: an editor, a simulator, layouts (English US,
+> Italian), Safe Lab examples and a lesson on BadUSB. It builds for Switch and is tested
+> on PC only; **sending over USB is not verified on a console** (USB spike
+> [#16](https://github.com/lapht/faina/issues/16), console test
+> [#102](https://github.com/lapht/faina/issues/102)).
 
 **Website: [lapht.github.io/faina](https://lapht.github.io/faina/)** ·
 [Download](https://lapht.github.io/faina/download/) ·
@@ -74,7 +81,7 @@ scripts are not sandboxed. Its examples only type text into an editor.
 | TLS checks | accepted versions (SSL 3.0 - TLS 1.3, via a hand-built ClientHello), certificate expiry, name, chain, key and signature strength; no verdict on expiry if the clock is implausible |
 | Offline toolbox | hashes, Base64, hex, URL encoding, JWT decoding (decoding is not verifying), subnet calculator |
 | Export | versioned JSON report (`docs/schema/report-v1.schema.json`) |
-| Academy | 13 lessons (17 in 0.2), each with a short quiz with sources; progress saved on the SD card |
+| Academy | 17 lessons (18 in 0.3), each with a short quiz with sources; progress saved on the SD card |
 | Challenges | 5 offline capture-the-flag puzzles solved with the toolbox |
 | Diagnostics | manual tests of what the console allows: network, TCP, ping, mDNS/SSDP, TLS and clock, raw sockets, NFC, Bluetooth LE, USB, system |
 | Languages | English and Italian (follows the console, or chosen in Settings); community translations welcome |
@@ -89,6 +96,15 @@ New in 0.2 (tested on one console, except the guest test):
 | DNS comparison | the network's resolver against one you choose; a public resolver only after asking, every time |
 | Guest Wi-Fi isolation | guided experiment across two networks; survives sleep and closing the app; no SSID saved. **Not verified on hardware**: help welcome in #94 |
 | Trust ledger | follow TLS identities and see what changed: renewed, new key, new issuer, now self-signed |
+
+New in 0.3 (pre-release; tested on PC only, USB not verified on a console):
+
+| Area | Details |
+|---|---|
+| USB Studio | library with read-only Safe Lab examples and your scripts on the SD card (`.txt`, `.ducky`), editor for touch and buttons with errors per line, undo and autosave |
+| Script language | `TYPE`, `PRESS`, `WAIT`, `REPEAT` and settings (`docs/SCRIPTS.md`); reads the common subset of other keyboard scripts; hard limits; `faina-cli script check/simulate` |
+| Layouts | English (US) and Italian as data files (`docs/LAYOUTS.md`); characters a layout cannot type are errors before sending |
+| Simulator and USB | step-by-step simulation of what the computer receives; sending as a USB keyboard only after a simulation and a confirmation, any button stops |
 
 ## Build and test on PC
 

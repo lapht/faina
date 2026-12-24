@@ -6,6 +6,46 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0-alpha.1] - 2026-12-24
+
+First pre-release of 0.3 "USB Script Studio": write, check and simulate keyboard
+scripts, send them to a computer as a USB keyboard, and learn how BadUSB works and how
+to stop it. **Builds for Switch and is tested on PC only; sending over USB is not
+verified on a console** (it depends on the USB spike, #16). The console test is
+`docs/CONSOLE_TEST.md` section 13 (#102).
+
+### Added
+- **USB Studio** on the home screen (#21, #22): Safe Lab examples (read-only, each with
+  a layout and a lesson), your own scripts in `sdmc:/switch/faina/scripts/` (`.txt` and
+  `.ducky`, import and export by copying), an editor with line numbers, errors next to
+  the line, a command palette, the console keyboard, duplicate, move, delete, undo and
+  redo, search, go to line and autosave. Touch and buttons.
+- **Script language** (#17, `docs/SCRIPTS.md`, decision 0028): `TYPE`, `TYPELN`,
+  `PRESS`, `WAIT`, `KEY_WAIT`, `LINE_WAIT`, `REPEAT`, comments; it also reads the common
+  subset of other keyboard scripts (compatible with a subset of DuckyScript). Every
+  unsupported command is an error with its line; hard limits on size, lines, expansion
+  and time; checks for delays, repeats, length and run time.
+- **Keyboard layouts** as data (#18, `data/layouts/`, `docs/LAYOUTS.md`): English (US)
+  and Italian; a character the chosen layout cannot type is an error with line and
+  column. `tools/check_layouts.py` in CI.
+- **Simulator** (#19): play, pause, step, to the end; what a computer with the chosen
+  layout would receive. `faina-cli script check|simulate|layouts`.
+- **Send over USB** (#20, decision 0029): the console as a USB keyboard through
+  `usb:ds` (code from NXHID, MIT), opened only when you press Connect.
+- **Safety** (#23): a run needs a simulation of that script and layout to the end, an
+  explanation for custom scripts the first time and a confirmation for every run with
+  Cancel selected; any button, a touch on STOP, HOME, sleep, an unplugged cable,
+  leaving the screen and closing Faina stop it, and the last report releases every key.
+- Lesson and quiz "How BadUSB works and how to stop it" (#24), English and Italian,
+  with sources; every defense says what it does not cover.
+- Fuzz target `fuzz_script`.
+
+### Changed
+- "Delete my data" also deletes your scripts.
+
+Also published on 2026-12-24, separately from the app: the USB spike test build
+`usb-spike-1` (#16, `spikes/usb-keyboard/`, `docs/USB_SPIKE_TEST.md`).
+
 ## [0.2.0] - 2026-12-24
 
 First stable release of 0.2 "Your network". **The same code as 0.2.0-alpha.2**; only
