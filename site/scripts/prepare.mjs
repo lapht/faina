@@ -87,7 +87,9 @@ async function release() {
   try {
     const res = await fetch(`https://api.github.com/repos/${REPO_SLUG}/releases?per_page=20`, { headers });
     if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-    const list = (await res.json()).filter((r) => !r.draft);
+    // Only app releases (v1.2.3, v1.2.3-alpha.1): separate test builds such as the USB
+    // spike (#16, tag usb-spike-*) are never offered on the download page.
+    const list = (await res.json()).filter((r) => !r.draft && /^v\d/.test(r.tag_name));
     if (!list.length) throw new Error("no release");
     // The stable release is the one to download; a newer pre-release is linked as a
     // preview for testers. Without a stable release, the newest pre-release is shown.

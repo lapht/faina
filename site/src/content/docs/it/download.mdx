@@ -7,17 +7,14 @@ import { Aside, Steps } from "@astrojs/starlight/components";
 import Release from "../../../components/Release.astro";
 
 <Aside type="note">
-La 0.1.1 corregge i due limiti noti della 0.1.0: una scansione ora si ferma quando la
-console va in standby, e i computer con AirPlay o un NAS con RTSP hanno il tipo di
-dispositivo giusto. Queste correzioni sono provate su PC; sulla console quella per lo
-standby è verificata, quella per i tipi di dispositivo è completata nella pre-release
-0.2. Il resto è uguale alla 0.1.0, provata su una Switch Lite (firmware 20.0.1,
-Atmosphère 1.9.0).
+La 0.2.0 "La tua rete" aggiunge i casi, le mappature UPnP, cosa rivelano i dispositivi,
+il confronto DNS, un test di isolamento del Wi-Fi ospiti e un registro della fiducia. È
+stata provata su una Switch Lite (firmware 20.0.1, Atmosphère 1.9.0). **Il test del
+Wi-Fi ospiti non è verificato su hardware**: se hai un Wi-Fi ospiti, [la tua prova è
+benvenuta](https://github.com/lapht/faina/issues/94). I tuoi dati della 0.1 restano.
 
-È uscita una pre-release della 0.2 ("La tua rete") per le prove. La sua prima build è
-stata provata sulla stessa Switch Lite; quella attuale corregge i bug trovati lì ed è
-provata su PC. Il test di isolamento del Wi-Fi ospiti non è ancora verificato su una
-console. La tabella qui sotto è la release stabile; la pre-release è indicata sotto.
+La tabella qui sotto è la release stabile. Una pre-release più recente per le prove, se
+c'è, è indicata sotto.
 </Aside>
 
 <Release />
