@@ -1,0 +1,72 @@
+{
+  "diag": {
+    "unknown_command": "Riga {line}: comando sconosciuto \"{command}\".",
+    "unsupported": "Riga {line}: \"{command}\" non è supportato da Faina (appartiene a un altro formato di script). Togli la riga o riscrivila con i comandi della guida.",
+    "too_many_events": "Riga {line}: lo script supera le {max} azioni. Usa meno ripetizioni.",
+    "too_much_text": "Riga {line}: lo script scrive più di {max} caratteri in tutto.",
+    "too_long": "Riga {line}: lo script durerebbe più di {max_s} secondi.",
+    "press_empty": "Riga {line}: PRESS vuole un tasto, per esempio PRESS ENTER o PRESS CTRL+S.",
+    "unknown_key": "Riga {line}: \"{key}\" non è il nome di un tasto né un singolo carattere.",
+    "too_many_keys": "Riga {line}: al massimo 6 tasti insieme, più i modificatori.",
+    "bad_utf8": "Riga {line}: il testo non è UTF-8 valido.",
+    "control_char": "Riga {line}: il testo contiene un carattere di controllo invisibile ({code}). Faina non lo scrive.",
+    "type_empty": "Riga {line}: TYPE senza testo non fa niente.",
+    "bad_number": "Riga {line}: \"{value}\" non è un numero valido.",
+    "wait_too_long": "Riga {line}: un singolo WAIT può durare al massimo {max} ms.",
+    "wait_zero": "Riga {line}: WAIT 0 non fa niente.",
+    "wait_long": "Riga {line}: una pausa di {s} secondi. È voluta?",
+    "setting_too_high": "Riga {line}: {command} può essere al massimo {max} ms.",
+    "key_wait_too_low": "Riga {line}: KEY_WAIT deve essere almeno 5 ms: i tasti più veloci si perdono.",
+    "repeat_too_high": "Riga {line}: REPEAT può essere al massimo {max}.",
+    "repeat_nothing": "Riga {line}: prima di REPEAT serve un comando.",
+    "repeat_high": "Riga {line}: {count} ripetizioni. È voluto?",
+    "file_too_big": "Il file è più grande di {max_kib} KiB.",
+    "binary": "Questo non è un file di testo.",
+    "too_many_lines": "Riga {line}: lo script ha più di {max} righe.",
+    "line_too_long": "Riga {line}: la riga è più lunga di {max} byte.",
+    "nothing_typed": "Lo script aspetta soltanto: non scrive niente.",
+    "wait_at_end": "Riga {line}: una pausa alla fine non ha effetto.",
+    "empty": "Lo script è vuoto.",
+    "many_lines": "Uno script lungo ({count} righe): provalo prima nel simulatore.",
+    "long_run": "Lo script dura circa {s} secondi.",
+    "missing_char": "Riga {line}, colonna {column}: \"{char}\" non si può scrivere con il layout {layout}.",
+    "missing_key": "Riga {line}: il tasto \"{char}\" non esiste nel layout {layout}."
+  },
+  "layout": {
+    "too_big": "Il file del layout è troppo grande.",
+    "not_json": "Il file del layout non è JSON valido.",
+    "no_id": "Il file del layout non ha un \"id\" valido.",
+    "no_name": "Layout {layout}: servono \"name\" e \"hosts\", con almeno il nome in inglese.",
+    "no_chars": "Layout {layout}: manca \"chars\".",
+    "bad_char": "Layout {layout}: \"{char}\" deve essere un singolo carattere.",
+    "bad_stroke": "Layout {layout}: i tasti per \"{char}\" non sono validi (vedi docs/LAYOUTS.md).",
+    "duplicate_stroke": "Layout {layout}: i tasti per \"{char}\" scrivono già un altro carattere.",
+    "bad_missing": "Layout {layout}: \"missing\" deve elencare singoli caratteri che non sono in \"chars\"."
+  },
+  "level": {
+    "error": "errore",
+    "warning": "avviso"
+  },
+  "stop": {
+    "none": "Non fermato",
+    "user": "Fermato da te",
+    "output_error": "Fermato: l'uscita tastiera non ha funzionato",
+    "disconnected": "Fermato: il computer non c'è più (cavo o reset USB)",
+    "exit": "Fermato: Faina si sta chiudendo",
+    "not_allowed": "Fermato: questa esecuzione non era confermata"
+  },
+  "cli": {
+    "usage": "Uso: faina-cli script check FILE | script simulate FILE [--layout ID] | script layouts",
+    "summary": "{lines} righe, {commands} comandi, {chars} caratteri da scrivere, circa {seconds} s.",
+    "compat": "Usa comandi di un altro formato di script (il sottoinsieme che Faina legge).",
+    "ok": "Nessun problema trovato.",
+    "counts": "{errors} errori, {warnings} avvisi.",
+    "layout_unknown": "Layout \"{layout}\" sconosciuto. Disponibili: {list}.",
+    "layout_line": "{id}  {name}: {hosts}",
+    "simulate_header": "Simulazione su un computer impostato su {layout}: non viene inviato niente.",
+    "steps_header": "Riga  Tempo     Tasto",
+    "received_header": "Il computer riceverebbe:",
+    "not_simulated": "Non simulato: prima correggi gli errori.",
+    "read_error": "Impossibile leggere {file}."
+  }
+}

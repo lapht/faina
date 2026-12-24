@@ -39,10 +39,13 @@ add_library(faina_core STATIC
   src/http.cpp
   src/i18n.cpp
   src/ipv4.cpp
+  src/keyboard_layout.cpp
   src/parsers.cpp
   src/privacy.cpp
   src/report.cpp
   src/scan.cpp
+  src/script.cpp
+  src/script_engine.cpp
   src/signatures.cpp
   src/text.cpp
   src/tls_cert.cpp

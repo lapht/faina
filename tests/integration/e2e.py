@@ -316,6 +316,30 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(p.returncode, 1)
         self.assertIn("version 7", p.stderr)
 
+    def test_script_check_and_simulate(self):
+        # USB Script Studio (#17-#19): the CLI only checks and simulates.
+        d = tempfile.mkdtemp()
+        good, bad = os.path.join(d, "good.txt"), os.path.join(d, "bad.ducky")
+        with open(good, "w", encoding="utf-8") as f:
+            f.write("# hello\nTYPE Ciao @\nPRESS CTRL+S\nWAIT 100\nTYPE ok\n")
+        with open(bad, "w", encoding="utf-8") as f:
+            f.write("STRING hi\nATTACKMODE HID\nFOO\n")
+        p = subprocess.run([ARGS.cli, "script", "check", good], capture_output=True, text=True, timeout=60)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("No problems found.", p.stdout)
+        p = subprocess.run([ARGS.cli, "--lang", "it", "script", "check", bad], capture_output=True, text=True, timeout=60)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("Riga 2", p.stdout)
+        self.assertIn("Riga 3: comando sconosciuto", p.stdout)
+        p = subprocess.run([ARGS.cli, "script", "simulate", good, "--layout", "it-IT"], capture_output=True, text=True, timeout=60)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("Ciao @[Ctrl+S]ok", p.stdout)
+        self.assertIn("AltGr+Semicolon", p.stdout)
+        p = subprocess.run([ARGS.cli, "script", "simulate", good, "--layout", "xx"], capture_output=True, text=True, timeout=60)
+        self.assertEqual(p.returncode, 1)
+        p = subprocess.run([ARGS.cli, "script", "layouts"], capture_output=True, text=True, timeout=60)
+        self.assertIn("it-IT", p.stdout)
+
     def test_lessons_and_tools(self):
         p = subprocess.run([ARGS.cli, "--lang", "it", "lesson", "tls-versions"], capture_output=True, text=True)
         self.assertEqual(p.returncode, 0)

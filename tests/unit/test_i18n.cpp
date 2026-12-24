@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <fstream>
 #include <regex>
+#include <tuple>
 #include <set>
 #include <sstream>
 
@@ -79,7 +80,7 @@ TEST(I18nRepository, EveryFindingHasEnglishTextAndALesson) {
 TEST(I18nRepository, EveryIdUsedInCodeExistsInEnglish) {
   auto c = english();
   // String literals that look like message ids in the engine and the CLI.
-  std::regex idRe("\"((?:error|note|cli|common|app|diag|mascot|challenge|hints|case|net|trust|upnp|privacy|dns|guest)\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*)\"");
+  std::regex idRe("\"((?:error|note|cli|common|app|diag|mascot|challenge|hints|case|net|trust|upnp|privacy|dns|guest|script)\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*)\"");
   std::vector<fs::path> files;
   for (const char* dir : {"/core/src", "/cli", "/app/source", "/app/logic/src"}) {
     std::error_code ec;
@@ -100,6 +101,27 @@ TEST(I18nRepository, EveryIdUsedInCodeExistsInEnglish) {
     }
   }
   EXPECT_GT(checked, 40);
+}
+
+TEST(I18nRepository, ScriptDiagnosticsExist) {
+  auto c = english();
+  // diag("id", ...) in the parser and fail("id", ...) in the layout loader build their
+  // ids at run time: check each one here.
+  for (const auto& [file, re, prefix] :
+       {std::tuple<const char*, const char*, const char*>{"/core/src/script.cpp", "diag\\(\"([a-z_]+)\"", "script.diag."},
+        {"/core/src/keyboard_layout.cpp", "fail\\(\"([a-z_]+)\"", "script.layout."}}) {
+    std::ifstream in(kRoot + file);
+    std::stringstream ss;
+    ss << in.rdbuf();
+    std::string text = ss.str();
+    std::regex r(re);
+    int n = 0;
+    for (std::sregex_iterator it(text.begin(), text.end(), r), end; it != end; ++it, ++n)
+      EXPECT_TRUE(c.has(prefix + (*it)[1].str())) << prefix << (*it)[1];
+    EXPECT_GT(n, 5) << file;
+  }
+  for (const char* s : {"none", "user", "output_error", "disconnected", "exit", "not_allowed"})
+    EXPECT_TRUE(c.has(std::string("script.stop.") + s));
 }
 
 TEST(I18nRepository, DynamicKeysExist) {

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # libFuzzer targets for every parser that reads network or user data.
-set(FAINA_FUZZERS fuzz_http fuzz_dns fuzz_tls_reply fuzz_signatures fuzz_text fuzz_toolbox fuzz_x509 fuzz_xml)
+set(FAINA_FUZZERS fuzz_http fuzz_dns fuzz_tls_reply fuzz_signatures fuzz_text fuzz_toolbox fuzz_x509 fuzz_xml fuzz_script)
 set(FAINA_APP_FUZZERS fuzz_case)
 foreach(f ${FAINA_FUZZERS})
   add_executable(${f} ${f}.cpp)
