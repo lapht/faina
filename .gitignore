@@ -36,3 +36,8 @@ oom-*
 /brand/source/.venv/
 /brand/source/faces.png
 /brand/source/body.png
+
+# USB spike (#16) build output
+/spikes/usb-keyboard/build/
+/spikes/usb-keyboard/build-pc/
+/spikes/usb-keyboard/*.map

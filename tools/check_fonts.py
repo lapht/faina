@@ -56,7 +56,8 @@ def check_items(items, allowed, where):
 
 
 def nro_items(blob):
-    return list(nro_assets.romfs_files(nro_assets.assets(blob)["romfs"]).items())
+    romfs = nro_assets.assets(blob)["romfs"]
+    return list(nro_assets.romfs_files(romfs).items()) if romfs else []  # no romfs: no fonts
 
 
 def main(argv=None):

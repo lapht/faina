@@ -1,0 +1,83 @@
+name: USB spike
+
+# The separate USB keyboard test build (#16), never part of the Faina app or its
+# releases. Builds and tests on changes to it; a usb-spike-N tag publishes it as a
+# pre-release that is never marked Latest (release.yml only handles v* tags).
+on:
+  pull_request:
+    paths: ["spikes/usb-keyboard/**", ".github/workflows/usb-spike.yml", "tools/nro_assets.py", "tools/check_fonts.py"]
+  push:
+    branches: [main]
+    paths: ["spikes/usb-keyboard/**", ".github/workflows/usb-spike.yml"]
+    tags: ["usb-spike-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Key sequence (PC)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make -C spikes/usb-keyboard test
+
+  build:
+    name: Build spike .nro
+    runs-on: ubuntu-24.04
+    container:
+      image: devkitpro/devkita64:20260219
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: |
+          # usb-spike-2 -> version 2; branches and pull requests -> dev
+          case "$GITHUB_REF" in refs/tags/usb-spike-*) ver="${GITHUB_REF_NAME#usb-spike-}" ;; *) ver=dev ;; esac
+          echo "SPIKE_VERSION=$ver" >> "$GITHUB_ENV"
+          make -C spikes/usb-keyboard "SPIKE_VERSION=$ver"
+      - name: Package
+        run: |
+          mkdir -p dist sd/switch/faina-usb-spike
+          cp spikes/usb-keyboard/faina-usb-spike.nro dist/
+          cp spikes/usb-keyboard/faina-usb-spike.nro sd/switch/faina-usb-spike/
+          (cd sd && zip -r ../dist/faina-usb-spike-sd.zip switch)
+          (cd dist && sha256sum faina-usb-spike.nro faina-usb-spike-sd.zip > SHA256SUMS)
+      - name: Check the packages
+        run: |
+          python3 tools/nro_assets.py dist/faina-usb-spike.nro --nacp --expect-version "$SPIKE_VERSION"
+          python3 tools/check_fonts.py --nro dist/faina-usb-spike.nro --zip dist/faina-usb-spike-sd.zip
+          test "$(unzip -Z1 dist/faina-usb-spike-sd.zip | grep -v '/$')" = "switch/faina-usb-spike/faina-usb-spike.nro"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: usb-spike
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Publish pre-release
+    if: startsWith(github.ref, 'refs/tags/usb-spike-')
+    needs: [test, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: usb-spike
+          path: dist
+      - name: Create GitHub pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Faina USB spike ${TAG#usb-spike-} (test build, #16)" \
+            --notes-file "docs/releases/$TAG.md" --verify-tag --prerelease --latest=false \
+            dist/faina-usb-spike.nro dist/faina-usb-spike-sd.zip dist/SHA256SUMS

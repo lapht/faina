@@ -31,18 +31,25 @@ def romfs():
     return header + dirs + files + data
 
 
-def nro(icon=b"\xff\xd8icon", rom=None):
+def nacp(name=b"Faina", author=b"Faina contributors", version=b"0.2.0"):
+    out = bytearray(0x4000)
+    out[0:len(name)] = name
+    out[0x200:0x200 + len(author)] = author
+    out[0x3060:0x3060 + len(version)] = version
+    return bytes(out)
+
+
+def nro(icon=b"\xff\xd8icon", rom=None, control=b"N" * 8):
     rom = romfs() if rom is None else rom
     head = bytearray(0x80)
     head[0x10:0x14] = b"NRO0"
     struct.pack_into("<I", head, 0x18, 0x80)
-    nacp = b"N" * 8
     off = 0x38
     aset = b"ASET" + struct.pack("<I", 0)
-    for part in (icon, nacp, rom):
+    for part in (icon, control, rom):
         aset += struct.pack("<QQ", off, len(part))
         off += len(part)
-    return bytes(head) + aset + icon + nacp + rom
+    return bytes(head) + aset + icon + control + rom
 
 
 class NroAssetsTest(unittest.TestCase):
@@ -67,6 +74,15 @@ class NroAssetsTest(unittest.TestCase):
             with open(icon, "wb") as f:
                 f.write(b"other")
             self.assertEqual(nro_assets.main([path, "--expect-icon", icon]), 1)
+
+    def test_nacp_version(self):
+        self.assertEqual(nro_assets.nacp_fields(nacp()), ("Faina", "Faina contributors", "0.2.0"))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "a.nro")
+            with open(path, "wb") as f:
+                f.write(nro(control=nacp(), rom=b""))  # no romfs, as in the USB spike
+            self.assertEqual(nro_assets.main([path, "--nacp", "--expect-version", "0.2.0"]), 0)
+            self.assertEqual(nro_assets.main([path, "--expect-version", "0.2.0-alpha.2"]), 1)
 
 
 if __name__ == "__main__":
