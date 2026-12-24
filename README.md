@@ -8,29 +8,20 @@
 
 <p align="center"><strong>Sniff. Learn. Defend.</strong></p>
 
-> **Status: 0.1.1; 0.1.0 tested on one console.** v0.1.0 (the same app as
-> v0.1.0-alpha.3) was tested on a Switch Lite (firmware 20.0.1, Atmosphère 1.9.0) on
-> 2026-12-22 ([#12](https://github.com/lapht/faina/issues/12)): start and controls,
-> network diagnostics (12 sessions, TCP open/closed, ping, mDNS/SSDP, TLS 1.3), a full
-> scan of a home network from a game and from the album (25 of 26 devices found), study
-> mode, lessons, quizzes, challenges, toolbox, raw sockets, NFC tag detection, the
-> Bluetooth and USB services, saving reports and deleting data worked. v0.1.1 fixes its
-> two known limits, sleep during a scan ([#75](https://github.com/lapht/faina/issues/75))
-> and device kinds ([#76](https://github.com/lapht/faina/issues/76)); the fixes build for
-> Switch and are tested on PC, the console test is
-> [#80](https://github.com/lapht/faina/issues/80). Other consoles and firmware versions
-> are untested. The network engine and `faina-cli` work on PC.
->
-> **Pre-release: v0.2.0-alpha.2 "Your network"** adds cases, UPnP port mappings, what
-> devices reveal, DNS comparison, a guest Wi-Fi isolation test and a trust ledger.
-> v0.2.0-alpha.1 was tested on the same Switch Lite on 2026-12-23
-> ([#89](https://github.com/lapht/faina/issues/89)); alpha.2 fixes the four bugs found
-> there (two crashes [#92](https://github.com/lapht/faina/issues/92), the trust ledger
-> from a scan [#93](https://github.com/lapht/faina/issues/93), Macs shown as TVs
-> [#76](https://github.com/lapht/faina/issues/76)), tested on PC only; the checks are
-> `docs/CONSOLE_TEST.md` section 12. **The guest Wi-Fi isolation test is not verified
-> on hardware** ([#94](https://github.com/lapht/faina/issues/94), help wanted). The
-> stable release is still 0.1.1.
+> **Status: 0.2.0 "Your network", tested on one console.** v0.2.0 (the same app as
+> v0.2.0-alpha.2) was tested on a Switch Lite (firmware 20.0.1, Atmosphère 1.9.0):
+> v0.2.0-alpha.1 on 2026-12-23 ([#89](https://github.com/lapht/faina/issues/89)) and the
+> fixes of alpha.2 on 2026-12-24 (`docs/CONSOLE_TEST.md` section 12: crashes
+> [#92](https://github.com/lapht/faina/issues/92), the trust ledger from a scan
+> [#93](https://github.com/lapht/faina/issues/93), Macs shown as TVs
+> [#76](https://github.com/lapht/faina/issues/76)). Cases, UPnP port mappings, what
+> devices reveal, DNS comparison and the trust ledger passed, from a game and from the
+> album. **The guest Wi-Fi isolation test is not verified on hardware**
+> ([#94](https://github.com/lapht/faina/issues/94), help from the community welcome).
+> The 0.1 features (scan, diagnostics, lessons, toolbox) were tested on the same console
+> with v0.1.0 ([#12](https://github.com/lapht/faina/issues/12)) and v0.1.1
+> ([#80](https://github.com/lapht/faina/issues/80)). Other consoles and firmware
+> versions are untested. The network engine and `faina-cli` work on PC.
 
 **Website: [lapht.github.io/faina](https://lapht.github.io/faina/)** ·
 [Download](https://lapht.github.io/faina/download/) ·
@@ -83,7 +74,7 @@ Internet only when you ask it to.
 | Diagnostics | manual tests of what the console allows: network, TCP, ping, mDNS/SSDP, TLS and clock, raw sockets, NFC, Bluetooth LE, USB, system |
 | Languages | English and Italian (follows the console, or chosen in Settings); community translations welcome |
 
-New in 0.2 (pre-release; alpha.1 tested on one console except the guest test, alpha.2 fixes tested on PC):
+New in 0.2 (tested on one console, except the guest test):
 
 | Area | Details |
 |---|---|
@@ -91,7 +82,7 @@ New in 0.2 (pre-release; alpha.1 tested on one console except the guest test, al
 | UPnP port mappings | what the router forwards, read with `GetGenericPortMappingEntry` only; refused and not supported shown as such |
 | What devices reveal | mDNS SRV/TXT and UPnP descriptions sorted by rules with a source (`data/privacy/rules.json`); values masked when saved |
 | DNS comparison | the network's resolver against one you choose; a public resolver only after asking, every time |
-| Guest Wi-Fi isolation | guided experiment across two networks; survives sleep and closing the app; no SSID saved. **Not verified on hardware** (#94) |
+| Guest Wi-Fi isolation | guided experiment across two networks; survives sleep and closing the app; no SSID saved. **Not verified on hardware**: help welcome in #94 |
 | Trust ledger | follow TLS identities and see what changed: renewed, new key, new issuer, now self-signed |
 
 ## Build and test on PC

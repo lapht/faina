@@ -59,12 +59,10 @@ per nascondersi. Non contiene software, chiavi o firmware di Nintendo e non vi r
 - Una scansione genera traffico che altri dispositivi e i loro proprietari possono notare.
 - I report delle scansioni salvati e i casi contengono gli indirizzi dei tuoi
   dispositivi: non pubblicarli. I casi sono file normali sulla scheda SD, non cifrati.
-- Faina 0.1.0 è provata su una sola console (una Switch Lite con firmware 20.0.1 e
-  Atmosphère 1.9.0); delle due correzioni della 0.1.1, quella per lo standby è
-  verificata anche lì. I tipi di dispositivo sono ipotesi e possono essere sbagliati. La
-  pre-release 0.2 ("La tua rete") è stata provata sulla stessa console, tranne il test
-  del Wi-Fi ospiti, che non è verificato su hardware; le sue ultime correzioni sono
-  provate su PC.
+- Faina 0.2.0 è provata su una sola console (una Switch Lite con firmware 20.0.1 e
+  Atmosphère 1.9.0). Il test del Wi-Fi ospiti non è verificato su hardware (aiuto
+  benvenuto in [#94](https://github.com/lapht/faina/issues/94)). I tipi di dispositivo
+  sono ipotesi e possono essere sbagliati.
 
 ## È fatta da Nintendo?
 

@@ -23,18 +23,14 @@ hero:
 import { Aside, Card, CardGrid } from "@astrojs/starlight/components";
 import Screens from "../../../components/Screens.astro";
 
-<Aside type="note" title="Versione 0.1.1; 0.1.0 provata su Switch Lite">
+<Aside type="note" title="Versione 0.2.0, provata su Switch Lite">
 Faina è un'app homebrew open source per Nintendo Switch con Atmosphère.
-La versione 0.1.0 è stata provata su una Switch Lite, compresa una scansione completa
-di una rete di casa; la [versione 0.1.1](/faina/it/download/) aggiunge due correzioni:
-quella per lo standby durante una scansione è verificata sulla console, quella per i
-tipi di dispositivo è completata nella pre-release 0.2. Altre console e versioni del firmware non
-sono ancora provate. Faina non è affiliata a Nintendo.
-
-**Pre-release per le prove: 0.2.0-alpha.2 "La tua rete"** aggiunge gli strumenti
-segnati qui sotto come 0.2. La sua prima build è stata provata sulla stessa Switch Lite;
-la alpha.2 corregge i bug trovati lì ed è provata su PC. Il test del Wi-Fi ospiti non è
-ancora verificato su una console.
+La [versione 0.2.0 "La tua rete"](/faina/it/download/) è stata provata su una Switch
+Lite (firmware 20.0.1, Atmosphère 1.9.0), compresa una scansione completa di una rete di
+casa e i nuovi strumenti segnati qui sotto come 0.2. **Il test di isolamento del Wi-Fi
+ospiti non è verificato su hardware**: se hai un Wi-Fi ospiti, [la tua prova è
+benvenuta](https://github.com/lapht/faina/issues/94). Altre console e versioni del
+firmware non sono ancora provate. Faina non è affiliata a Nintendo.
 </Aside>
 
 ## Per chi è
@@ -61,13 +57,13 @@ di ironia, non sostituiscono mai la spiegazione.
     Strumenti offline (hash, Base64, esadecimale, codifica URL, lettura di JWT, calcolo
     di sottoreti) e 5 sfide offline che li usano.
   </Card>
-  <Card title="La tua rete (0.2, pre-release)" icon="random">
+  <Card title="La tua rete (0.2)" icon="random">
     Cosa inoltra il router con UPnP, cosa annunciano di sé i tuoi dispositivi, il tuo
     resolver confrontato con un altro, se il Wi-Fi ospiti è isolato, e quando cambia un
     certificato che segui. Sola lettura: sul router non viene cambiato nulla. Il test del
-    Wi-Fi ospiti non è ancora verificato su una console.
+    Wi-Fi ospiti non è ancora verificato su hardware.
   </Card>
-  <Card title="Casi (0.2, pre-release)" icon="document">
+  <Card title="Casi (0.2)" icon="document">
     Salva le scansioni con note e uno stato per ogni risultato, confronta due scansioni
     per vedere cosa è cambiato, esporta in JSON e HTML. Restano sulla scheda SD, non
     cifrati.

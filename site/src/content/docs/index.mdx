@@ -23,17 +23,14 @@ hero:
 import { Aside, Card, CardGrid } from "@astrojs/starlight/components";
 import Screens from "../../components/Screens.astro";
 
-<Aside type="note" title="Version 0.1.1; 0.1.0 tested on a Switch Lite">
+<Aside type="note" title="Version 0.2.0, tested on a Switch Lite">
 Faina is open source homebrew for Nintendo Switch consoles running Atmosphère.
-Version 0.1.0 was tested on a Switch Lite, including a full scan of a home network;
-[version 0.1.1](/faina/download/) adds two fixes: the one for sleep during a scan is
-verified on the console, the one for device kinds is completed in the 0.2 pre-release.
+[Version 0.2.0 "Your network"](/faina/download/) was tested on a Switch Lite (firmware
+20.0.1, Atmosphère 1.9.0), including a full scan of a home network and the new tools
+below marked 0.2. **The guest Wi-Fi isolation test is not verified on hardware**: if you
+have a guest Wi-Fi, [your test is welcome](https://github.com/lapht/faina/issues/94).
 Other consoles and firmware versions are not tested yet. Faina is not affiliated with
 Nintendo.
-
-**Pre-release for testing: 0.2.0-alpha.2 "Your network"** adds the tools below marked
-0.2. Its first build was tested on the same Switch Lite; alpha.2 fixes the bugs found
-there and is tested on PC. The guest Wi-Fi test is not verified on a console yet.
 </Aside>
 
 ## Who it is for
@@ -59,13 +56,13 @@ explanation.
     Offline tools (hashes, Base64, hex, URL encoding, JWT decoding, subnet calculator)
     and 5 offline challenges that use them.
   </Card>
-  <Card title="Your network (0.2, pre-release)" icon="random">
+  <Card title="Your network (0.2)" icon="random">
     What the router forwards with UPnP, what your devices announce about themselves,
     your resolver against another one, whether the guest Wi-Fi is isolated, and when a
     certificate you follow changes. Read-only: nothing on the router is changed. The
-    guest Wi-Fi test is not verified on a console yet.
+    guest Wi-Fi test is not verified on hardware yet.
   </Card>
-  <Card title="Cases (0.2, pre-release)" icon="document">
+  <Card title="Cases (0.2)" icon="document">
     Save scans with notes and a status for each finding, compare two scans to see what
     changed, export as JSON and HTML. Kept on the SD card, not encrypted.
   </Card>

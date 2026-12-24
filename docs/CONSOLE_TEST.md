@@ -1,23 +1,22 @@
 # Console test
 
-**Versions to test: [v0.1.1](https://github.com/lapht/faina/releases/tag/v0.1.1) (stable, section 10, [#80](https://github.com/lapht/faina/issues/80))
-and the pre-release [v0.2.0-alpha.2](https://github.com/lapht/faina/releases/tag/v0.2.0-alpha.2)
-(sections 12 and 11, [#89](https://github.com/lapht/faina/issues/89)).** Results of an older version are not comparable: download the one you test.
+**Version to test: [v0.2.0](https://github.com/lapht/faina/releases/tag/v0.2.0)
+(stable).** Results of an older version are not comparable: download the one you test.
+A guest Wi-Fi tester is especially welcome: section 11e is the only part never run on a
+console ([#94](https://github.com/lapht/faina/issues/94)).
 
-**Last run.** v0.2.0-alpha.1 on 2026-12-23 (Switch Lite, firmware 20.0.1, Atmosphère
-1.9.0; results in [#89](https://github.com/lapht/faina/issues/89) and
-[#80](https://github.com/lapht/faina/issues/80)). Sections 10 and 11 passed except four
-bugs, fixed in v0.2.0-alpha.2 and tested on PC only: a crash going back from a case and
-after deleting all cases ([#92](https://github.com/lapht/faina/issues/92)), "Follow
-from the last scan" finding no HTTPS ([#93](https://github.com/lapht/faina/issues/93))
-and a MacBook shown as "TV or speaker" ([#76](https://github.com/lapht/faina/issues/76)).
-The sleep fix of 0.1.1 ([#75](https://github.com/lapht/faina/issues/75)) is verified.
-**For v0.2.0-alpha.2 run section 12**, then 10.5 and 11.15. Steps 11.20-11.24 (guest
-Wi-Fi) were not run: the guest test is **not verified on hardware**
-([#94](https://github.com/lapht/faina/issues/94), help wanted). Before that,
-v0.1.0-alpha.3 (the same app as v0.1.0) passed on 2026-12-22 ([#12](https://github.com/lapht/faina/issues/12),
-[#13](https://github.com/lapht/faina/issues/13)). For another console, run everything;
-section 9 only checks the alpha.3 fixes.
+**Last run.** v0.2.0-alpha.2 on 2026-12-24 (Switch Lite, firmware 20.0.1, Atmosphère
+1.9.0): section 12 passed (12.1-12.8), so 10.5 and 11.15 too. v0.2.0 is the same app.
+Before that, v0.2.0-alpha.1 on 2026-12-23 ([#89](https://github.com/lapht/faina/issues/89),
+[#80](https://github.com/lapht/faina/issues/80)): sections 10 and 11 passed except four
+bugs, fixed in alpha.2 ([#92](https://github.com/lapht/faina/issues/92),
+[#93](https://github.com/lapht/faina/issues/93), [#76](https://github.com/lapht/faina/issues/76));
+the sleep fix of 0.1.1 ([#75](https://github.com/lapht/faina/issues/75)) is verified.
+Steps 11.20-11.24 (guest Wi-Fi) were not run: the guest test is **not verified on
+hardware** ([#94](https://github.com/lapht/faina/issues/94), help wanted). v0.1.0-alpha.3
+(the same app as v0.1.0) passed on 2026-12-22 ([#12](https://github.com/lapht/faina/issues/12),
+[#13](https://github.com/lapht/faina/issues/13)). For another console, run sections 1-8
+and 11; sections 9, 10 and 12 only check the fixes of earlier pre-releases.
 
 About 35 minutes (the times per section add up to it). Test console:
 Switch Lite, firmware 20.0.1, Atmosphère 1.9.0. Nothing here needs a firmware or
@@ -252,6 +251,8 @@ is not verified on hardware** ([#94](https://github.com/lapht/faina/issues/94), 
 | 11.27 | Settings, **Delete all data** | Restart Faina: notice again, no cases, no ledger, guest test at step 1 | [ ] |
 
 ## 12. Checks for the v0.2.0-alpha.2 fixes (10 min)
+
+**Passed on 2026-12-24** (Switch Lite, firmware 20.0.1, Atmosphère 1.9.0): 12.1-12.8.
 
 Record the results in [#89](https://github.com/lapht/faina/issues/89) (no IPs, names,
 SSID, MAC, serial numbers or open-port lists). Start from a game (holding R), Wi-Fi on,

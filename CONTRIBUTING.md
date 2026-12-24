@@ -42,20 +42,20 @@ another host.
 
 - Works and is tested on PC (Linux in CI on every change; macOS by hand before each release): discovery, port scan, service
   identification, HTTP and TLS checks, toolbox, JSON export, English and Italian.
-- **0.2 "Your network" (v0.2.0-alpha.2, pre-release)**: case log with scan comparison
-  (#29), trust ledger (#30), UPnP port mappings (#25), what devices reveal (#28), DNS
-  comparison (#27), guest Wi-Fi isolation (#26); tested on PC against fake routers,
-  responders and resolvers on 127.0.0.1. v0.2.0-alpha.1 was tested on a Switch Lite on
-  2026-12-23 (#89): everything passed except two crashes (#92), "Follow from the last
-  scan" (#93) and a Mac shown as a TV (#76), fixed in alpha.2 and tested on PC only
-  (`docs/CONSOLE_TEST.md` section 12). **The guest test is not verified on hardware**
-  (#94, help wanted). The PC UI check under ASan (`app_shots.py --ui-check`) covers
-  back, modals and list rebuilds.
+- **0.2 "Your network" (v0.2.0, stable)**: case log with scan comparison (#29), trust
+  ledger (#30), UPnP port mappings (#25), what devices reveal (#28), DNS comparison
+  (#27), guest Wi-Fi isolation (#26); tested on PC against fake routers, responders and
+  resolvers on 127.0.0.1, and on a Switch Lite (firmware 20.0.1, Atmosphère 1.9.0):
+  v0.2.0-alpha.1 on 2026-12-23 (#89), the alpha.2 fixes for #92, #93 and #76 on
+  2026-12-24 (`docs/CONSOLE_TEST.md` section 12, with 10.5 and 11.15). v0.2.0 is the
+  same code as alpha.2. **The guest test is not verified on hardware** (#94, help
+  wanted). The PC UI check under ASan (`app_shots.py --ui-check`) covers back, modals
+  and list rebuilds.
 - App (borealis): builds for Switch and for PC in CI; on PC every screen is opened in
   English and Italian against loopback test servers (job "App (PC)").
 - On a console (Switch Lite, firmware 20.0.1, Atmosphère 1.9.0, 2026-12-22; v0.1.0 is
-  the same app as v0.1.0-alpha.3, results in #12 and #13; v0.1.1 is not yet tested on
-  a console, #80; with alpha.1 the sleep fix #75 passed, #76 did not): tested and working are start,
+  the same app as v0.1.0-alpha.3, results in #12 and #13; the 0.1.1 fixes passed with
+  v0.2.0-alpha.1 and alpha.2, #80): tested and working are start,
   buttons, stick and touch, the first-run notice, language, network diagnostics (12 BSD
   sessions, TCP open/closed with `getpeername()`, ping, mDNS/SSDP, TLS 1.3 and the
   wrong-clock hint), a full scan of a home network from a game and from the album (25 of
@@ -63,11 +63,11 @@ another host.
   study mode, scan report, stop with X, network loss, closing during a scan, lessons
   with tables and code, quizzes and XP, challenges with Copy, toolbox, raw sockets on
   `bsd:s` and back, NFC tag detection (no NDEF), opening the Bluetooth and USB services,
-  deleting data. **Fixed in 0.1.1, tested on PC only:** stopping the scan when the
-  console sleeps (#75, decision 0023); device kinds for AirPlay computers and NAS with
-  RTSP (#76). **Not tested:** other console models and firmware, NFC NDEF, Bluetooth
-  scanning, USB keyboard (#16). `docs/CONSOLE_TEST.md` section 10 is the plan for the
-  next run (#80).
+  deleting data. **Fixed in 0.1.1 and verified on the console:** stopping the scan when
+  the console sleeps (#75, decision 0023, noticed by the jump of the clocks); device
+  kinds for AirPlay computers (with the mDNS model of 0.2) and NAS with RTSP (#76).
+  **Not tested:** other console models and firmware, NFC NDEF, Bluetooth scanning, USB
+  keyboard (#16), the guest Wi-Fi test (#94).
 - Website: `site/` (Astro + Starlight), published from `main` to
   https://lapht.github.io/faina/; lessons come from `content/lessons/` like in the app.
   Console versions on the installation page: `site/src/data/console-tests.json`.
