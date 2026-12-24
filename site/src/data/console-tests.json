@@ -2,7 +2,9 @@
   "_comment": "The one place to update after a test on a console (#12). 'tested' lists the combinations a maintainer ran docs/CONSOLE_TEST.md on, with a result id (req.result.<id> in src/components/t.ts); 'planned' is the next run, or null when none is planned.",
   "tested": [
     { "console": "Switch Lite", "firmware": "20.0.1", "atmosphere": "1.9.0", "faina": "v0.1.0-alpha.2", "result": "partial_no_scan" },
-    { "console": "Switch Lite", "firmware": "20.0.1", "atmosphere": "1.9.0", "faina": "v0.1.0-alpha.3", "result": "passed_known_limits" }
+    { "console": "Switch Lite", "firmware": "20.0.1", "atmosphere": "1.9.0", "faina": "v0.1.0-alpha.3", "result": "passed_known_limits" },
+    { "console": "Switch Lite", "firmware": "20.0.1", "atmosphere": "1.9.0", "faina": "v0.2.0-alpha.1", "result": "passed_v011_one_bug" },
+    { "console": "Switch Lite", "firmware": "20.0.1", "atmosphere": "1.9.0", "faina": "v0.2.0-alpha.2", "result": "passed_guest_unverified" }
   ],
-  "planned": { "console": "Switch Lite", "firmware": "20.0.1", "atmosphere": "1.9.0", "faina": "v0.1.1" }
+  "planned": null
 }

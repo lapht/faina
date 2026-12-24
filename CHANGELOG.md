@@ -6,6 +6,16 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
+First stable release of 0.2 "Your network". **The same code as 0.2.0-alpha.2**; only
+the version changes. Tested on a Switch Lite (firmware 20.0.1, Atmosphère 1.9.0):
+v0.2.0-alpha.1 on 2026-12-23 (#89) and the alpha.2 fixes on 2026-12-24
+(`docs/CONSOLE_TEST.md` section 12, 12.1-12.8, with 10.5 and 11.15): #92, #93 and #76
+are verified on hardware. **The guest Wi-Fi isolation test is not verified on
+hardware** (#94, help wanted). For the changes since 0.1.1 see 0.2.0-alpha.1 and
+0.2.0-alpha.2 below.
+
 ## [0.2.0-alpha.2] - 2026-12-23
 
 Fixes for the four bugs of the v0.2.0-alpha.1 console test (Switch Lite, firmware
