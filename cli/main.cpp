@@ -24,6 +24,8 @@
 #include "faina/i18n.hpp"
 #include "faina/report.hpp"
 #include "faina/scan.hpp"
+#include "faina/script.hpp"
+#include "faina/script_engine.hpp"
 #include "faina/signatures.hpp"
 #include "faina/text.hpp"
 #include "faina/tls.hpp"
@@ -52,7 +54,7 @@ struct Args {
 // Options that take a value; everything else starting with "--" is a flag.
 const std::vector<std::string> kValueOptions = {
     "lang", "resources", "data", "lessons", "json", "max-hosts", "concurrency", "interval", "timeout", "ports",
-    "port", "host", "sni", "ca-file", "mdns-addr", "ssdp-addr", "listen", "file"};
+    "port", "host", "sni", "ca-file", "mdns-addr", "ssdp-addr", "listen", "file", "layout", "layouts"};
 
 Args parseArgs(int argc, char** argv) {
   Args a;
@@ -149,6 +151,7 @@ class Cli {
     if (cmd == "lesson") return lesson();
     if (cmd == "signatures") return signatures();
     if (cmd == "compare") return compare();
+    if (cmd == "script") return script();
     return fail({"error.unknown_command", {{"command", faina::sanitizeForDisplay(cmd, 64)}}});
   }
 
@@ -625,6 +628,100 @@ class Cli {
       return 0;
     }
     return fail({"error.lesson_not_found", {{"id", id}}});
+  }
+
+  // ---- script (USB Script Studio, #17 #18 #19) ----
+  // script check FILE | script simulate FILE [--layout ID] | script layouts
+  // Nothing here sends keys anywhere: the CLI only checks and simulates.
+  int script() {
+    namespace sc = faina::script;
+    const std::string sub = a_.positional.size() > 1 ? a_.positional[1] : "";
+    std::string layoutsDir = findDir(a_, "layouts", "data/layouts", exe_);
+    std::vector<faina::Message> layoutErrors;
+    auto layouts = sc::loadLayouts(layoutsDir, &layoutErrors);
+    for (const auto& e : layoutErrors) std::cerr << cat_.tr("cli.error_prefix") << " " << cat_.tr(e) << "\n";
+    const std::string loc = cat_.locale();
+    if (sub == "layouts") {
+      for (const auto& l : layouts)
+        say(cat_.tr("script.cli.layout_line", {{"id", l.id()}, {"name", l.name(loc)}, {"hosts", l.hosts(loc)}}));
+      return layoutErrors.empty() ? 0 : 1;
+    }
+    if ((sub != "check" && sub != "simulate") || a_.positional.size() < 3) {
+      std::cerr << cat_.tr("script.cli.usage") << "\n";
+      return 2;
+    }
+    const std::string& path = a_.positional[2];
+    std::ifstream in(path, std::ios::binary);
+    if (!in) return fail({"script.cli.read_error", {{"file", faina::sanitizeForDisplay(path, 256)}}});
+    // Read one byte more than the limit, so an oversized file is reported as such.
+    sc::Limits lim;
+    std::string src(lim.maxBytes + 1, '\0');
+    in.read(&src[0], static_cast<std::streamsize>(src.size()));
+    src.resize(static_cast<std::size_t>(in.gcount()));
+    auto parsed = sc::parse(src, lim);
+
+    std::vector<sc::Diagnostic> diags = parsed.diagnostics;
+    const sc::Layout* layout = nullptr;
+    std::string wanted = a_.opt("layout", loc == "it" ? "it-IT" : "en-US");
+    for (const auto& l : layouts)
+      if (l.id() == wanted) layout = &l;
+    if (sub == "simulate" && !layout) {
+      std::string list;
+      for (const auto& l : layouts) list += (list.empty() ? "" : ", ") + l.id();
+      return fail({"script.cli.layout_unknown", {{"layout", faina::sanitizeForDisplay(wanted, 32)}, {"list", list}}});
+    }
+    sc::Program program;
+    if (layout && parsed.ok()) {
+      // Script events survive only without errors; layout problems come next.
+      program = sc::compile(parsed, *layout);
+      for (const auto& d : program.diagnostics) diags.push_back(d);
+    }
+    say(cat_.tr("script.cli.summary", {{"lines", std::to_string(parsed.stats.lines)},
+                                       {"commands", std::to_string(parsed.stats.commands)},
+                                       {"chars", std::to_string(parsed.stats.typedChars)},
+                                       {"seconds", std::to_string((parsed.stats.estimatedMs + 999) / 1000)}}));
+    if (parsed.compat) say(cat_.tr("script.cli.compat"));
+    std::size_t errors = 0;
+    for (const auto& d : diags) {
+      bool err = d.level == sc::Diagnostic::Level::Error;
+      errors += err ? 1 : 0;
+      say("  " + cat_.tr(err ? "script.level.error" : "script.level.warning") + ": " + cat_.tr(d.message));
+    }
+    if (diags.empty()) say(cat_.tr("script.cli.ok"));
+    else say(cat_.tr("script.cli.counts", {{"errors", std::to_string(errors)}, {"warnings", std::to_string(diags.size() - errors)}}));
+    if (sub == "check") return errors ? 1 : 0;
+
+    if (errors) {
+      say(cat_.tr("script.cli.not_simulated"));
+      return 1;
+    }
+    say("");
+    say(cat_.tr("script.cli.simulate_header", {{"layout", layout->name(loc)}}));
+    say(cat_.tr("script.cli.steps_header"));
+    sc::SimulatorOutput sim(*layout);
+    sc::Player player(program, sim);
+    std::uint64_t t = 0;
+    player.start(t);
+    std::size_t shown = 0;
+    while (!player.ended()) {
+      std::size_t before = player.position();
+      player.tick(t);
+      for (std::size_t i = before; i < player.position(); ++i) {
+        const auto& st = program.steps[i];
+        if (st.kind == sc::Step::Kind::Release) continue;
+        if (shown++ < 400) {
+          char head[32];
+          std::snprintf(head, sizeof(head), "%4d  %6.2f s  ", st.line, static_cast<double>(t) / 1000.0);
+          say(head + faina::sanitizeForDisplay(st.label, 80));
+        }
+      }
+      t += 1;
+    }
+    if (shown > 400) say("  ... (" + std::to_string(shown - 400) + ")");
+    say("");
+    say(cat_.tr("script.cli.received_header"));
+    for (auto l : faina::splitLines(sim.received(), 4096)) say(faina::sanitizeForDisplay(l, 4096));
+    return player.state() == sc::PlayerState::Finished ? 0 : 1;
   }
 
   // ---- signatures (contributor tool) ----

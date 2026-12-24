@@ -1,0 +1,72 @@
+{
+  "diag": {
+    "unknown_command": "Line {line}: unknown command \"{command}\".",
+    "unsupported": "Line {line}: \"{command}\" is not supported by Faina (it belongs to another script format). Remove the line or rewrite it with the commands in the guide.",
+    "too_many_events": "Line {line}: the script grows beyond {max} actions. Use fewer repetitions.",
+    "too_much_text": "Line {line}: the script types more than {max} characters in total.",
+    "too_long": "Line {line}: the script would run for more than {max_s} seconds.",
+    "press_empty": "Line {line}: PRESS needs a key, for example PRESS ENTER or PRESS CTRL+S.",
+    "unknown_key": "Line {line}: \"{key}\" is not a key name or a single character.",
+    "too_many_keys": "Line {line}: at most 6 keys at once, plus modifiers.",
+    "bad_utf8": "Line {line}: the text is not valid UTF-8.",
+    "control_char": "Line {line}: the text contains an invisible control character ({code}). Faina does not type it.",
+    "type_empty": "Line {line}: TYPE without text does nothing.",
+    "bad_number": "Line {line}: \"{value}\" is not a valid number.",
+    "wait_too_long": "Line {line}: a single WAIT can last at most {max} ms.",
+    "wait_zero": "Line {line}: WAIT 0 does nothing.",
+    "wait_long": "Line {line}: a pause of {s} seconds. Is it on purpose?",
+    "setting_too_high": "Line {line}: {command} can be at most {max} ms.",
+    "key_wait_too_low": "Line {line}: KEY_WAIT must be at least 5 ms: faster keys get lost.",
+    "repeat_too_high": "Line {line}: REPEAT can be at most {max}.",
+    "repeat_nothing": "Line {line}: REPEAT needs a command before it.",
+    "repeat_high": "Line {line}: {count} repetitions. Is it on purpose?",
+    "file_too_big": "The file is larger than {max_kib} KiB.",
+    "binary": "This is not a text file.",
+    "too_many_lines": "Line {line}: the script has more than {max} lines.",
+    "line_too_long": "Line {line}: the line is longer than {max} bytes.",
+    "nothing_typed": "The script only waits: it types nothing.",
+    "wait_at_end": "Line {line}: a pause at the end has no effect.",
+    "empty": "The script is empty.",
+    "many_lines": "A long script ({count} lines): check it in the simulator first.",
+    "long_run": "The script runs for about {s} seconds.",
+    "missing_char": "Line {line}, column {column}: \"{char}\" cannot be typed with the {layout} layout.",
+    "missing_key": "Line {line}: the key \"{char}\" does not exist on the {layout} layout."
+  },
+  "layout": {
+    "too_big": "The layout file is too large.",
+    "not_json": "The layout file is not valid JSON.",
+    "no_id": "The layout file has no valid \"id\".",
+    "no_name": "Layout {layout}: \"name\" and \"hosts\" are needed, with at least an English name.",
+    "no_chars": "Layout {layout}: \"chars\" is missing.",
+    "bad_char": "Layout {layout}: \"{char}\" must be a single character.",
+    "bad_stroke": "Layout {layout}: the keys for \"{char}\" are not valid (see docs/LAYOUTS.md).",
+    "duplicate_stroke": "Layout {layout}: the keys for \"{char}\" already type another character.",
+    "bad_missing": "Layout {layout}: \"missing\" must list single characters that are not in \"chars\"."
+  },
+  "level": {
+    "error": "error",
+    "warning": "warning"
+  },
+  "stop": {
+    "none": "Not stopped",
+    "user": "Stopped by you",
+    "output_error": "Stopped: the keyboard output failed",
+    "disconnected": "Stopped: the computer is gone (cable or USB reset)",
+    "exit": "Stopped: Faina is closing",
+    "not_allowed": "Stopped: this run was not confirmed"
+  },
+  "cli": {
+    "usage": "Usage: faina-cli script check FILE | script simulate FILE [--layout ID] | script layouts",
+    "summary": "{lines} lines, {commands} commands, {chars} characters to type, about {seconds} s.",
+    "compat": "Uses commands of another script format (the subset Faina reads).",
+    "ok": "No problems found.",
+    "counts": "{errors} errors, {warnings} warnings.",
+    "layout_unknown": "Unknown layout \"{layout}\". Available: {list}.",
+    "layout_line": "{id}  {name}: {hosts}",
+    "simulate_header": "Simulation on a computer set to {layout}: nothing is sent anywhere.",
+    "steps_header": "Line  Time      Key",
+    "received_header": "The computer would receive:",
+    "not_simulated": "Not simulated: fix the errors first.",
+    "read_error": "Cannot read {file}."
+  }
+}

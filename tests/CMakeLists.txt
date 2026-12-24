@@ -16,7 +16,8 @@ add_executable(faina_tests
   unit/test_upnp.cpp
   unit/test_privacy.cpp
   unit/test_dns_check.cpp
-  unit/test_guest_test.cpp)
+  unit/test_guest_test.cpp
+  unit/test_script.cpp)
 target_link_libraries(faina_tests PRIVATE faina_applogic faina_core faina_mbedtls GTest::gtest_main)
 target_compile_definitions(faina_tests PRIVATE FAINA_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 include(GoogleTest)
@@ -28,6 +29,7 @@ target_link_libraries(faina-testcert PRIVATE faina_mbedtls)
 if(Python3_FOUND)
   add_test(NAME i18n_check COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/check_i18n.py --root ${PROJECT_SOURCE_DIR})
   add_test(NAME i18n_checker_tests COMMAND ${Python3_EXECUTABLE} -m unittest discover -s ${CMAKE_CURRENT_SOURCE_DIR}/i18n -v)
+  add_test(NAME layouts_check COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/check_layouts.py)
   add_test(NAME tokens_check COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/check_tokens.py)
   add_test(NAME ca_bundle_check COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/update_ca_bundle.py --verify)
   add_test(NAME tools_tests COMMAND ${Python3_EXECUTABLE} -m unittest discover -s ${CMAKE_CURRENT_SOURCE_DIR}/tools -v)

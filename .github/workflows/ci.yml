@@ -130,6 +130,8 @@ jobs:
         run: python3 tools/update_ca_bundle.py --verify
       - name: No fonts but Faina's own in the repository
         run: python3 tools/check_fonts.py --repo
+      - name: Keyboard layouts for scripts
+        run: python3 tools/check_layouts.py
       - name: Tool tests
         run: python3 -m unittest discover -s tests/tools -v
       - name: Signature check
