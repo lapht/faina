@@ -80,7 +80,7 @@ TEST(I18nRepository, EveryFindingHasEnglishTextAndALesson) {
 TEST(I18nRepository, EveryIdUsedInCodeExistsInEnglish) {
   auto c = english();
   // String literals that look like message ids in the engine and the CLI.
-  std::regex idRe("\"((?:error|note|cli|common|app|diag|mascot|challenge|hints|case|net|trust|upnp|privacy|dns|guest|script)\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*)\"");
+  std::regex idRe("\"((?:error|note|cli|common|app|diag|mascot|challenge|hints|case|net|trust|upnp|privacy|dns|guest|script|studio)\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*)\"");
   std::vector<fs::path> files;
   for (const char* dir : {"/core/src", "/cli", "/app/source", "/app/logic/src"}) {
     std::error_code ec;
@@ -122,6 +122,14 @@ TEST(I18nRepository, ScriptDiagnosticsExist) {
   }
   for (const char* s : {"none", "user", "output_error", "disconnected", "exit", "not_allowed"})
     EXPECT_TRUE(c.has(std::string("script.stop.") + s));
+  for (const char* s : {"empty", "comment", "text", "key", "wait", "setting", "repeat", "unknown"}) {
+    EXPECT_TRUE(c.has(std::string("studio.kind.") + s)) << s;
+    EXPECT_TRUE(c.has(std::string("studio.kind_about.") + s)) << s;
+  }
+  for (const char* s : {"closed", "waiting", "ready", "suspended", "busy", "unsupported", "error"}) {
+    EXPECT_TRUE(c.has(std::string("studio.usb.state.") + s)) << s;
+    EXPECT_TRUE(c.has(std::string("studio.usb.state_about.") + s)) << s;
+  }
 }
 
 TEST(I18nRepository, DynamicKeysExist) {

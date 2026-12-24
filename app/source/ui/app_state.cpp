@@ -28,6 +28,15 @@ std::string certificateMissing(const TlsTargetReport& t) {
                                               {"attempts", std::to_string(t.certificateAttempts)}});
 }
 
+app::ScriptRunner& studioRunner() {
+  AppContext& c = ctx();
+  if (!c.runner) {
+    c.usbDevice = c.svc->usbKeyboard();
+    c.runner = std::make_unique<app::ScriptRunner>(*c.usbDevice);
+  }
+  return *c.runner;
+}
+
 bool persistSettings() { return app::saveSettings(ctx().dataDir, ctx().settings); }
 bool persistProgress() { return app::saveProgress(ctx().dataDir, ctx().progress); }
 

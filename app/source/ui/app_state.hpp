@@ -5,12 +5,14 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 
 #include "faina/app/diagnostics.hpp"
 #include "faina/app/job.hpp"
 #include "faina/app/progress.hpp"
 #include "faina/app/scan_session.hpp"
+#include "faina/app/script_runner.hpp"
 #include "faina/app/settings.hpp"
 #include "faina/i18n.hpp"
 #include "services.hpp"
@@ -35,9 +37,16 @@ struct AppContext {
   // Network tools of 0.2: one background job each, alive until the app closes, so
   // leaving a screen never waits for the network.
   std::map<std::string, std::shared_ptr<app::Job>> jobs;
+  // USB Studio (0.3): the keyboard device and its runner thread, created when the
+  // studio first needs them; scripts simulated to the end in this session, by
+  // "<hash>/<layout>" (a run needs one, #23).
+  std::unique_ptr<app::KeyboardDevice> usbDevice;
+  std::unique_ptr<app::ScriptRunner> runner;
+  std::set<std::string> simulated;
 };
 
 app::Job& job(const std::string& name);
+app::ScriptRunner& studioRunner();
 
 AppContext& ctx();
 std::string tr(const std::string& key, const Params& params = {});

@@ -47,7 +47,9 @@
     "cases": "Cases",
     "cases_sub": "Save, annotate and compare scans",
     "network": "Your network",
-    "network_sub": "Router, devices, DNS, guest Wi-Fi, certificates"
+    "network_sub": "Router, devices, DNS, guest Wi-Fi, certificates",
+    "studio": "USB Studio",
+    "studio_sub": "Scripts a keyboard would type: simulate, then send"
   },
   "scan": {
     "title": "Network scan",

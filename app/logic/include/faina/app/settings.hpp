@@ -11,11 +11,16 @@ namespace faina::app {
 
 // Bump when the first-run notice changes enough that users must accept it again.
 constexpr int kNoticeVersion = 1;
+constexpr int kScriptIntroVersion = 1;
 
 struct Settings {
   int acceptedNotice = 0;      // kNoticeVersion once the user accepted "own networks only"
   std::string locale = "auto"; // "auto" follows the console; else "en-US", "it", ...
   std::string pace = "normal"; // "gentle", "normal", "fast" (pace.hpp)
+  // USB Script Studio (0.3): kScriptIntroVersion once the user read the explanation
+  // for custom scripts (#23); the layout last chosen for the computer ("" = ask).
+  int scriptIntro = 0;
+  std::string scriptLayout;
   bool accepted() const { return acceptedNotice >= kNoticeVersion; }
 };
 

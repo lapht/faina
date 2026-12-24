@@ -1,0 +1,5 @@
+# Faina example: the same keys, different characters.
+# Written for a US layout. Simulate it with the Italian layout too and compare.
+KEY_WAIT 30
+TYPE y z @ # [ ] / - ; ' "
+PRESS ENTER

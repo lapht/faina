@@ -6,12 +6,14 @@
 
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include "faina/app/diagnostics.hpp"
 #include "faina/app/memory.hpp"
+#include "faina/app/script_runner.hpp"
 #include "faina/discovery.hpp"
 #include "faina/platform.hpp"
 
@@ -56,6 +58,12 @@ class Services {
   virtual app::DiagResult diagSystem(app::DiagLog& log) = 0;
   virtual std::string firmwareVersion() = 0;
   virtual std::string atmosphereVersion() = 0;
+  // USB Studio (#20): the console as a USB keyboard; on PC a device that says it is not
+  // available. Opened only when the user asks to connect.
+  virtual std::unique_ptr<app::KeyboardDevice> usbKeyboard() = 0;
+  // False while HOME or a system screen covers the app: a USB run stops then, because
+  // the stop button cannot be pressed (#23).
+  virtual bool inFocus() = 0;
 };
 
 Services& services();

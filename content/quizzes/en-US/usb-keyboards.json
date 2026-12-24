@@ -1,0 +1,65 @@
+{
+  "lesson": "usb-keyboards",
+  "questions": [
+    {
+      "id": "trust",
+      "question": "Why can a small USB device type commands on a computer?",
+      "choices": [
+        "The computer believes the device when it says it is a keyboard",
+        "USB devices can read the screen",
+        "Only if it has a password"
+      ],
+      "answer": 0,
+      "explain": "During enumeration the device describes itself with descriptors; nothing in USB proves the description is true.",
+      "source": "USB-IF, Device Class Definition for HID 1.11, section 5 (descriptors)"
+    },
+    {
+      "id": "notice",
+      "question": "Which sign most often gives a typing device away?",
+      "choices": [
+        "Text appearing far faster and more evenly than a person types",
+        "The screen getting brighter",
+        "The mouse pointer disappearing"
+      ],
+      "answer": 0,
+      "explain": "Scripts type at machine speed unless slowed down; windows opening by themselves and a new keyboard in the system are other signs.",
+      "source": "Faina simulator (example \"Speed gives a script away\")"
+    },
+    {
+      "id": "lock",
+      "question": "You leave your desk for five minutes. What helps most against a keyboard plugged in while you are away?",
+      "choices": [
+        "Locking the screen",
+        "Turning down the volume",
+        "Closing the browser"
+      ],
+      "answer": 0,
+      "explain": "On a locked screen typed keys only reach the password field. It does not help if the computer is left unlocked.",
+      "source": "Microsoft, Apple and GNOME documentation for screen locking"
+    },
+    {
+      "id": "mac",
+      "question": "What does \"Allow accessories to connect: Ask for new accessories\" do on a Mac laptop with Apple silicon?",
+      "choices": [
+        "A new USB accessory exchanges no data until you allow it",
+        "It blocks every keyboard forever",
+        "It scans devices for viruses"
+      ],
+      "answer": 0,
+      "explain": "If you do not allow it, the accessory can charge but transmits no data. Desktop Macs do not have this setting.",
+      "source": "Apple, \"Allow USB and other accessories to connect to your Mac\" (support.apple.com/102282)"
+    },
+    {
+      "id": "limits",
+      "question": "USBGuard on Linux allows only devices that match a rule. What can it not stop?",
+      "choices": [
+        "A device that copies the identifiers of an allowed one",
+        "A device that matches no rule",
+        "A flash drive when only keyboards are allowed"
+      ],
+      "answer": 0,
+      "explain": "Rules match what devices say about themselves (IDs, interfaces); a device can lie about them.",
+      "source": "Red Hat, \"Using USBGuard\"; usbguard-rules.conf(5)"
+    }
+  ]
+}

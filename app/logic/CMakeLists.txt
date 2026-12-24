@@ -13,6 +13,8 @@ add_library(faina_applogic STATIC
   src/progress.cpp
   src/quiz.cpp
   src/scan_session.cpp
+  src/script_runner.cpp
+  src/script_studio.cpp
   src/settings.cpp
   src/storage.cpp
   src/trust_ledger.cpp

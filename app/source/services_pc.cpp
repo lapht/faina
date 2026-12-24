@@ -141,6 +141,10 @@ class PcServices final : public Services {
   app::DiagResult diagSystem(app::DiagLog&) override { return pcOnly(); }
   std::string firmwareVersion() override { return "-"; }
   std::string atmosphereVersion() override { return "-"; }
+  std::unique_ptr<app::KeyboardDevice> usbKeyboard() override {
+    return std::make_unique<app::UnavailableDevice>("studio.usb.detail.pc");
+  }
+  bool inFocus() override { return true; }
 };
 
 }  // namespace

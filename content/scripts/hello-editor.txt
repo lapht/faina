@@ -1,0 +1,7 @@
+# Faina example: types a greeting into a text editor.
+# Open an empty document on the computer and click into it first.
+KEY_WAIT 30
+TYPE Hello from Faina!
+PRESS ENTER
+TYPE This text was typed by a USB keyboard you did not touch.
+PRESS ENTER

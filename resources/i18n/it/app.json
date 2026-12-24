@@ -47,7 +47,9 @@
     "cases": "Casi",
     "cases_sub": "Salva, annota e confronta le scansioni",
     "network": "La tua rete",
-    "network_sub": "Router, dispositivi, DNS, Wi-Fi ospiti, certificati"
+    "network_sub": "Router, dispositivi, DNS, Wi-Fi ospiti, certificati",
+    "studio": "Studio USB",
+    "studio_sub": "Script che una tastiera scriverebbe: simula, poi invia"
   },
   "scan": {
     "title": "Scansione della rete",

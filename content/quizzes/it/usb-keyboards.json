@@ -1,0 +1,65 @@
+{
+  "lesson": "usb-keyboards",
+  "questions": [
+    {
+      "id": "trust",
+      "question": "Perché un piccolo dispositivo USB può scrivere comandi su un computer?",
+      "choices": [
+        "Il computer crede al dispositivo quando dice di essere una tastiera",
+        "I dispositivi USB possono leggere lo schermo",
+        "Solo se ha una password"
+      ],
+      "answer": 0,
+      "explain": "Durante l'enumerazione il dispositivo si descrive con dei descrittori; in USB niente prova che la descrizione sia vera.",
+      "source": "USB-IF, Device Class Definition for HID 1.11, section 5 (descriptors)"
+    },
+    {
+      "id": "notice",
+      "question": "Quale segnale tradisce più spesso un dispositivo che scrive da solo?",
+      "choices": [
+        "Testo che appare molto più veloce e regolare di come scrive una persona",
+        "Lo schermo diventa più luminoso",
+        "Il puntatore del mouse sparisce"
+      ],
+      "answer": 0,
+      "explain": "Gli script scrivono alla velocità di una macchina se non vengono rallentati; finestre che si aprono da sole e una nuova tastiera nel sistema sono altri segnali.",
+      "source": "Faina simulator (example \"Speed gives a script away\")"
+    },
+    {
+      "id": "lock",
+      "question": "Ti allontani dalla scrivania per cinque minuti. Cosa aiuta di più contro una tastiera collegata in tua assenza?",
+      "choices": [
+        "Bloccare lo schermo",
+        "Abbassare il volume",
+        "Chiudere il browser"
+      ],
+      "answer": 0,
+      "explain": "Con lo schermo bloccato i tasti arrivano solo al campo della password. Non aiuta se il computer resta sbloccato.",
+      "source": "Microsoft, Apple and GNOME documentation for screen locking"
+    },
+    {
+      "id": "mac",
+      "question": "Cosa fa \"Consenti la connessione degli accessori: Chiedi per nuovi accessori\" su un portatile Mac con Apple silicon?",
+      "choices": [
+        "Un nuovo accessorio USB non scambia dati finché non lo consenti",
+        "Blocca per sempre ogni tastiera",
+        "Cerca virus nei dispositivi"
+      ],
+      "answer": 0,
+      "explain": "Se non lo consenti, l'accessorio può caricarsi ma non trasmette dati. I Mac desktop non hanno questa impostazione.",
+      "source": "Apple, \"Allow USB and other accessories to connect to your Mac\" (support.apple.com/102282)"
+    },
+    {
+      "id": "limits",
+      "question": "USBGuard su Linux consente solo i dispositivi che corrispondono a una regola. Cosa non può fermare?",
+      "choices": [
+        "Un dispositivo che copia gli identificativi di uno consentito",
+        "Un dispositivo che non corrisponde a nessuna regola",
+        "Una chiavetta quando sono consentite solo tastiere"
+      ],
+      "answer": 0,
+      "explain": "Le regole confrontano ciò che i dispositivi dicono di sé (ID, interfacce); un dispositivo può mentire.",
+      "source": "Red Hat, \"Using USBGuard\"; usbguard-rules.conf(5)"
+    }
+  ]
+}

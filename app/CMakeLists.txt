@@ -11,9 +11,12 @@ file(GLOB FAINA_APP_SOURCES CONFIGURE_DEPENDS source/*.cpp source/ui/*.cpp)
 list(REMOVE_ITEM FAINA_APP_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/source/platform_switch.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/source/services_switch.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/source/services_pc.cpp)
+  ${CMAKE_CURRENT_SOURCE_DIR}/source/services_pc.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/source/usb_keyboard_switch.cpp)
 if(FAINA_SWITCH)
   list(APPEND FAINA_APP_SOURCES source/platform_switch.cpp source/services_switch.cpp
+       # USB Studio keyboard (#20): NXHID's usb:ds code (MIT), Switch only.
+       source/usb_keyboard_switch.cpp source/usb/usb_keyboard.c
        # Socket, romfs and service init/exit (userAppInit); see docs/decisions/0017-borealis.md.
        ${borealis_SOURCE_DIR}/library/lib/platforms/switch/switch_wrapper.c)
 else()
@@ -35,8 +38,9 @@ set(FAINA_BRAND ${PROJECT_SOURCE_DIR}/brand)
 file(REMOVE_RECURSE ${FAINA_RES})
 file(COPY ${PROJECT_SOURCE_DIR}/resources/i18n DESTINATION ${FAINA_RES})
 file(COPY ${PROJECT_SOURCE_DIR}/content/lessons ${PROJECT_SOURCE_DIR}/content/quizzes
-          ${PROJECT_SOURCE_DIR}/content/challenges DESTINATION ${FAINA_RES})
-file(COPY ${PROJECT_SOURCE_DIR}/data/signatures ${PROJECT_SOURCE_DIR}/data/privacy DESTINATION ${FAINA_RES})
+          ${PROJECT_SOURCE_DIR}/content/challenges ${PROJECT_SOURCE_DIR}/content/scripts DESTINATION ${FAINA_RES})
+file(COPY ${PROJECT_SOURCE_DIR}/data/signatures ${PROJECT_SOURCE_DIR}/data/privacy ${PROJECT_SOURCE_DIR}/data/layouts
+     DESTINATION ${FAINA_RES})
 file(COPY ${FAINA_CA_BUNDLE} ${PROJECT_SOURCE_DIR}/data/ca/cacert.json DESTINATION ${FAINA_RES}/ca)
 file(COPY ${PROJECT_SOURCE_DIR}/LICENSE ${PROJECT_SOURCE_DIR}/THIRD_PARTY.md DESTINATION ${FAINA_RES}/licenses)
 file(COPY ${borealis_SOURCE_DIR}/LICENSE ${borealis_SOURCE_DIR}/NOTICE DESTINATION ${FAINA_RES}/licenses/borealis)
@@ -49,7 +53,7 @@ file(COPY ${borealis_SOURCE_DIR}/library/lib/extern/switch-libpulsar/LICENSE.md
 file(GLOB FAINA_BRAND_SCENES CONFIGURE_DEPENDS ${FAINA_BRAND}/scenes/*.png)
 file(GLOB FAINA_BRAND_FONTS CONFIGURE_DEPENDS ${FAINA_BRAND}/fonts/*.ttf ${FAINA_BRAND}/fonts/OFL-*.txt)
 file(GLOB_RECURSE FAINA_CONTENT CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/content/* ${PROJECT_SOURCE_DIR}/resources/i18n/*
-     ${PROJECT_SOURCE_DIR}/data/privacy/*)
+     ${PROJECT_SOURCE_DIR}/data/privacy/* ${PROJECT_SOURCE_DIR}/data/layouts/*)
 set(FAINA_BRAND_ATLASES
   ${FAINA_BRAND}/mascot/atlas.png ${FAINA_BRAND}/mascot/atlas.json
   ${FAINA_BRAND}/icons/atlas.png ${FAINA_BRAND}/icons/atlas.json)
