@@ -67,6 +67,7 @@ int main(int argc, char* argv[]) {
   // Sleep invalidates sockets: stop a running scan, it can be started again.
   c.svc->setResumeHandler([] {
     if (ctx().scan && ctx().scan->running()) ctx().scan->stop(app::ScanSession::StopReason::Suspended);
+    if (ctx().runner) ctx().runner->stop();  // a USB run never goes on after sleep
   });
 
   pushRoot();
@@ -81,5 +82,8 @@ int main(int argc, char* argv[]) {
   while (brls::Application::mainLoop()) {
   }
   c.scan.reset();  // stops and joins the worker before the process exits
+  // USB Studio: stops a run (all keys released), closes usb:ds, joins the thread.
+  c.runner.reset();
+  c.usbDevice.reset();
   return EXIT_SUCCESS;
 }

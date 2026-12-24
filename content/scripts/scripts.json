@@ -1,0 +1,44 @@
+[
+  {
+    "id": "hello-editor",
+    "file": "hello-editor.txt",
+    "layout": "en-US",
+    "lesson": "usb-keyboards",
+    "title": {
+      "en-US": "Hello in a text editor",
+      "it": "Ciao in un editor di testo"
+    },
+    "description": {
+      "en-US": "Types two lines into an open text editor. The first script to try: open an empty document and click into it.",
+      "it": "Scrive due righe in un editor di testo aperto. Il primo script da provare: apri un documento vuoto e fai clic al suo interno."
+    }
+  },
+  {
+    "id": "layouts-differ",
+    "file": "layouts-differ.txt",
+    "layout": "en-US",
+    "lesson": "usb-keyboards",
+    "title": {
+      "en-US": "Same keys, other characters",
+      "it": "Stessi tasti, altri caratteri"
+    },
+    "description": {
+      "en-US": "Written for a US layout. Simulate it with the Italian layout: @, #, brackets and slash come out differently, because a keyboard sends key positions, not characters.",
+      "it": "Scritto per il layout USA. Simulalo con il layout italiano: @, #, parentesi e barra escono diversi, perché una tastiera invia posizioni dei tasti, non caratteri."
+    }
+  },
+  {
+    "id": "speed-gives-away",
+    "file": "speed-gives-away.txt",
+    "layout": "en-US",
+    "lesson": "usb-keyboards",
+    "title": {
+      "en-US": "Speed gives a script away",
+      "it": "La velocità tradisce uno script"
+    },
+    "description": {
+      "en-US": "The same sentence twice: at machine speed, then at a human pace. Watch the timing in the simulator: this is what people and some security tools notice.",
+      "it": "La stessa frase due volte: alla velocità di una macchina, poi al ritmo di una persona. Guarda i tempi nel simulatore: è ciò che notano le persone e alcuni strumenti di sicurezza."
+    }
+  }
+]

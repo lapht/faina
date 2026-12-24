@@ -105,6 +105,15 @@ whole numbers with nearest-neighbour filtering.
 See [docs/TRANSLATING.md](docs/TRANSLATING.md). You can do it entirely from the GitHub
 website.
 
+## USB Studio scripts
+
+Scripts are for computers the user owns or may test. Built-in examples
+(`content/scripts/`) only type harmless text into an editor and teach something
+(layouts, speed, the lesson). Pull requests that add payloads which download, hide,
+disable protections, steal data or persist are closed. Any change that could reach the
+USB output keeps the rules of decision 0028: simulation first, a confirmation for every
+run (`RunGate`), no start on cable or file open, any button stops.
+
 ## Code style
 
 C++17, `.clang-format` (Google style, 120 columns). Treat all network input as hostile:

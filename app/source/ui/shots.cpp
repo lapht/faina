@@ -17,6 +17,7 @@
 
 #include "faina/app/lesson.hpp"
 #include "faina/app/guest_test.hpp"
+#include "faina/app/script_studio.hpp"
 #include "faina/app/trust_ledger.hpp"
 #include "faina/report.hpp"
 #include "ui/app_state.hpp"
@@ -478,6 +479,48 @@ void guestSteps(std::vector<Step>& s) {
   s.push_back(check("scan: back from guest", "app.scan.title"));
 }
 
+void studioSteps(std::vector<Step>& s) {
+  const std::string lib = "studio.title";
+  // Library rows: the 3 examples, "no scripts yet", new, import, layout, lesson.
+  s.push_back(act("studio", [] { pushStudio(); }, 900));
+  s.push_back(check("studio: opened", lib));
+  s.push_back(act("studio: open the first example", [] {
+    focusNth(0);
+    press(B::BUTTON_A);
+  }, 900));
+  // Script rows: simulate, run, layout, duplicate, then the lines.
+  s.push_back(act("script: simulate", [] {
+    focusNth(0);
+    press(B::BUTTON_A);
+  }, 900));
+  s.push_back(check("simulate: opened", "studio.sim.title"));
+  s.push_back(act("simulate: play, pause, step, to the end", [] {
+    press(B::BUTTON_A);
+    press(B::BUTTON_A);
+    press(B::BUTTON_X);
+    press(B::BUTTON_RB);
+  }, 600));
+  s.push_back(act("simulate: back", [] { press(B::BUTTON_B); }, 900));
+  s.push_back(act("script: line menu", [] {
+    focusNth(5);
+    press(B::BUTTON_Y);
+  }, 600));
+  s.push_back(checkModal("script: menu"));
+  s.push_back(act("script: close the menu", [] { press(B::BUTTON_B); }, 500));
+  s.push_back({"", [] { checkFocus("script: after the menu", Top::Screen, app::builtInScripts(ctx().res)[0].titleIn(ctx().locale)); },
+               100, nullptr});
+  s.push_back(act("script: send over USB", [] {
+    focusNth(1);
+    press(B::BUTTON_A);
+  }, 900));
+  s.push_back(check("usb: opened", "studio.usb.title"));
+  s.push_back(act("usb: connect (not available on PC)", [] { press(B::BUTTON_A); }, 700));
+  s.push_back(act("usb: back", [] { press(B::BUTTON_B); }, 900));
+  s.push_back(act("script: back", [] { press(B::BUTTON_B); }, 900));
+  s.push_back(check("studio: back again", lib));
+  s.push_back(act("studio: back home", [] { press(B::BUTTON_B); }, 900));
+}
+
 // FAINA_UI_CHECK=all|cases|trust|guest (comma-separated).
 std::vector<Step> uiCheckSteps(const std::string& which) {
   auto wants = [&](const char* name) { return which == "1" || which == "all" || which.find(name) != std::string::npos; };
@@ -495,6 +538,7 @@ std::vector<Step> uiCheckSteps(const std::string& which) {
   if (wants("cases")) caseSteps(s);
   if (wants("trust")) trustSteps(s);
   if (wants("guest")) guestSteps(s);
+  if (wants("studio")) studioSteps(s);
   s.push_back({"", [] {
                  std::printf(g_uiFailures ? "UI CHECK FAILED %d\n" : "UI CHECK PASSED\n", g_uiFailures);
                  std::fflush(stdout);
@@ -579,6 +623,19 @@ void startScreenshotTour() {
       {"", [] { pop(); pop(); }, 400, nullptr},
       {"diagnostics", [] { pushDiagnostics(); }, 900, nullptr},
       {"diagnostics-network", [] { activateFocus(); }, 1500, [] { return !ctx().diagnosticRunning; }},
+      {"", [] { pop(); }, 400, nullptr},
+      {"studio", [] { pushStudio(); }, 900, nullptr},
+      {"studio-script", [] { activateFocus(); }, 900, nullptr},
+      {"studio-simulate", [] { activateFocus(); }, 900, nullptr},
+      {"studio-simulated", [] { brls::Application::onControllerButtonPressed(brls::BUTTON_RB, false); }, 900, nullptr},
+      {"", [] { pop(); }, 400, nullptr},
+      {"studio-usb", [] {
+         focusNth(1);
+         activateFocus();
+       }, 900, nullptr},
+      {"studio-usb-pc", [] { activateFocus(); }, 900, nullptr},
+      {"", [] { pop(); pop(); pop(); }, 500, nullptr},
+      {"lesson-usb", [] { pushLesson("usb-keyboards"); }, 1000, nullptr},
       {"", [] { pop(); }, 400, nullptr},
       {"settings", [] { pushSettings(); }, 900, nullptr},
       {"licenses", [] { pushLicenses(); }, 900, nullptr},

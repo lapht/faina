@@ -25,6 +25,8 @@ std::string settingsToJson(const Settings& s) {
   j["accepted_notice"] = s.acceptedNotice;
   j["locale"] = s.locale;
   j["pace"] = s.pace;
+  if (s.scriptIntro) j["script_intro"] = s.scriptIntro;
+  if (!s.scriptLayout.empty()) j["script_layout"] = s.scriptLayout;
   return j.dump(2) + "\n";
 }
 
@@ -44,6 +46,14 @@ std::optional<Settings> settingsFromJson(const std::string& text) {
   if (j.contains("pace")) {
     if (!j["pace"].is_string() || !paceFromId(j["pace"].get<std::string>())) return std::nullopt;
     s.pace = j["pace"].get<std::string>();
+  }
+  if (j.contains("script_intro")) {
+    if (!j["script_intro"].is_number_integer()) return std::nullopt;
+    s.scriptIntro = j["script_intro"].get<int>();
+  }
+  if (j.contains("script_layout")) {
+    if (!j["script_layout"].is_string() || !validLocale(j["script_layout"].get<std::string>())) return std::nullopt;
+    s.scriptLayout = j["script_layout"].get<std::string>();
   }
   return s;
 }
@@ -69,6 +79,7 @@ bool deleteAppData(const std::string& dataDir) {
   ok = removeTree(joinPath(dataDir, "cases")) && ok;
   ok = removeTree(joinPath(dataDir, "exports")) && ok;
   removeWithSiblings(joinPath(dataDir, "guest-test.json"));  // #26
+  ok = removeTree(joinPath(dataDir, "scripts")) && ok;        // 0.3 personal scripts
   return ok;
 }
 

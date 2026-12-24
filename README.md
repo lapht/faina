@@ -58,6 +58,11 @@ network size, and keeps a slow pace. It does no exploitation, no brute forcing, 
 credential testing and no denial of service. It sends no telemetry and contacts the
 Internet only when you ask it to.
 
+The USB Studio (0.3, pre-release) types scripts as a USB keyboard: use it only on
+computers you own or may test. Faina simulates every script first, asks before every
+run and stops at any button, but it cannot make an arbitrary script harmless; custom
+scripts are not sandboxed. Its examples only type text into an editor.
+
 ## What it does
 
 | Area | Details |

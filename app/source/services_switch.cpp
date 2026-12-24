@@ -24,6 +24,8 @@ extern "C" char* fake_heap_end;
 
 namespace faina::ui {
 
+std::unique_ptr<app::KeyboardDevice> makeSwitchUsbKeyboard(bool applet);  // usb_keyboard_switch.cpp
+
 using app::DiagLog;
 using app::DiagResult;
 using app::DiagStatus;
@@ -316,6 +318,8 @@ class SwitchServices final : public Services {
     if (R_FAILED(rc)) return "?";
     return std::to_string((v >> 56) & 0xFF) + "." + std::to_string((v >> 48) & 0xFF) + "." + std::to_string((v >> 40) & 0xFF);
   }
+  std::unique_ptr<app::KeyboardDevice> usbKeyboard() override { return makeSwitchUsbKeyboard(launch().applet); }
+  bool inFocus() override { return appletGetFocusState() == AppletFocusState_InFocus; }
 
  private:
   SwitchPlatform platform_;

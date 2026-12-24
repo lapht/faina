@@ -1,0 +1,9 @@
+# Faina example: speed gives a script away.
+# The same line twice: first at machine speed, then at a human pace.
+KEY_WAIT 5
+TYPE The quick brown fox jumps over the lazy dog.
+PRESS ENTER
+WAIT 1000
+KEY_WAIT 90
+TYPE The quick brown fox jumps over the lazy dog.
+PRESS ENTER

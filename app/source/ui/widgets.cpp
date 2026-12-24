@@ -447,6 +447,11 @@ void confirm(const std::string& title, const std::string& body, const std::strin
   brls::Application::pushActivity(new Modal(title, body, {{yes, std::move(onYes)}, {no, nullptr}}), brls::TransitionAnimation::NONE);
 }
 
+void confirmCancelFirst(const std::string& title, const std::string& body, const std::string& yes, const std::string& no,
+                        std::function<void()> onYes) {
+  brls::Application::pushActivity(new Modal(title, body, {{no, nullptr}, {yes, std::move(onYes)}}), brls::TransitionAnimation::NONE);
+}
+
 void choose(const std::string& title, std::vector<std::pair<std::string, std::function<void()>>> options) {
   options.push_back({tr("hints.cancel"), nullptr});
   brls::Application::pushActivity(new Modal(title, "", std::move(options), true), brls::TransitionAnimation::NONE);

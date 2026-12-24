@@ -102,7 +102,13 @@ Nintendo. No nmap data files or derivatives (NPSL). No telemetry; Internet only 
 request. Not in 0.1 and 0.2: CVEs, UDP port scan, IPv6; NFC, Bluetooth and USB only as
 read-only diagnostics (decision 0019). The 0.2 network tools only read: no UPnP action
 that changes the router, no SSH login (decisions 0025, 0026), a public DNS resolver only
-after asking each time (0027).
+after asking each time (0027). 0.3 USB Script Studio: scripts only for computers the user
+owns or may test; built-in examples only type harmless text into an editor (no payloads
+that download, hide, disable protections, steal data or persist); simulation first, a
+confirmation for every USB run through `RunGate`/`RunPermit`, never a start on cable,
+app start or file open, any button stops (decisions 0028, 0029). Never call custom
+scripts safe or a sandbox. USB sending is not verified on a console until the
+maintainer says so (#16).
 
 ## State
 

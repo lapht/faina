@@ -157,7 +157,7 @@ const std::vector<std::string>& lessonOrder() {
       "exposed-services", "cleartext-protocols",   "version-disclosure",  "https-redirect",
       "http-security-headers", "tls-versions",     "certificates",        "encoding-and-hashing",
       "jwt",              "upnp-port-mapping", "what-devices-reveal", "dns-split-horizon",
-      "guest-network-isolation"};
+      "guest-network-isolation", "usb-keyboards"};
   return order;
 }
 

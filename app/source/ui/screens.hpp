@@ -36,6 +36,8 @@ void pushUpnp();
 void pushPrivacy();
 void pushDns();
 void pushGuest();
+// USB Script Studio (0.3).
+void pushStudio();
 void setDnsTourNames(const std::vector<std::string>& names);
 void setDnsTourOther(const std::string& endpoint);
 void startDnsTour();  // screenshots: "Compare now" on the open DNS screen  // focus: row to select (screenshots)
