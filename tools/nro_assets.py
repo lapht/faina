@@ -35,6 +35,14 @@ def assets(nro):
     return out
 
 
+def nacp_fields(nacp):
+    """Returns (name, author, display version) of the first language of a NACP."""
+    if len(nacp) < 0x3070:
+        raise FormatError('NACP too small')
+    text = lambda b: b.split(b'\0', 1)[0].decode('utf-8')
+    return text(nacp[0:0x200]), text(nacp[0x200:0x300]), text(nacp[0x3060:0x3070])
+
+
 def romfs_files(romfs):
     """Returns {path: bytes} for every file in a RomFS image."""
     if len(romfs) < 0x50:
@@ -74,6 +82,8 @@ def main(argv=None):
     ap.add_argument('nro')
     ap.add_argument('--icon', help='write the icon to this file')
     ap.add_argument('--list', action='store_true', help='list romfs files')
+    ap.add_argument('--nacp', action='store_true', help='print the NACP name, author and version')
+    ap.add_argument('--expect-version', help='fail unless the NACP display version equals this')
     ap.add_argument('--expect-icon', help='fail unless the icon equals this file')
     ap.add_argument('--expect-romfs', nargs='*', default=[], help='paths that must be in the romfs')
     ap.add_argument('--expect-romfs-file', nargs='*', default=[], metavar='PATH=FILE',
@@ -82,7 +92,8 @@ def main(argv=None):
     try:
         with open(a.nro, 'rb') as fh:
             parts = assets(fh.read())
-        files = romfs_files(parts['romfs'])
+        files = romfs_files(parts['romfs']) if parts['romfs'] else {}
+        nacp = nacp_fields(parts['nacp']) if a.nacp or a.expect_version is not None else None
     except (FormatError, struct.error, UnicodeDecodeError) as e:
         print(f'error: {a.nro}: {e}', file=sys.stderr)
         return 1
@@ -92,7 +103,12 @@ def main(argv=None):
     if a.list:
         for p in sorted(files):
             print(f'{len(files[p]):9d}  {p}')
+    if a.nacp:
+        print(f'NACP: name "{nacp[0]}", author "{nacp[1]}", version "{nacp[2]}"')
     ok = True
+    if a.expect_version is not None and nacp[2] != a.expect_version:
+        print(f'error: NACP version is "{nacp[2]}", expected "{a.expect_version}"', file=sys.stderr)
+        ok = False
     if a.expect_icon:
         with open(a.expect_icon, 'rb') as fh:
             want = fh.read()
@@ -111,6 +127,8 @@ def main(argv=None):
             if files.get(p) != fh.read():
                 print(f'error: romfs {p} differs from {local}', file=sys.stderr)
                 ok = False
+    if ok and a.expect_version is not None:
+        print(f'NACP version {nacp[2]}')
     if ok and (a.expect_romfs or a.expect_romfs_file):
         print(f'romfs: {len(a.expect_romfs) + len(a.expect_romfs_file)} expected files present ({len(files)} in total)')
     return 0 if ok else 1
