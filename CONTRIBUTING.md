@@ -51,6 +51,12 @@ another host.
   same code as alpha.2. **The guest test is not verified on hardware** (#94, help
   wanted). The PC UI check under ASan (`app_shots.py --ui-check`) covers back, modals
   and list rebuilds.
+- **0.3 "USB Script Studio" (v0.3.0-alpha.1, pre-release)**: script language and
+  parser (#17), layouts (#18), engine with simulator and stop (#19), USB output behind
+  `KeyboardDevice` with NXHID's `usb:ds` code (#20), editor (#21), library (#22), safety
+  rules and the run gate (#23), BadUSB lesson (#24); decisions 0028, 0029. Tested on PC
+  (unit tests with fake outputs and a fake USB device, screenshots, UI check). **Not
+  tested on a console; USB sending not verified** (spike #16, test #102).
 - App (borealis): builds for Switch and for PC in CI; on PC every screen is opened in
   English and Italian against loopback test servers (job "App (PC)").
 - On a console (Switch Lite, firmware 20.0.1, Atmosphère 1.9.0, 2026-12-22; v0.1.0 is

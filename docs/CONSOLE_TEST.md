@@ -1,7 +1,10 @@
 # Console test
 
-**Version to test: [v0.2.0](https://github.com/lapht/faina/releases/tag/v0.2.0)
-(stable).** Results of an older version are not comparable: download the one you test.
+**Versions to test: [v0.2.0](https://github.com/lapht/faina/releases/tag/v0.2.0)
+(stable) and the pre-release [v0.3.0-alpha.1](https://github.com/lapht/faina/releases/tag/v0.3.0-alpha.1)
+(USB Studio, section 13, [#102](https://github.com/lapht/faina/issues/102); USB first
+with the [spike](USB_SPIKE_TEST.md), [#16](https://github.com/lapht/faina/issues/16)).**
+Results of an older version are not comparable: download the one you test.
 A guest Wi-Fi tester is especially welcome: section 11e is the only part never run on a
 console ([#94](https://github.com/lapht/faina/issues/94)).
 
@@ -272,6 +275,71 @@ home network. Start with a scan that completes, then:
 If 12.5 still finds no certificate, the exported report (`reports/scan-*.json`, keep it
 private) has `tls[].certificate.error_detail` and `certificate_attempts`: copy only those
 two values into the issue.
+
+## 13. USB Studio (v0.3.0-alpha.1, about 35 min)
+
+Record the results in [#16](https://github.com/lapht/faina/issues/16) for USB (13c-13e)
+and in [#102](https://github.com/lapht/faina/issues/102) for the rest (no computer names, serial numbers or
+screenshots of your desktop). Everything here builds for Switch and is tested on PC
+only; **sending over USB is not verified on a console**. Run the USB spike
+([`USB_SPIKE_TEST.md`](USB_SPIKE_TEST.md)) first if you have not: if the spike fails,
+skip 13c-13e and note it.
+
+You need a computer with a text editor open (TextEdit in plain text, Notepad, gedit), a
+USB-C **data** cable, and nothing else plugged into the console.
+
+### 13a. Library and simulator, no cable (8 min)
+
+| # | Do | Expected | OK |
+|---|---|---|---|
+| 13.1 | Start from a game (holding R). Home, **USB Studio** | Three examples under "Safe Lab", "No scripts of yours yet"; the header shows the layout | [ ] |
+| 13.2 | **Computer keyboard layout**: choose the one of your computer (Italian or English US) | The header shows it; it stays after closing Faina | [ ] |
+| 13.3 | Open **Hello in a text editor**, **Simulate**, A | The keys appear line by line; "A computer set to ... would receive" shows the two lines | [ ] |
+| 13.4 | Back, open **Same keys, other characters**, Simulate with R (to the end); then change the layout and simulate again | The received text differs between the layouts for `y z @ # [ ] / -` and quotes | [ ] |
+| 13.5 | Open **Speed gives a script away**, Simulate, A; press Y (Stop) in the middle | "Stopped by you"; the received text ends where it stopped | [ ] |
+
+### 13b. Editor, touch and buttons (8 min)
+
+| # | Do | Expected | OK |
+|---|---|---|---|
+| 13.6 | In an example, **Duplicate into My scripts** | "Saved as ..."; the copy opens and can be changed | [ ] |
+| 13.7 | X (Add): **Type text**, write a few words with the console keyboard | A new line `TYPE ...` under the focused one; header "Saved" | [ ] |
+| 13.8 | Y (Menu): Move up, Duplicate line, Delete line, Undo, Redo, Search, Go to line; then with touch only: tap a line, tap the hints | Each works; no crash; the list stays usable | [ ] |
+| 13.9 | Edit a line to `FOO bar`; then to `TYPE é` with the English (US) layout | The line shows "unknown command"; then "cannot be typed with the en-US layout"; Simulate says to fix the errors first | [ ] |
+| 13.10 | Close Faina (HOME, X), start it again, open the script | The last change is there (autosave) | [ ] |
+
+### 13c. Connect, never on its own (5 min)
+
+| # | Do | Expected | OK |
+|---|---|---|---|
+| 13.11 | With the cable plugged into the computer, open an example and **Send to a computer (USB)** | "USB keyboard: off": nothing opens, nothing is typed by connecting the cable | [ ] |
+| 13.12 | **Connect** | "Waiting for a computer", then "Keyboard ready" and "Recognised by the computer in N ms": **note N** | [ ] |
+| 13.13 | A (Run this script) **before** simulating it | "Simulate this script to the end with this layout first"; nothing is typed | [ ] |
+| 13.14 | Back, Simulate it to the end (R), back, Send, Connect, Run | A confirmation with lines, seconds and layout; **Cancel** is selected | [ ] |
+| 13.15 | Press A once (Cancel) | Nothing is typed | [ ] |
+
+### 13d. Run and stop (8 min)
+
+| # | Do | Expected | OK |
+|---|---|---|---|
+| 13.16 | Click into the editor on the computer; Run, move to **Type it now**, A | The text of the example appears once, as simulated; "The run is complete. No key is held down." | [ ] |
+| 13.17 | Run **Speed gives a script away**; press **any button** (try X or +) in the middle | It stops at once ("Stopped by you"); no character repeats on the computer | [ ] |
+| 13.18 | Run it again and **tap STOP** on the screen | Stops at once | [ ] |
+| 13.19 | Run it again and press **HOME** in the middle; come back | Stopped; nothing repeats on the computer while you are in HOME | [ ] |
+| 13.20 | Run it again and **unplug the cable** in the middle | "Stopped: the computer is gone"; nothing repeats; plug in again: "Keyboard ready" again | [ ] |
+
+### 13e. Custom script, sleep, exit (6 min)
+
+| # | Do | Expected | OK |
+|---|---|---|---|
+| 13.21 | Your own script from 13.7 (only harmless text): simulate, Send, Connect, Run | First an explanation of custom scripts ("I understand"), then the confirmation; the text is typed | [ ] |
+| 13.22 | Run again: the explanation does not come back, the confirmation does | As described | [ ] |
+| 13.23 | Run the speed example and press the **power button** (sleep); wake after 10 s | Stopped; nothing repeats on the computer | [ ] |
+| 13.24 | "Keyboard ready", then leave the screen with B | The computer loses the keyboard (it disappears from the system) | [ ] |
+| 13.25 | Start from the **album**, try 13.12 | Note what it shows: "Keyboard ready", or a message about the launch mode with a code | [ ] |
+
+Then copy `sdmc:/switch/faina/scripts/` to the computer: the scripts are plain text
+files. Settings, **Delete my data** removes them too.
 
 ## Copying without an SD reader
 
