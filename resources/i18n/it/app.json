@@ -245,7 +245,7 @@
       "fast": "16 connessioni alla volta; può disturbare i dispositivi più fragili"
     },
     "delete": "Cancella i miei dati",
-    "delete_sub": "Impostazioni, progressi, report, casi e diagnostica sulla scheda SD",
+    "delete_sub": "Impostazioni, progressi, report, casi, script e diagnostica sulla scheda SD",
     "delete_confirm": "Cancellare tutto ciò che Faina ha salvato in {path}? Non si può annullare.",
     "deleted": "Fatto. Al prossimo avvio Faina mostrerà di nuovo l'avviso iniziale.",
     "delete_failed": "Alcuni file non sono stati cancellati.",

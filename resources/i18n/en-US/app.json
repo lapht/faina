@@ -245,7 +245,7 @@
       "fast": "16 connections at a time; may upset fragile devices"
     },
     "delete": "Delete my data",
-    "delete_sub": "Settings, progress, reports, cases and diagnostics on the SD card",
+    "delete_sub": "Settings, progress, reports, cases, scripts and diagnostics on the SD card",
     "delete_confirm": "Delete everything Faina saved in {path}? This cannot be undone.",
     "deleted": "Done. Faina will show the first-run notice again at the next start.",
     "delete_failed": "Some files could not be deleted.",
