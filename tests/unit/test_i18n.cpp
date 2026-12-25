@@ -120,7 +120,7 @@ TEST(I18nRepository, ScriptDiagnosticsExist) {
       EXPECT_TRUE(c.has(prefix + (*it)[1].str())) << prefix << (*it)[1];
     EXPECT_GT(n, 5) << file;
   }
-  for (const char* s : {"none", "user", "output_error", "disconnected", "exit", "not_allowed"})
+  for (const char* s : {"none", "user", "output_error", "disconnected", "exit", "not_allowed", "focus_lost", "sleep"})
     EXPECT_TRUE(c.has(std::string("script.stop.") + s));
   for (const char* s : {"empty", "comment", "text", "key", "wait", "setting", "repeat", "unknown"}) {
     EXPECT_TRUE(c.has(std::string("studio.kind.") + s)) << s;

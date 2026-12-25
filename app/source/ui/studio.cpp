@@ -769,8 +769,9 @@ class UsbRunScreen : public Screen {
 
   void poll() {
     snap_ = studioRunner().snapshot();
-    // HOME or a system screen: the stop button cannot be pressed, so the run stops.
-    if (snap_.running && !ctx().svc->inFocus()) studioRunner().stop();
+    // HOME or a system screen: the stop button cannot be pressed, so the run stops. The
+    // runner thread checks this too (decision 0030); this is the second path.
+    if (snap_.running && !ctx().svc->inFocus()) studioRunner().stop(sc::StopReason::FocusLost);
     std::string st = app::usbStateId(snap_.usb.state);
     state_->setText(tr("studio.usb.state." + st));
     std::string d = tr("studio.usb.state_about." + st);

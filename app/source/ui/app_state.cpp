@@ -32,7 +32,12 @@ app::ScriptRunner& studioRunner() {
   AppContext& c = ctx();
   if (!c.runner) {
     c.usbDevice = c.svc->usbKeyboard();
-    c.runner = std::make_unique<app::ScriptRunner>(*c.usbDevice);
+    // The runner thread stops a run by itself on HOME and on sleep (decision 0030);
+    // inFocus only reads the state libnx keeps from the last applet message.
+    app::RunnerGuard guard;
+    Services* svc = c.svc;
+    guard.inFocus = [svc] { return svc->inFocus(); };
+    c.runner = std::make_unique<app::ScriptRunner>(*c.usbDevice, std::move(guard));
   }
   return *c.runner;
 }

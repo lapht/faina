@@ -8,6 +8,7 @@
 // its failure path: the last report releases every key.
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -61,9 +62,22 @@ class UnavailableDevice : public KeyboardDevice {
   std::string detail_;
 };
 
+// What the runner thread checks by itself while a run goes on, so a run stops even if
+// the UI thread does not get to it (decision 0030, as the USB spike did). Empty
+// functions: always in focus, steady_clock and time().
+struct RunnerGuard {
+  std::function<bool()> inFocus;            // false: HOME or a system screen
+  std::function<std::uint64_t()> monoMs;    // monotonic clock
+  std::function<std::int64_t()> wallUnix;   // wall clock, seconds
+  // A run stops as Sleep when the wall clock moved this much further than the
+  // monotonic one, or the monotonic one moved this much between two looks (one look
+  // per millisecond; a USB report waits a few hundred milliseconds at most).
+  std::int64_t sleepJumpMs = 3000, sleepGapMs = 3000;
+};
+
 class ScriptRunner {
  public:
-  explicit ScriptRunner(KeyboardDevice& device);
+  explicit ScriptRunner(KeyboardDevice& device, RunnerGuard guard = {});
   ~ScriptRunner();  // stops a run, closes the device, joins the thread
   ScriptRunner(const ScriptRunner&) = delete;
   ScriptRunner& operator=(const ScriptRunner&) = delete;
@@ -78,7 +92,7 @@ class ScriptRunner {
   bool start(const script::Program& program, script::RunPermit permit, const script::RunSummary& summary);
   void pause();
   void resume();
-  void stop();
+  void stop(script::StopReason reason = script::StopReason::User);
 
   struct Snapshot {
     UsbStatus usb;
@@ -98,6 +112,8 @@ class ScriptRunner {
   void loop();
   enum class Cmd { None, Pause, Resume, Stop };
   KeyboardDevice& dev_;
+  RunnerGuard guard_;
+  script::StopReason stopReason_ = script::StopReason::User;
   script::RunGate gate_;
   mutable std::mutex mu_;
   bool quit_ = false, wantOpen_ = false, isOpen_ = false;

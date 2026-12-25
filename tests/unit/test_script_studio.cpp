@@ -333,6 +333,70 @@ TEST(StudioRunner, StopUnplugAndExitLeaveNoKeyDown) {
   }
 }
 
+TEST(StudioRunner, FocusLostAndSleepStopFromTheRunnerThread) {
+  // Decision 0030: the runner stops a run by itself, without the UI thread.
+  auto p = prepare("KEY_WAIT 50\nTYPE abcdefghijklmnop\n");
+  {
+    FakeDevice dev;
+    dev.hostPresent = true;
+    std::atomic<bool> focus{true};
+    RunnerGuard g;
+    g.inFocus = [&] { return focus.load(); };
+    ScriptRunner r(dev, g);
+    r.connect();
+    ASSERT_TRUE(waitFor([&] { return r.snapshot().usb.state == UsbState::Ready; }));
+    ASSERT_TRUE(r.start(p.program, r.confirm(p.summary), p.summary));
+    ASSERT_TRUE(waitFor([&] { return r.snapshot().position >= 2; }));
+    focus = false;  // HOME
+    ASSERT_TRUE(waitFor([&] { return !r.snapshot().running; }));
+    EXPECT_EQ(r.snapshot().reason, script::StopReason::FocusLost);
+    EXPECT_EQ(dev.copy().back(), script::kReleaseAll);
+    EXPECT_FALSE(r.snapshot().keyDown);
+    // Out of focus, a new run is stopped before it types anything.
+    auto before = dev.copy().size();
+    ASSERT_TRUE(r.start(p.program, r.confirm(p.summary), p.summary));
+    ASSERT_TRUE(waitFor([&] { return !r.snapshot().running; }));
+    auto reps = dev.copy();
+    ASSERT_GT(reps.size(), before);
+    for (std::size_t i = before; i < reps.size(); ++i) EXPECT_EQ(reps[i], script::kReleaseAll) << i;  // releases only
+  }
+  for (bool wallJump : {true, false}) {
+    // Sleep: the wall clock jumps ahead of the monotonic one, or the monotonic one jumps.
+    FakeDevice dev;
+    dev.hostPresent = true;
+    std::atomic<std::uint64_t> mono{1000};
+    std::atomic<std::int64_t> wall{1700000000};
+    std::atomic<bool> tickClock{true};
+    RunnerGuard g;
+    g.monoMs = [&] { return tickClock ? mono.fetch_add(1) : mono.load(); };
+    g.wallUnix = [&] { return wall.load(); };
+    ScriptRunner r(dev, g);
+    r.connect();
+    ASSERT_TRUE(waitFor([&] { return r.snapshot().usb.state == UsbState::Ready; }));
+    ASSERT_TRUE(r.start(p.program, r.confirm(p.summary), p.summary));
+    ASSERT_TRUE(waitFor([&] { return r.snapshot().position >= 2; }));
+    if (wallJump) wall += 60;
+    else mono += 60000;
+    ASSERT_TRUE(waitFor([&] { return !r.snapshot().running; }));
+    EXPECT_EQ(r.snapshot().reason, script::StopReason::Sleep) << wallJump;
+    EXPECT_EQ(dev.copy().back(), script::kReleaseAll);
+  }
+  {
+    // The resume hook and the UI pass their own reason; the first stop wins.
+    FakeDevice dev;
+    dev.hostPresent = true;
+    ScriptRunner r(dev);
+    r.connect();
+    ASSERT_TRUE(waitFor([&] { return r.snapshot().usb.state == UsbState::Ready; }));
+    ASSERT_TRUE(r.start(p.program, r.confirm(p.summary), p.summary));
+    ASSERT_TRUE(waitFor([&] { return r.snapshot().position >= 1; }));
+    r.stop(script::StopReason::Sleep);
+    r.stop();
+    ASSERT_TRUE(waitFor([&] { return !r.snapshot().running; }));
+    EXPECT_EQ(r.snapshot().reason, script::StopReason::Sleep);
+  }
+}
+
 TEST(StudioRunner, UnavailableDevice) {
   UnavailableDevice pc("studio.usb.detail.pc");
   ScriptRunner r(pc);

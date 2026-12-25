@@ -53,7 +53,9 @@
     "output_error": "Stopped: the keyboard output failed",
     "disconnected": "Stopped: the computer is gone (cable or USB reset)",
     "exit": "Stopped: Faina is closing",
-    "not_allowed": "Stopped: this run was not confirmed"
+    "not_allowed": "Stopped: this run was not confirmed",
+    "focus_lost": "Stopped: you left Faina (HOME or a system screen)",
+    "sleep": "Stopped: the console was asleep"
   },
   "cli": {
     "usage": "Usage: faina-cli script check FILE | script simulate FILE [--layout ID] | script layouts",

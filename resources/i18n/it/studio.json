@@ -143,7 +143,7 @@
     },
     "detail": {
       "pc": "Su PC Faina non può fare da tastiera USB: usa il simulatore.",
-      "applet": "Avviata dall'album: in questa modalità l'USB potrebbe non essere disponibile. Avvia Faina da un gioco tenendo premuto R (title takeover), poi riprova.",
+      "applet": "Avviata dall'album: in questa modalità non è stato possibile preparare la tastiera USB. Avvia Faina da un gioco tenendo premuto R (title takeover), poi connetti di nuovo.",
       "busy": "Non è stato possibile aprire usb:ds.",
       "setup": "Non è stato possibile registrare la tastiera con usb:ds.",
       "reset": "L'USB è stato reinizializzato (cavo staccato o reset del computer). Di nuovo in attesa di un computer.",
