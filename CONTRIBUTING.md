@@ -51,7 +51,7 @@ another host.
   same code as alpha.2. **The guest test is not verified on hardware** (#94, help
   wanted). The PC UI check under ASan (`app_shots.py --ui-check`) covers back, modals
   and list rebuilds.
-- **0.3 "USB Script Studio" (v0.3.0-alpha.1, pre-release)**: script language and
+- **0.3 "USB Script Studio" (v0.3.0-alpha.2, pre-release)**: script language and
   parser (#17), layouts (#18), engine with simulator and stop (#19), USB output behind
   `KeyboardDevice` with NXHID's `usb:ds` code (#20), editor (#21), library (#22), safety
   rules and the run gate (#23), BadUSB lesson (#24); decisions 0028, 0029. Tested on PC
