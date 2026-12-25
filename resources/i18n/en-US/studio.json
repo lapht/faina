@@ -143,7 +143,7 @@
     },
     "detail": {
       "pc": "On PC Faina cannot act as a USB keyboard: use the simulator.",
-      "applet": "Started from the album: USB may not be available in this mode. Start Faina from a game while holding R (title takeover), then try again.",
+      "applet": "Started from the album: the USB keyboard could not be set up in this mode. Start Faina from a game while holding R (title takeover), then connect again.",
       "busy": "usb:ds could not be opened.",
       "setup": "The keyboard could not be registered with usb:ds.",
       "reset": "USB was reset (cable unplugged or the computer reset it). Waiting for a computer again.",

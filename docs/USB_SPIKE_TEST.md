@@ -8,6 +8,10 @@ screenshots of your desktop.
 
 Steps come in blocks of five. About 30 minutes for both computers.
 
+> **Result of usb-spike-1 (2026-12-25):** blocks 0-4 passed with a Mac; the log was not
+> found (fixed in the source since: decision 0030). Block 5 (Windows or Linux) was not
+> run: **not verified**, see [#104](https://github.com/lapht/faina/issues/104) to help.
+
 The only text the spike types is `faina usb test 123`, with no Enter, and only after
 you press A and a 3-second countdown. Any button stops it.
 

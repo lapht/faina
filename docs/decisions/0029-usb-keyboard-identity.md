@@ -22,3 +22,5 @@ it too). The spike (#16) tests the same code first on hardware.
 **Consequences.** Until the spike results arrive (#16) nothing about USB is verified on
 a console. If the spike fails, the studio ships with the editor and the simulator only,
 and the send screen says USB is not available.
+
+**Update.** The spike result and what #20 changed after it are in decision 0030.

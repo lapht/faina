@@ -14,7 +14,7 @@ cmake --preset fuzz && cmake --build --preset fuzz                        # clan
 cmake --preset app && cmake --build --preset app                          # the app on PC (X11/GL dev packages)
 python3 tools/app_shots.py build/app/app/faina shots                      # screenshots of every screen, EN+IT (Xvfb)
 cmake --preset app-asan && cmake --build --preset app-asan                # the app on PC with ASan + UBSan
-python3 tools/app_shots.py build/app-asan/app/faina out --ui-check         # back/modals/rebuilds, focus checked (#92)
+python3 tools/app_shots.py build/app-asan/app/faina out --ui-check         # back/modals/rebuilds (#92), studio by buttons and touch (#21; xdotool)
 python3 tools/check_fonts.py --repo                                       # no proprietary fonts anywhere
 python3 tools/check_i18n.py                                               # translations
 python3 tools/check_tokens.py                                             # brand colours
@@ -107,8 +107,9 @@ owns or may test; built-in examples only type harmless text into an editor (no p
 that download, hide, disable protections, steal data or persist); simulation first, a
 confirmation for every USB run through `RunGate`/`RunPermit`, never a start on cable,
 app start or file open, any button stops (decisions 0028, 0029). Never call custom
-scripts safe or a sandbox. USB sending is not verified on a console until the
-maintainer says so (#16).
+scripts safe or a sandbox. The USB spike (#16, decision 0030) proved sending feasible
+with a macOS host only: Windows and Linux are "not verified" (#104) everywhere, and the
+app's USB sending is not verified until the maintainer runs CONSOLE_TEST section 13.
 
 ## State
 

@@ -190,7 +190,11 @@ static void draw(const Spike *s) {
     char code[48];
     format_rc(code, sizeof(code), s->last_rc);
     printf("Last code:    %s\n", R_SUCCEEDED(s->last_rc) ? "none" : code);
-    printf("Log:          %s\n\n", s->log_ok ? SPIKE_LOG_PATH : "NOT WRITTEN (SD card not writable)");
+    if (s->log_ok)
+        printf("Log:          %s (%lu lines on the card%s)\n\n", SPIKE_LOG_PATH, spike_log_lines(),
+               spike_log_failures() ? ", SOME WRITES FAILED" : "");
+    else
+        printf("Log:          NOT WRITTEN (%s)\n\n", spike_log_open_error());
     printf("Line:         \"%s\" (no Enter)\n", TYPER_LINE);
     printf("Speed:        %s\n\n", s->slow ? "slow (about 11 s for the line)" : "normal (under 1 s)");
 

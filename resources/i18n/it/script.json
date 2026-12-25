@@ -53,7 +53,9 @@
     "output_error": "Fermato: l'uscita tastiera non ha funzionato",
     "disconnected": "Fermato: il computer non c'è più (cavo o reset USB)",
     "exit": "Fermato: Faina si sta chiudendo",
-    "not_allowed": "Fermato: questa esecuzione non era confermata"
+    "not_allowed": "Fermato: questa esecuzione non era confermata",
+    "focus_lost": "Fermato: sei uscito da Faina (HOME o una schermata di sistema)",
+    "sleep": "Fermato: la console era in standby"
   },
   "cli": {
     "usage": "Uso: faina-cli script check FILE | script simulate FILE [--layout ID] | script layouts",

@@ -9,9 +9,11 @@ scans them and visits each screen, then converts the frames to PNG.
 Usage: tools/app_shots.py build/app/app/faina OUT_DIR [--locale en-US|it ...] [--lessons | --ui-check]
 
 --ui-check runs FAINA_UI_CHECK instead: back, modals and list rebuilds on the case
-log, trust ledger and guest test, checking the focus after each step (no screenshots).
-Use it with the app-asan preset: a dangling focus is a heap-use-after-free there.
-Needs: Xvfb and Mesa (software OpenGL). Talks only to 127.0.0.1.
+log, trust ledger, guest test and USB Studio, checking the focus after each step (no
+screenshots), and a ten-line script written, checked and simulated in the studio with
+buttons only and with touch only (#21; taps, swipes and text through xdotool). Use it
+with the app-asan preset: a dangling focus is a heap-use-after-free there.
+Needs: Xvfb, Mesa (software OpenGL) and xdotool. Talks only to 127.0.0.1.
 """
 import argparse
 import os
@@ -252,7 +254,7 @@ def main():
             if shutil.which("dbus-run-session"):  # borealis asks the session bus for a screensaver inhibitor
                 cmd = ["dbus-run-session", "--"] + cmd
             p = subprocess.run(cmd, env=env, cwd=os.path.dirname(os.path.abspath(args.app)),
-                               capture_output=True, text=True, timeout=240)
+                               capture_output=True, text=True, timeout=480 if args.ui_check else 240)
             if "TOUR DONE" not in p.stdout or (args.ui_check and "UI CHECK PASSED" not in p.stdout):
                 print(p.stdout[-3000:], p.stderr[-20000:], file=sys.stderr)
                 failed = True

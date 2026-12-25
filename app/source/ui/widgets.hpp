@@ -97,6 +97,7 @@ class Row : public brls::Box {
   }
   void setOnFocus(std::function<void()> fn) { onFocus_ = std::move(fn); }
   void setTitle(const std::string& t);
+  std::string title() const { return title_->getFullText(); }
   void setSubtitle(const std::string& s);
   void setRight(brls::View* v);
   void setIcon(const std::string& icon);

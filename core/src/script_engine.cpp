@@ -197,6 +197,8 @@ const char* stopReasonId(StopReason r) {
     case StopReason::Disconnected: return "disconnected";
     case StopReason::Exit: return "exit";
     case StopReason::NotAllowed: return "not_allowed";
+    case StopReason::FocusLost: return "focus_lost";
+    case StopReason::Sleep: return "sleep";
   }
   return "none";
 }

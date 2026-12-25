@@ -67,7 +67,7 @@ int main(int argc, char* argv[]) {
   // Sleep invalidates sockets: stop a running scan, it can be started again.
   c.svc->setResumeHandler([] {
     if (ctx().scan && ctx().scan->running()) ctx().scan->stop(app::ScanSession::StopReason::Suspended);
-    if (ctx().runner) ctx().runner->stop();  // a USB run never goes on after sleep
+    if (ctx().runner) ctx().runner->stop(script::StopReason::Sleep);  // a run never goes on after sleep
   });
 
   pushRoot();

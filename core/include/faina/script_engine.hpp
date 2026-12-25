@@ -75,7 +75,9 @@ class SimulatorOutput : public KeyboardOutput {
 };
 
 enum class PlayerState { Ready, Running, Paused, Finished, Stopped, Failed };
-enum class StopReason { None, User, OutputError, Disconnected, Exit, NotAllowed };
+// FocusLost: HOME or a system screen took the focus; Sleep: the console slept (both
+// found by the app's runner thread, #20, decision 0030).
+enum class StopReason { None, User, OutputError, Disconnected, Exit, NotAllowed, FocusLost, Sleep };
 const char* stopReasonId(StopReason r);  // "user", "output_error", ...
 
 // Plays a program step by step against a clock in milliseconds supplied by the caller

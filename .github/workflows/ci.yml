@@ -94,8 +94,9 @@ jobs:
           if-no-files-found: error
 
   # The app under ASan + UBSan, driven with button presses: back, modals and list
-  # rebuilds on the case log, trust ledger and guest test, with a focus check after
-  # each step (#92). A dangling focus is a heap-use-after-free here.
+  # rebuilds on the case log, trust ledger, guest test and studio, with a focus check
+  # after each step (#92). A dangling focus is a heap-use-after-free here. Then a
+  # ten-line script written and simulated with buttons only and touch only (#21).
   app-ui-check:
     name: App UI check (ASan)
     runs-on: ubuntu-24.04
@@ -107,10 +108,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev \
-            libgl1-mesa-dev libgl1-mesa-dri libxkbcommon-dev libdbus-1-dev dbus xvfb fonts-dejavu-core
+            libgl1-mesa-dev libgl1-mesa-dri libxkbcommon-dev libdbus-1-dev dbus xvfb xdotool fonts-dejavu-core
       - run: cmake --preset app-asan
       - run: cmake --build --preset app-asan
-      - name: Back, modals and rebuilds (English, Italian)
+      - name: Back, modals, rebuilds, studio by buttons and by touch (English, Italian)
         run: python3 tools/app_shots.py build/app-asan/app/faina ui-check --ui-check
 
   checks:

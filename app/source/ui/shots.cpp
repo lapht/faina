@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -18,8 +19,11 @@
 #include "faina/app/lesson.hpp"
 #include "faina/app/guest_test.hpp"
 #include "faina/app/script_studio.hpp"
+#include "faina/app/storage.hpp"
 #include "faina/app/trust_ledger.hpp"
 #include "faina/report.hpp"
+#include "faina/script.hpp"
+#include "faina/text.hpp"
 #include "ui/app_state.hpp"
 #include "ui/screens.hpp"
 #include "ui/widgets.hpp"
@@ -521,7 +525,271 @@ void studioSteps(std::vector<Step>& s) {
   s.push_back(act("studio: back home", [] { press(B::BUTTON_B); }, 900));
 }
 
-// FAINA_UI_CHECK=all|cases|trust|guest (comma-separated).
+// ---- #21: a ten-line script written, checked and simulated, buttons only or touch only.
+// Touch is a real pointer click on the Xvfb window (xdotool), which borealis handles with
+// the same tap recognisers as the touch screen. Text goes through the borealis text
+// dialog (typed with xdotool, confirmed with Enter): on a console that is the system
+// keyboard, which has its own touch and button input.
+
+std::string g_window;  // X window id of the app
+
+bool xdo(const std::string& args) {
+  if (g_window.empty()) {
+    if (std::FILE* p = popen("xdotool search --name '^Faina$' 2>/dev/null | head -n1", "r")) {
+      char buf[64] = {};
+      if (std::fgets(buf, sizeof buf, p)) g_window = buf;
+      pclose(p);
+      while (!g_window.empty() && (g_window.back() == '\n' || g_window.back() == ' ')) g_window.pop_back();
+    }
+  }
+  if (g_window.empty()) return false;
+  std::string cmd = "xdotool " + args;
+  for (std::size_t at; (at = cmd.find("%W")) != std::string::npos;) cmd.replace(at, 2, g_window);
+  return std::system(cmd.c_str()) == 0;
+}
+
+void uiFail(const std::string& where, const std::string& why) {
+  ++g_uiFailures;
+  std::printf("UI CHECK FAIL %s: %s\n", where.c_str(), why.c_str());
+  std::fflush(stdout);
+}
+
+void uiOk(const std::string& where) {
+  std::printf("UI CHECK ok %s\n", where.c_str());
+  std::fflush(stdout);
+}
+
+Row* rowTitled(const std::string& title) {
+  for (Row* r : topRows())
+    if (r->title() == title) return r;
+  return nullptr;
+}
+
+// A label with exactly this text in the top activity (hint bar included).
+brls::View* labelWithText(brls::View* v, const std::string& text) {
+  if (auto* l = dynamic_cast<brls::Label*>(v)) return l->getFullText() == text ? v : nullptr;
+  if (auto* sf = dynamic_cast<brls::ScrollingFrame*>(v)) {
+    auto* c = ScrollerContent::of(sf);
+    return c ? labelWithText(c, text) : nullptr;
+  }
+  if (auto* b = dynamic_cast<brls::Box*>(v))
+    for (auto* c : b->getChildren())
+      if (auto* f = labelWithText(c, text)) return f;
+  return nullptr;
+}
+
+brls::View* topLabel(const std::string& text) {
+  auto* a = topActivity();
+  return a ? labelWithText(a->getContentView(), text) : nullptr;
+}
+
+// Press at the centre of a view; the release comes with the next step, a few frames
+// later, as a finger would (a click within one frame could be missed).
+void touchDown(const std::string& where, brls::View* v) {
+  if (!v) return uiFail(where, "nothing to touch");
+  int x = static_cast<int>(v->getX() + v->getWidth() / 2), y = static_cast<int>(v->getY() + v->getHeight() / 2);
+  if (!xdo("mousemove --window %W " + std::to_string(x) + " " + std::to_string(y) + " mousedown 1"))
+    uiFail(where, "xdotool missing or no window");
+}
+
+void addTouch(std::vector<Step>& s, const std::string& where, std::function<brls::View*()> target, int waitMs = 700) {
+  s.push_back(act(where, [where, target] { touchDown(where, target()); }, 150));
+  s.push_back({"", [] { xdo("mouseup 1"); }, waitMs, nullptr});
+}
+
+// The part of the screen between the header and the hint bar.
+bool onScreen(brls::View* v) {
+  float y = v->getY() + v->getHeight() / 2;
+  return y > 100 && y < 630;
+}
+
+// A finger drag on the list (left pane) that brings a row into view, up or down: up to
+// four swipes, each only if the row is still not visible.
+void addScrollTo(std::vector<Step>& s, std::function<brls::View*()> target) {
+  auto dir = std::make_shared<int>(0);  // -1: drag up (row below), +1: drag down (row above)
+  for (int i = 0; i < 4; ++i) {
+    s.push_back({"", [dir, target] {
+                   brls::View* v = target();
+                   *dir = !v || onScreen(v) ? 0 : (v->getY() > 300 ? -1 : 1);
+                   if (*dir) xdo("mousemove --window %W 300 " + std::string(*dir < 0 ? "560" : "180") + " mousedown 1");
+                 }, 0, nullptr});
+    for (int d : {80, 180, 280, 360}) {
+      auto at = std::make_shared<long long>(0);
+      s.push_back({"", [dir, d, at] {
+                     if (*dir) xdo("mousemove --window %W 300 " + std::to_string(*dir < 0 ? 560 - d : 180 + d));
+                     *at = nowMs();
+                   }, 0, [dir, at] { return !*dir || nowMs() - *at >= 40; }});
+    }
+    // Waits for the scroll to settle only after a swipe.
+    auto upAt = std::make_shared<long long>(0);
+    s.push_back({"", [dir, upAt] {
+                   if (*dir) xdo("mouseup 1");
+                   *upAt = nowMs();
+                 }, 0, [dir, upAt] { return !*dir || nowMs() - *upAt >= 900; }});
+  }
+}
+
+// Controller: focus the row (as the D-pad would) and press A. Touch: tap it, after
+// scrolling it into view if needed.
+void addRowAction(std::vector<Step>& s, bool touch, const std::string& where, std::function<std::string()> title, int waitMs = 700) {
+  if (touch) {
+    auto target = [title] { return static_cast<brls::View*>(rowTitled(title())); };
+    addScrollTo(s, target);
+    addTouch(s, where, [where, target] {
+      brls::View* v = target();
+      if (v && !onScreen(v)) uiFail(where, "row still off screen");
+      return v;
+    }, waitMs);
+    return;
+  }
+  s.push_back(act(where, [where, title] {
+    Row* r = rowTitled(title());
+    if (!r) return uiFail(where, "no row '" + title() + "'");
+    brls::Application::giveFocus(r);
+    press(B::BUTTON_A);
+  }, waitMs));
+}
+
+// Touch: OK in the dialog is tapped. Buttons: Enter, which borealis maps to A.
+void addText(std::vector<Step>& s, bool touch, const std::string& where, const std::string& text) {
+  s.push_back(act(where, [where, text] {
+    if (!xdo("mousemove --window %W 640 60 type --delay 30 '" + text + "'")) uiFail(where, "xdotool missing or no window");
+  }, 300 + 40 * static_cast<int>(text.size())));
+  if (touch) addTouch(s, where + " (tap OK)", [] {
+      brls::View* l = topLabel(brls::getStr("hints/ok"));
+      return l ? l->getParent() : nullptr;
+    }, 900);
+  else s.push_back({"", [] { xdo("key Return"); }, 900, nullptr});
+}
+
+// One line from the palette: the palette entry, then (for a menu) the value, or a text.
+struct PaletteLine {
+  std::string entry, value, text;
+};
+
+void studioWriteSteps(std::vector<Step>& s, bool touch) {
+  const std::string mode = touch ? "touch" : "buttons";
+  const std::string name = touch ? "ten-touch" : "ten-buttons";
+  auto w = [mode](const std::string& what) { return "write (" + mode + "): " + what; };
+  auto below = std::make_shared<std::string>();
+  s.push_back(act(w("studio"), [below] {
+    if (auto* sc = dynamic_cast<Screen*>(topActivity())) *below = sc->screenTitle();
+    pushStudio();
+  }, 900));
+  addRowAction(s, touch, w("new script"), [] { return tr("studio.new"); }, 900);
+  addText(s, touch, w("name"), name);
+  auto editor = [name](const std::string& where) -> Step {
+    return {"", [where, name] { checkFocus(where, Top::Screen, name + ".txt"); }, 100, nullptr};
+  };
+  s.push_back(editor(w("editor opened")));
+  // The new script has 2 lines (a comment and TYPE Hello); 8 more make 10.
+  std::vector<PaletteLine> add = {
+      {"studio.palette.press", "ENTER", ""},     {"studio.palette.wait", "WAIT 500", ""},
+      {"studio.palette.type", "", "faina ten lines"}, {"studio.palette.key_wait", "KEY_WAIT 20", ""},
+      {"studio.palette.press", "TAB", ""},       {"studio.palette.repeat", "REPEAT 2", ""},
+      {"studio.palette.comment", "", "done"},    {"studio.palette.wait", "WAIT 250", ""},
+  };
+  bool first = true;
+  for (const auto& l : add) {
+    std::string what = w("add " + (l.value.empty() ? tr(l.entry) : l.value));
+    if (first && !touch) {
+      // X adds the line where the focus is: on "Add a line at the end" that is the end.
+      s.push_back(act(what + " (X)", [] {
+        if (Row* r = rowTitled(tr("studio.edit.add_end"))) brls::Application::giveFocus(r);
+        press(B::BUTTON_X);
+      }, 600));
+    } else if (first) {
+      addTouch(s, what + " (tap the X hint)", [] {
+        brls::View* l = topLabel(tr("studio.edit.add"));
+        return l ? l->getParent() : nullptr;
+      }, 600);
+    } else {
+      addRowAction(s, touch, what, [] { return tr("studio.edit.add_end"); }, 600);
+    }
+    first = false;
+    s.push_back(checkModal(what + ": palette"));
+    addRowAction(s, touch, what + ": entry", [l] { return tr(l.entry); }, 600);
+    if (!l.value.empty()) addRowAction(s, touch, what + ": value", [l] { return l.value; }, 700);
+    else addText(s, touch, what + ": text", l.text);
+  }
+  s.push_back({"", [w, name] {
+                 std::string where = w("ten lines saved, no errors");
+                 auto text = app::readFile(app::joinPath(app::scriptsDir(ctx().dataDir), name + ".txt"));
+                 if (!text) return uiFail(where, "file not saved");
+                 auto lines = splitLines(*text, 1000);
+                 while (!lines.empty() && lines.back().empty()) lines.pop_back();
+                 auto parsed = script::parse(*text);
+                 if (lines.size() != 10) return uiFail(where, std::to_string(lines.size()) + " lines:\n" + *text);
+                 if (!parsed.ok()) return uiFail(where, "parse errors:\n" + *text);
+                 if (text->find("PRESS ENTER\nWAIT 500\nTYPE faina ten lines\n") == std::string::npos) {
+                   std::string flat = *text;
+                   std::replace(flat.begin(), flat.end(), '\n', '|');
+                   return uiFail(where, "lines out of order: " + flat);
+                 }
+                 uiOk(where);
+               }, 100, nullptr});
+  s.push_back(editor(w("editor after adding")));
+  addRowAction(s, touch, w("simulate"), [] { return tr("studio.simulate"); }, 900);
+  s.push_back(check(w("simulate opened"), "studio.sim.title"));
+  if (touch) addTouch(s, w("to the end (tap the R hint)"), [] {
+      brls::View* l = topLabel(tr("studio.sim.to_end"));
+      return l ? l->getParent() : nullptr;
+    }, 900);
+  else s.push_back(act(w("to the end (R)"), [] { press(B::BUTTON_RB); }, 900));
+  s.push_back({"", [w] {
+                 std::string where = w("simulated to the end");
+                 if (!topLabel(tr("studio.sim.finished"))) return uiFail(where, "not finished");
+                 uiOk(where);
+               }, 100, nullptr});
+  if (touch) {
+    for (int i = 0; i < 3; ++i)
+      addTouch(s, w("back (tap the B hint) " + std::to_string(i + 1)), [] {
+        brls::View* l = topLabel(tr("app.nav.back"));
+        return l ? l->getParent() : nullptr;
+      }, 900);
+  } else {
+    for (int i = 0; i < 3; ++i) s.push_back(act(w("back (B) " + std::to_string(i + 1)), [] { press(B::BUTTON_B); }, 900));
+  }
+  s.push_back({"", [w, below] { checkFocus(w("back where it started"), Top::Screen, *below); }, 100, nullptr});
+}
+
+// #21: an oversized and a corrupted (binary) file open as an error or as flagged
+// lines, never as a crash.
+void studioBadFileSteps(std::vector<Step>& s) {
+  s.push_back(act("bad files: write", [] {
+    std::string dir = app::scriptsDir(ctx().dataDir);
+    app::ensureDir(dir);
+    app::writeFileAtomic(app::joinPath(dir, "huge.txt"), std::string(70 * 1024, 'a'));
+    std::string bin;
+    for (int i = 0; i < 4096; ++i) bin.push_back(static_cast<char>((i * 37 + 11) & 0xff));
+    app::writeFileAtomic(app::joinPath(dir, "binary.txt"), bin);
+    pushStudio();
+  }, 900));
+  for (std::string name : {"huge.txt", "binary.txt"}) {
+    s.push_back(act("bad files: open " + name, [name] {
+      Row* r = rowTitled(name);
+      if (!r) return uiFail("bad files: " + name, "not listed");
+      brls::Application::giveFocus(r);
+      press(B::BUTTON_A);
+    }, 900));
+    s.push_back({"", [name] { checkFocus("bad files: " + name + " opened", Top::Screen, name); }, 100, nullptr});
+    s.push_back({"", [name] {
+                   std::string where = "bad files: " + name + " shows an error";
+                   bool flagged = false;
+                   for (Row* r : topRows())
+                     if (r->title().find("   ") != std::string::npos) flagged = true;  // line rows: "N   text"
+                   auto* a = topActivity();
+                   bool note = a && labelWithText(a->getContentView(), tr("studio.error.too_big", {{"max_kib", "64"}}));
+                   if (name == "huge.txt" ? !note : !flagged) return uiFail(where, "no error shown");
+                   uiOk(where);
+                 }, 100, nullptr});
+    s.push_back(act("bad files: back", [] { press(B::BUTTON_B); }, 900));
+  }
+  s.push_back(check("bad files: studio again", "studio.title"));
+  s.push_back(act("bad files: back home", [] { press(B::BUTTON_B); }, 900));
+}
+
+// FAINA_UI_CHECK=all|cases|trust|guest|studio|write (comma-separated).
 std::vector<Step> uiCheckSteps(const std::string& which) {
   auto wants = [&](const char* name) { return which == "1" || which == "all" || which.find(name) != std::string::npos; };
   std::vector<Step> s = {
@@ -539,6 +807,11 @@ std::vector<Step> uiCheckSteps(const std::string& which) {
   if (wants("trust")) trustSteps(s);
   if (wants("guest")) guestSteps(s);
   if (wants("studio")) studioSteps(s);
+  if (wants("write")) {
+    studioBadFileSteps(s);
+    studioWriteSteps(s, false);
+    studioWriteSteps(s, true);
+  }
   s.push_back({"", [] {
                  std::printf(g_uiFailures ? "UI CHECK FAILED %d\n" : "UI CHECK PASSED\n", g_uiFailures);
                  std::fflush(stdout);
