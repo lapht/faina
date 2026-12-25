@@ -1,9 +1,10 @@
 # Console test
 
 **Versions to test: [v0.2.0](https://github.com/lapht/faina/releases/tag/v0.2.0)
-(stable) and the pre-release [v0.3.0-alpha.1](https://github.com/lapht/faina/releases/tag/v0.3.0-alpha.1)
-(USB Studio, section 13, [#102](https://github.com/lapht/faina/issues/102); USB first
-with the [spike](USB_SPIKE_TEST.md), [#16](https://github.com/lapht/faina/issues/16)).**
+(stable) and the pre-release [v0.3.0-alpha.2](https://github.com/lapht/faina/releases/tag/v0.3.0-alpha.2)
+(USB Studio, section 13, [#102](https://github.com/lapht/faina/issues/102)).**
+The [USB spike](USB_SPIKE_TEST.md) passed with a Mac on 2026-12-25 (#16, decision 0030);
+Windows and Linux are not verified ([#104](https://github.com/lapht/faina/issues/104)).
 Results of an older version are not comparable: download the one you test.
 A guest Wi-Fi tester is especially welcome: section 11e is the only part never run on a
 console ([#94](https://github.com/lapht/faina/issues/94)).
@@ -276,17 +277,19 @@ If 12.5 still finds no certificate, the exported report (`reports/scan-*.json`, 
 private) has `tls[].certificate.error_detail` and `certificate_attempts`: copy only those
 two values into the issue.
 
-## 13. USB Studio (v0.3.0-alpha.1, about 35 min)
+## 13. USB Studio (v0.3.0-alpha.2, about 40 min)
 
-Record the results in [#16](https://github.com/lapht/faina/issues/16) for USB (13c-13e)
-and in [#102](https://github.com/lapht/faina/issues/102) for the rest (no computer names, serial numbers or
-screenshots of your desktop). Everything here builds for Switch and is tested on PC
-only; **sending over USB is not verified on a console**. Run the USB spike
-([`USB_SPIKE_TEST.md`](USB_SPIKE_TEST.md)) first if you have not: if the spike fails,
-skip 13c-13e and note it.
+Record the results in [#102](https://github.com/lapht/faina/issues/102) (no computer
+names, serial numbers or screenshots of your desktop). The studio builds for Switch and
+is tested on PC only. The USB spike passed with a Mac (decision 0030), so sending is
+feasible; **the app's sending is not verified on a console yet**, and Windows and Linux
+are not verified at all ([#104](https://github.com/lapht/faina/issues/104)). A Mac is
+enough for this section; if you also have Windows or Linux, repeat 13.16-13.20 there
+and write the results in #104.
 
 You need a computer with a text editor open (TextEdit in plain text, Notepad, gedit), a
-USB-C **data** cable, and nothing else plugged into the console.
+USB-C **data** cable, and nothing else plugged into the console. Note the macOS version
+(Apple menu, About This Mac) and whether Keyboard Setup Assistant appears at 13.12.
 
 ### 13a. Library and simulator, no cable (8 min)
 
@@ -313,7 +316,7 @@ USB-C **data** cable, and nothing else plugged into the console.
 | # | Do | Expected | OK |
 |---|---|---|---|
 | 13.11 | With the cable plugged into the computer, open an example and **Send to a computer (USB)** | "USB keyboard: off": nothing opens, nothing is typed by connecting the cable | [ ] |
-| 13.12 | **Connect** | "Waiting for a computer", then "Keyboard ready" and "Recognised by the computer in N ms": **note N** | [ ] |
+| 13.12 | **Connect** | "Waiting for a computer", then "Keyboard ready" and "Recognised by the computer in N ms": **note N** (the spike took 413 ms). If Keyboard Setup Assistant opens on the Mac, Quit it and note it | [ ] |
 | 13.13 | A (Run this script) **before** simulating it | "Simulate this script to the end with this layout first"; nothing is typed | [ ] |
 | 13.14 | Back, Simulate it to the end (R), back, Send, Connect, Run | A confirmation with lines, seconds and layout; **Cancel** is selected | [ ] |
 | 13.15 | Press A once (Cancel) | Nothing is typed | [ ] |
@@ -325,7 +328,7 @@ USB-C **data** cable, and nothing else plugged into the console.
 | 13.16 | Click into the editor on the computer; Run, move to **Type it now**, A | The text of the example appears once, as simulated; "The run is complete. No key is held down." | [ ] |
 | 13.17 | Run **Speed gives a script away**; press **any button** (try X or +) in the middle | It stops at once ("Stopped by you"); no character repeats on the computer | [ ] |
 | 13.18 | Run it again and **tap STOP** on the screen | Stops at once | [ ] |
-| 13.19 | Run it again and press **HOME** in the middle; come back | Stopped; nothing repeats on the computer while you are in HOME | [ ] |
+| 13.19 | Run it again and press **HOME** in the middle; wait 5 s; come back | "Stopped: you left Faina (HOME or a system screen)"; nothing repeats on the computer while you are in HOME | [ ] |
 | 13.20 | Run it again and **unplug the cable** in the middle | "Stopped: the computer is gone"; nothing repeats; plug in again: "Keyboard ready" again | [ ] |
 
 ### 13e. Custom script, sleep, exit (6 min)
@@ -334,9 +337,22 @@ USB-C **data** cable, and nothing else plugged into the console.
 |---|---|---|---|
 | 13.21 | Your own script from 13.7 (only harmless text): simulate, Send, Connect, Run | First an explanation of custom scripts ("I understand"), then the confirmation; the text is typed | [ ] |
 | 13.22 | Run again: the explanation does not come back, the confirmation does | As described | [ ] |
-| 13.23 | Run the speed example and press the **power button** (sleep); wake after 10 s | Stopped; nothing repeats on the computer | [ ] |
+| 13.23 | Run the speed example and press the **power button** (sleep); wake after 10 s | "Stopped: the console was asleep" (or "Stopped: you left Faina", note which); nothing repeats on the computer | [ ] |
 | 13.24 | "Keyboard ready", then leave the screen with B | The computer loses the keyboard (it disappears from the system) | [ ] |
-| 13.25 | Start from the **album**, try 13.12 | Note what it shows: "Keyboard ready", or a message about the launch mode with a code | [ ] |
+| 13.25 | Send, Connect, "Keyboard ready"; close Faina (HOME, X) | The computer loses the keyboard; its own keyboard works normally; nothing repeats | [ ] |
+
+### 13f. Started from the album (5 min)
+
+In the spike the album worked too (no log). Here the app is checked in that mode.
+Start Faina from the **album** (not from a game), cable connected.
+
+| # | Do | Expected | OK |
+|---|---|---|---|
+| 13.26 | USB Studio, an example, Simulate to the end, Send, **Connect** | "Keyboard ready" and N ms (**note N**); or "Started from the album: the USB keyboard could not be set up" with a code: **note the code** and skip to the end | [ ] |
+| 13.27 | Run, **Type it now** | The text appears once, as simulated | [ ] |
+| 13.28 | Run the speed example; press **any button** in the middle | "Stopped by you"; nothing repeats | [ ] |
+| 13.29 | Run it again and press **HOME** in the middle; wait 5 s; come back | Note what it shows; **nothing may repeat on the computer** (in the album the console may pause Faina behind HOME: if a key repeats, unplug the cable and write it in #102 as a bug) | [ ] |
+| 13.30 | Leave the screen with B, then close Faina | The computer loses the keyboard; nothing repeats | [ ] |
 
 Then copy `sdmc:/switch/faina/scripts/` to the computer: the scripts are plain text
 files. Settings, **Delete my data** removes them too.

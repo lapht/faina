@@ -23,12 +23,14 @@
 > ([#80](https://github.com/lapht/faina/issues/80)). Other consoles and firmware
 > versions are untested. The network engine and `faina-cli` work on PC.
 >
-> **Pre-release: v0.3.0-alpha.1 "USB Script Studio"** adds scripts that the console
+> **Pre-release: v0.3.0-alpha.2 "USB Script Studio"** adds scripts that the console
 > types on a computer as a USB keyboard: an editor, a simulator, layouts (English US,
-> Italian), Safe Lab examples and a lesson on BadUSB. It builds for Switch and is tested
-> on PC only; **sending over USB is not verified on a console** (USB spike
-> [#16](https://github.com/lapht/faina/issues/16), console test
-> [#102](https://github.com/lapht/faina/issues/102)).
+> Italian), Safe Lab examples and a lesson on BadUSB. A separate test build showed on a
+> Switch Lite that the console can type on a **Mac** as a USB keyboard and stop without
+> leaving a key pressed ([#16](https://github.com/lapht/faina/issues/16)); **Windows and
+> Linux are not verified** ([#104](https://github.com/lapht/faina/issues/104), help
+> wanted). The studio itself builds for Switch and is tested on PC only; its console
+> test is [#102](https://github.com/lapht/faina/issues/102).
 
 **Website: [lapht.github.io/faina](https://lapht.github.io/faina/)** ·
 [Download](https://lapht.github.io/faina/download/) ·
@@ -97,7 +99,7 @@ New in 0.2 (tested on one console, except the guest test):
 | Guest Wi-Fi isolation | guided experiment across two networks; survives sleep and closing the app; no SSID saved. **Not verified on hardware**: help welcome in #94 |
 | Trust ledger | follow TLS identities and see what changed: renewed, new key, new issuer, now self-signed |
 
-New in 0.3 (pre-release; tested on PC only, USB not verified on a console):
+New in 0.3 (pre-release; tested on PC only; USB sending shown feasible with a Mac by the spike, Windows and Linux not verified):
 
 | Area | Details |
 |---|---|

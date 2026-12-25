@@ -2,8 +2,14 @@
 
 **A separate test build, not the Faina app and not a Faina release.** It answers one
 question for 0.3 "USB Script Studio": can a homebrew app on a Switch Lite act as a USB
-keyboard for a computer? Nothing here is verified on a console yet: it builds for
-Switch, and its key sequence is tested on PC.
+keyboard for a computer?
+
+**Result (2026-12-25):** yes, on a Switch Lite (firmware 20.0.1, Atmosphère 1.9.0)
+**with a Mac**: blocks 0-4 of the test card passed, no key stayed pressed, enumeration
+413 ms; started from the album it worked too (observed, no log). **Windows and Linux are
+not verified** ([#104](https://github.com/lapht/faina/issues/104), help wanted). The log
+file was not found on the card; the source now syncs it after every line (decision
+0030). This build is not updated: the app (v0.3.0-alpha.2) is what to test now.
 
 The stable Faina is [v0.2.0](https://github.com/lapht/faina/releases/tag/v0.2.0).
 

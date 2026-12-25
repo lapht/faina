@@ -6,6 +6,33 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- **USB spike result** (#16, decision 0030): sending keys over USB is feasible. The
+  maintainer ran usb-spike-1 on a Switch Lite (firmware 20.0.1, Atmosphère 1.9.0) with
+  a Mac: it typed its line, and stop by button, HOME, exit, unplugged cable, console
+  standby and Mac sleep left no key pressed; enumeration 413 ms. Started from the album
+  it worked too (observed, no log). **Only verified with a macOS host; Windows and
+  Linux are not verified** (#104, help wanted).
+- USB Studio (#20): the runner thread now stops a run by itself when Faina loses the
+  focus (HOME or a system screen) or the console sleeps (a clock jump), as the spike
+  did, instead of waiting for the UI thread or the resume hook. New stop reasons
+  "Stopped: you left Faina" and "Stopped: the console was asleep".
+- The album message on the send screen appears only when the USB keyboard could not be
+  set up; starting from the album is not refused.
+
+### Tests
+- The PC UI check (`app_shots.py --ui-check`, CI job "App UI check (ASan)") now writes
+  a ten-line script in the studio, checks and simulates it to the end twice at
+  1280x720: with buttons only, and with touch only (real taps and swipes on the window,
+  text through the on-screen dialog), in English and Italian (#21). An oversized and a
+  binary file open as an error, not a crash.
+- Runner tests for focus loss, both kinds of clock jump and the stop reason.
+
+### Fixed
+- USB spike: the log is synced to the card after every line (`fsync`; libnx `fflush`
+  alone does not flush the file), and the screen shows how many lines are on the card.
+  The app was not affected: its files were already synced.
+
 ## [0.3.0-alpha.1] - 2026-12-24
 
 First pre-release of 0.3 "USB Script Studio": write, check and simulate keyboard
