@@ -12,7 +12,12 @@
 // spike still runs and says so on screen.
 bool spike_log_open(void);
 void spike_log_close(void);
-// printf-style line, prefixed with the milliseconds since start; flushed at once so a
-// crash or a pulled cable keeps every line written before it.
+// printf-style line, prefixed with the milliseconds since start; flushed and synced to
+// the card at once (fsync), so a crash or a power-off keeps every line written before it.
 void spike_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 uint64_t spike_ms(void);
+// Lines synced to the card, lines whose write or sync failed, and why the log could not
+// be opened ("" if it was): shown on screen, so a missing log is noticed during the test.
+unsigned long spike_log_lines(void);
+unsigned long spike_log_failures(void);
+const char *spike_log_open_error(void);

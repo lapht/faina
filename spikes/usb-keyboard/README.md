@@ -1,5 +1,8 @@
 # Faina USB spike (#16)
 
+**Result (2026-12-25, decision 0030):** sending is feasible. Run on a Switch Lite with a
+Mac (blocks 0-4 of the test card); **Windows and Linux are not verified** (#104).
+
 A separate test build that answers one question: can a homebrew app on a Switch Lite
 act as a USB keyboard for a computer? It is **not part of the Faina app** and is never
 in its releases. Everything in 0.3 that sends keys over USB (#20) depends on the result.
@@ -13,7 +16,8 @@ What it does:
 - Sends a release after every key, an all-zero report when it stops or exits, and
   closes `usb:ds` on errors, which detaches the keyboard: the computer releases every
   key, so none stays pressed.
-- Shows and logs (`sdmc:/switch/faina-usb-spike/log.txt`): launch mode, firmware and
+- Shows and logs (`sdmc:/switch/faina-usb-spike/log.txt`, synced to the card after
+  every line; the screen shows how many lines it holds): launch mode, firmware and
   Atmosphère versions, USB states, time to enumerate, speed, result codes and the setup
   step that failed. No serial numbers (the device has none), no names, nothing about
   the computer.
