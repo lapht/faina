@@ -6,6 +6,13 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0-alpha.2] - 2026-12-25
+
+Second pre-release of 0.3 "USB Script Studio", after the USB spike (#16). **The studio
+builds for Switch and is tested on PC only**; sending is shown feasible by the spike
+with a Mac, **Windows and Linux are not verified** (#104). Console test:
+`docs/CONSOLE_TEST.md` section 13 (#102).
+
 ### Changed
 - **USB spike result** (#16, decision 0030): sending keys over USB is feasible. The
   maintainer ran usb-spike-1 on a Switch Lite (firmware 20.0.1, Atmosphère 1.9.0) with
