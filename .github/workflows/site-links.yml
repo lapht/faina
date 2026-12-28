@@ -29,7 +29,14 @@ jobs:
         working-directory: site
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      # The pages link to /faina/... (the GitHub Pages base): lychee resolves those
+      # root-relative links only with --root-dir, so dist is served as <root>/faina.
+      - name: Root for the site's own links
+        run: mkdir -p "$RUNNER_TEMP/linkroot" && ln -s "$GITHUB_WORKSPACE/site/dist" "$RUNNER_TEMP/linkroot/faina"
       - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --no-progress --exclude-path site/dist/pagefind --exclude '^https://lapht\.github\.io/faina' --max-concurrency 4 'site/dist/**/*.html'
+          args: >-
+            --no-progress --root-dir ${{ runner.temp }}/linkroot --index-files index.html
+            --exclude-path site/dist/pagefind --exclude '^https://lapht\.github\.io/faina'
+            --max-concurrency 4 'site/dist/**/*.html'
           fail: true
